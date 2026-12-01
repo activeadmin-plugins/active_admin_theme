@@ -123,6 +123,6 @@ class SearchableSelectDependentTest < Minitest::Test
   end
 
   def fetched(path)
-    page.evaluate_script("window.fetched").map { |url| URI(url) }.select { |uri| uri.path == path }.map { |uri| CGI.parse(uri.query.to_s) }
+    page.evaluate_script("window.fetched").map { |url| URI(url) }.select { |uri| uri.path == path }.map { |uri| URI.decode_www_form(uri.query.to_s).group_by(&:first).transform_values { |pairs| pairs.map(&:last) } }
   end
 end
