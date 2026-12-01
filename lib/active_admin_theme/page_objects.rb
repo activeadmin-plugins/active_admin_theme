@@ -5,13 +5,7 @@
 # on active_admin_page_objects.
 require "active_admin_page_objects"
 
-ActiveAdminPageObjects.check_version!(">= 2.0.0.a", "< 3.0.0.a", plugin: "active_admin_theme")
-# Gem commits before 8ec1677d also say 2.0.0.alpha but lack StatusTag, which
-# the theme's page objects extend.
-unless defined?(ActiveAdminPageObjects::StatusTag)
-  raise ActiveAdminPageObjects::IncompatibleVersion,
-        "active_admin_theme page objects need active_admin_page_objects 8ec1677d or later, which defines StatusTag"
-end
+ActiveAdminPageObjects.check_version!(">= 2.0.0.beta1", "< 3.0.0.a", plugin: "active_admin_theme")
 
 module ActiveAdminTheme
   module PageObjects
