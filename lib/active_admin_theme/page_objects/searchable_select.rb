@@ -85,16 +85,51 @@ module ActiveAdminTheme
         scope.find(sel(:searchable_select_search), match: :first)
       end
 
-      # Cuprite 0.17 and older click a focused input before they type, and that
-      # click closes an open multiple select. The keyboard types without one.
+      # Types +text+ and waits until Tom Select has filtered for it. With a long
+      # list the dropdown input gets the focus late and Tom Select can clear it,
+      # so the text is typed again once, after the input's old value, if it got
+      # lost.
       def type_search(scope, text)
         input = search_input(scope)
+        before = input.value.to_s
+        await_focus(input)
+        send_text(input, text)
+        unless input.value.to_s == before + text
+          input.session.execute_script("arguments[0].value = arguments[1]", input, before)
+          await_focus(input)
+          send_text(input, text)
+        end
+        await_filtered(scope)
+      end
+
+      # Cuprite 0.17 and older click a focused input before they type, and that
+      # click closes an open multiple select. The keyboard types without one.
+      def send_text(input, text)
         keyboard = driver_keyboard(input.session.driver)
-        if keyboard && input.session.evaluate_script("document.activeElement === arguments[0]", input)
+        if keyboard && focused?(input)
           keyboard.type(text)
         else
           input.send_keys(text)
         end
+      end
+
+      def focused?(input)
+        input.session.evaluate_script("document.activeElement === arguments[0]", input)
+      end
+
+      def await_focus(input, wait: 1)
+        timer = Capybara::Helpers.timer(expire_in: wait)
+        sleep 0.05 until focused?(input) || timer.expired?
+      end
+
+      # Tom Select filters a moment after the last keystroke and keeps the
+      # query it filtered for in lastQuery.
+      FILTERED = "(s => !s.tomselect || s.tomselect.lastQuery === s.tomselect.inputValue())(arguments[0])".freeze
+
+      def await_filtered(scope)
+        select = native_select(scope)
+        timer = Capybara::Helpers.timer(expire_in: Capybara.default_max_wait_time)
+        sleep 0.05 until select.session.evaluate_script(FILTERED, select) || timer.expired?
       end
 
       def driver_keyboard(driver)
