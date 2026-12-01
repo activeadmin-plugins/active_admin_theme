@@ -11,7 +11,7 @@ module ActiveAdminTheme
       # so ERB uses this.
       def notice_tag(text = nil, **options, &block)
         arguments = [text, options].compact
-        aat_arbre do
+        arbre do
           body = block && proc { instance_exec(&block) }
           notice(*arguments, &body)
         end

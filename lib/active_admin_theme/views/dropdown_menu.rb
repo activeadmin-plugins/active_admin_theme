@@ -52,7 +52,7 @@ module ActiveAdminTheme
       def dropdown_menu_tag(label, items = nil, **options, &block)
         return "".html_safe if items.blank? && block.nil?
 
-        aat_arbre do
+        arbre do
           body = block && proc { instance_exec(&block) }
           dropdown_menu(label, options) do
             Array(items).each { |text, url, link_options| item(text, url, link_options) }

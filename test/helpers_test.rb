@@ -22,32 +22,44 @@ class HelpersTest < Minitest::Test
     Nokogiri::HTML.fragment(html).at_css(selector)
   end
 
-  def test_aat_arbre_returns_trimmed_html_safe_html
-    html = decorator.aat_arbre { span "A & B" }
+  def test_arbre_returns_trimmed_html_safe_html
+    html = decorator.arbre { span "A & B" }
     assert_equal "<span>A &amp; B</span>", html
     assert_predicate html, :html_safe?
   end
 
   def test_the_helpers_are_in_views_and_in_decorators
-    %i[aat_arbre status_tag_tag secret_reveal_tag notice_tag pre_wrap confirm_dialog_tag dropdown_menu_tag].each do |name|
+    %i[arbre status_tag secret_reveal_tag notice_tag pre_wrap confirm_dialog_tag dropdown_menu_tag].each do |name|
       assert_respond_to view, name
       assert_respond_to decorator, name
     end
   end
 
-  def test_status_tag_tag_takes_the_arguments_of_status_tag
-    html = decorator.status_tag_tag("Shipped", label: "On its way", class: "big")
+  def test_status_tag_helper_takes_the_arguments_of_status_tag
+    html = decorator.status_tag("Shipped", label: "On its way", class: "big")
     tag = element(html, "span.status-tag")
     assert_equal "On its way", tag.text
     assert_equal "shipped", tag["data-status"]
     assert_includes tag["class"].split, "big"
     assert_predicate html, :html_safe?
-    assert_equal "--aat-status-color:#b91c1c", element(view.status_tag_tag("Late", color: "#b91c1c"), "span")["style"]
-    assert_raises(ArgumentError) { decorator.status_tag_tag("Late", color: "red;x") }
+    assert_equal "--aat-status-color:#b91c1c", element(view.status_tag("Late", color: "#b91c1c"), "span")["style"]
+    assert_raises(ArgumentError) { decorator.status_tag("Late", color: "red;x") }
+  end
+
+  def test_status_tag_helper_and_component_render_the_same_markup
+    [
+      ["Shipped", {}], [true, {}], [false, {}], [nil, {}], [42, {}], ["<b>x</b>", {}],
+      ["Late", {color: "#b91c1c", label: "<i>Overdue</i>"}],
+      ["late", {id: "t1", class: "a b", style: "margin:0", data: {row: 3}}]
+    ].each do |status, options|
+      component = decorator.arbre { status_tag(status, options.dup) }
+      assert_equal component, decorator.status_tag(status, **options), [status, options].inspect
+      assert_equal component, decorator.status_tag(status, options), [status, options].inspect
+    end
   end
 
   def test_danger_status_is_colored_by_the_theme_without_a_style
-    tag = element(decorator.status_tag_tag("danger"), "span")
+    tag = element(decorator.status_tag("danger"), "span")
     assert_equal "danger", tag["data-status"]
     assert_nil tag["style"]
   end

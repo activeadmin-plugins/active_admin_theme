@@ -217,7 +217,7 @@ class ComponentsTest < Minitest::Test
     assert_selector "#string-helpers .status-tag[data-status=late]", text: /overdue/i
     assert_equal "--aat-status-color:#b91c1c", find("#string-helpers .status-tag")[:style]
     assert_selector "#string-helpers [data-aat-secret-reveal] .aat-secret-reveal-toggle"
-    assert_selector "#string-helpers span.from-arbre", text: "From aat_arbre"
+    assert_selector "#string-helpers span.from-arbre", text: "From arbre"
   end
 
   private

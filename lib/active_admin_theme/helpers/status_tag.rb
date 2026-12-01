@@ -1,15 +1,13 @@
-require_relative "arbre_string"
+require_relative "../views/status_tag"
 
 module ActiveAdminTheme
   module Helpers
     module StatusTag
-      include ArbreString
-
-      # The status_tag component as an HTML string, with the arguments of
-      # `status_tag`: status_tag_tag("Late", color: "#b91c1c").
-      def status_tag_tag(status, label: nil, **options)
-        options[:label] = label if label
-        aat_arbre { status_tag(status, options) }
+      # The status_tag component as an html_safe String, built with Rails tag
+      # helpers: status_tag("Late", color: "#b91c1c"). Inside Arbre the
+      # component's builder method wins over this helper.
+      def status_tag(status, options = {}, **keywords)
+        ActiveAdmin::Views::StatusTag.html(status, **options, **keywords)
       end
     end
   end

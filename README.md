@@ -401,14 +401,14 @@ end
 
 ### String helpers
 
-For decorators and view helpers outside an Arbre context, each component has a helper that returns an `html_safe` String: `status_tag_tag`, `secret_reveal_tag`, `notice_tag`, `confirm_dialog_tag`, `dropdown_menu_tag` and `pre_wrap`. `aat_arbre { ... }` builds any Arbre block the same way and trims Arbre's trailing newline. All of them are available in ActiveAdmin views. A plain object includes `ActiveAdminTheme::Helpers::Tags`. It must also answer the view methods a component calls, such as `link_to` for `dropdown_menu_tag`; a Draper decorator can delegate them to `h`.
+For decorators and view helpers outside an Arbre context, each component has a helper that returns an `html_safe` String: `status_tag`, `secret_reveal_tag`, `notice_tag`, `confirm_dialog_tag`, `dropdown_menu_tag` and `pre_wrap`. `status_tag` builds its tag with Rails tag helpers, which is faster than Arbre in long tables, and gives the same markup as the component; inside Arbre the component wins. `arbre { ... }` builds any Arbre block the same way and trims Arbre's trailing newline. All of them are available in ActiveAdmin views. A plain object includes `ActiveAdminTheme::Helpers::Tags`. It must also answer the view methods a component calls, such as `link_to` for `dropdown_menu_tag`; a Draper decorator can delegate them to `h`.
 
 ```ruby
 class OrderDecorator < Draper::Decorator
   include ActiveAdminTheme::Helpers::Tags
 
   def state
-    status_tag_tag(object.state, label: object.state_label)
+    status_tag(object.state, label: object.state_label)
   end
 
   def token

@@ -13,7 +13,7 @@ module ActiveAdminTheme
         options[:url] = url if url.present?
         options[:value] = value unless value.nil? && url.present?
         options[:mask] = mask if mask
-        aat_arbre { secret_reveal(options) }
+        arbre { secret_reveal(options) }
       end
     end
   end

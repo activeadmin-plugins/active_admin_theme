@@ -11,7 +11,7 @@ module ActiveAdminTheme
       # of `confirm_dialog` does.
       def confirm_dialog_tag(trigger_text = nil, **options, &block)
         arguments = [trigger_text, options].compact
-        aat_arbre do
+        arbre do
           # Made here, so that the body runs with the Arbre context as self.
           body = block && proc { instance_exec(&block) }
           confirm_dialog(*arguments, &body)

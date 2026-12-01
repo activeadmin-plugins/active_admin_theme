@@ -94,11 +94,11 @@ ActiveAdmin.register_page "Components" do
 
     panel "String helpers" do
       div id: "string-helpers" do
-        text_node status_tag_tag("Late", color: "#b91c1c", label: "Overdue")
+        text_node helpers.status_tag("Late", color: "#b91c1c", label: "Overdue")
         text_node " "
         text_node secret_reveal_tag(value: "helper-s3cr3t")
         text_node " "
-        text_node aat_arbre { span "From aat_arbre", class: "from-arbre" }
+        text_node arbre { span "From arbre", class: "from-arbre" }
       end
     end
   end
