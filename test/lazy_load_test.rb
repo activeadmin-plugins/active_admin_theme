@@ -77,7 +77,7 @@ class LazyLoadTest < Minitest::Test
     assert_selector "#in-view [data-loaded]"
     page.execute_script(<<~JS)
       window.loadedEvents = 0
-      document.addEventListener("aat:lazy-load:loaded", () => window.loadedEvents++)
+      document.querySelector("#in-view").addEventListener("aat:lazy-load:loaded", () => window.loadedEvents++)
       document.querySelector("#in-view [data-aat-lazy-load]").dispatchEvent(new CustomEvent("aat:lazy-load:reload", { bubbles: true }))
     JS
     assert_selector "#in-view [data-loaded]"

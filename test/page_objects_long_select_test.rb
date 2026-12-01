@@ -21,7 +21,7 @@ class PageObjectsLongSelectTest < PageObjectsTestCase
 
   def test_search_returns_once_the_list_is_filtered
     zone = field
-    assert_operator page.evaluate_script("document.querySelectorAll('#zone_time_zone option').length"), :>, 590
+    assert_operator page.evaluate_script("document.querySelectorAll('#zone_time_zone option').length"), :>=, 600
     zone.search("Kirov")
     assert_equal [kirov], zone.dropdown_options
   end

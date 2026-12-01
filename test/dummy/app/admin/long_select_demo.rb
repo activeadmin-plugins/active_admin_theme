@@ -1,4 +1,4 @@
-# A plain select with every time zone, about 600 options, upgraded to Tom Select.
+# A plain select with every time zone, padded to 600 options, upgraded to Tom Select.
 ActiveAdmin.register_page "Long select" do
   menu false
 
@@ -8,6 +8,8 @@ ActiveAdmin.register_page "Long select" do
       sign = offset.negative? ? "-" : "+"
       ["#{id} (GMT#{sign}#{format("%02d:%02d", *offset.abs.divmod(3600).then { |h, s| [h, s / 60] })})", id]
     end
+    # The zone list differs between systems, so fillers make it 600 long.
+    zones += (zones.size...600).map { |n| ["Etc/Filler #{n} (GMT+00:00)", "filler-#{n}"] }
     panel "Time zone" do
       active_admin_form_for :zone, url: "#", html: {id: "long-select"} do |f|
         f.inputs do
