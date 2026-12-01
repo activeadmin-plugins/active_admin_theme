@@ -121,11 +121,12 @@ class PageObjectsTest < PageObjectsTestCase
   def test_scopes
     index = Pages::CustomerIndex.new
     index.load
-    assert_equal %w[All Active], index.scopes.labels
+    assert_equal %w[All Active Closed], index.scopes.labels
     assert index.scopes.has_selected?("All")
     index.scopes.select("Active")
     assert index.scopes.has_selected?("Active")
     assert_equal Customer.where(status: "active").count, index.scopes.count("Active")
+    assert_nil index.scopes.count("Closed")
   end
 
   def test_pagination

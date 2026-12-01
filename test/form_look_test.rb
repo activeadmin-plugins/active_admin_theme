@@ -65,6 +65,22 @@ class FormLookTest < Minitest::Test
     refute_equal "none", style(".filters-form-clear", "borderTopStyle")
   end
 
+  def test_scope_counts_read_as_plain_text_in_parentheses
+    visit "/admin/customers"
+    count = Customer.count
+    marks = page.evaluate_script("['::before', '::after'].map((p) => getComputedStyle(document.querySelector('.scopes-count'), p).content)")
+    assert_equal ['"("', '")"'], marks
+    assert_equal count.to_s, find(".scopes a", text: "All").find(".scopes-count").text
+    assert_equal "rgba(0, 0, 0, 0)", style(".scopes-count", "backgroundColor")
+    assert_equal style(".scopes a", "color"), style(".scopes-count", "color")
+    assert_equal style(".scopes a", "fontSize"), style(".scopes-count", "fontSize")
+    page.execute_script("document.documentElement.classList.add('dark')")
+    assert_equal "rgba(0, 0, 0, 0)", style(".scopes-count", "backgroundColor")
+    assert_equal style(".scopes a", "color"), style(".scopes-count", "color")
+    assert_selector ".scopes a", text: "Closed"
+    refute find(".scopes a", text: "Closed").has_selector?(".scopes-count", wait: false)
+  end
+
   def test_link_list_has_no_rules_between_links
     visit "/admin/customers/1"
     assert_selector ".aat-link-list li"

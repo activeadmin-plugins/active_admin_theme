@@ -513,9 +513,22 @@ table.data-table td[data-selected-cell] {
   height: 1.875rem;
   padding-block: 0;
 }
+/* A scope count is plain "(6)" after the name, as in v3. The parentheses are CSS, so the
+   element's text stays the bare number that page objects read. */
 .scopes-count {
-  font-size: 0.6875rem;
-  font-weight: 700;
+  display: inline;
+  margin-inline-start: 0.25em;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+.scopes-count::before {
+  content: "(";
+}
+.scopes-count::after {
+  content: ")";
 }
 
 /* One base size for the page and for the ActiveAdmin components that pin their own;

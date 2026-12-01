@@ -5,6 +5,7 @@ ActiveAdmin.register Customer do
 
   scope :all, default: true
   scope(:active) { |customers| customers.where(status: "active") }
+  scope(:closed, show_count: false) { |customers| customers.where(status: "closed") }
 
   member_action :secret, method: :get do
     render json: {value: "token-#{resource.id}"}
