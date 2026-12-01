@@ -14,12 +14,6 @@
   padding: 0;
   list-style: none;
 }
-.aat-link-list li {
-  border-bottom: 1px solid var(--aat-border);
-}
-.aat-link-list li:last-child {
-  border-bottom: 0;
-}
 .aat-link-list a {
   display: flex;
   align-items: baseline;
