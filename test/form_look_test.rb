@@ -65,18 +65,22 @@ class FormLookTest < Minitest::Test
     refute_equal "none", style(".filters-form-clear", "borderTopStyle")
   end
 
-  def test_scope_counts_read_as_plain_text_in_parentheses
+  def muted
+    hex = page.evaluate_script("getComputedStyle(document.documentElement).getPropertyValue('--aat-text-muted').trim()")
+    "rgb(#{hex.delete_prefix("#").scan(/../).map { |pair| pair.to_i(16) }.join(", ")})"
+  end
+
+  def test_scope_counts_are_a_bold_muted_number_without_a_badge
     visit "/admin/customers"
-    count = Customer.count
-    marks = page.evaluate_script("['::before', '::after'].map((p) => getComputedStyle(document.querySelector('.scopes-count'), p).content)")
-    assert_equal ['"("', '")"'], marks
-    assert_equal count.to_s, find(".scopes a", text: "All").find(".scopes-count").text
-    assert_equal "rgba(0, 0, 0, 0)", style(".scopes-count", "backgroundColor")
-    assert_equal style(".scopes a", "color"), style(".scopes-count", "color")
+    assert_equal Customer.count.to_s, find(".scopes a", text: "All").find(".scopes-count").text
+    assert_equal %w[none none], page.evaluate_script("['::before', '::after'].map((p) => getComputedStyle(document.querySelector('.scopes-count'), p).content)")
     assert_equal style(".scopes a", "fontSize"), style(".scopes-count", "fontSize")
-    page.execute_script("document.documentElement.classList.add('dark')")
-    assert_equal "rgba(0, 0, 0, 0)", style(".scopes-count", "backgroundColor")
-    assert_equal style(".scopes a", "color"), style(".scopes-count", "color")
+    assert_equal "700", style(".scopes-count", "fontWeight")
+    [false, true].each do |dark|
+      page.execute_script("document.documentElement.classList.toggle('dark', #{dark})")
+      assert_equal "rgba(0, 0, 0, 0)", style(".scopes-count", "backgroundColor")
+      assert_equal muted, style(".scopes-count", "color"), "dark: #{dark}"
+    end
     assert_selector ".scopes a", text: "Closed"
     refute find(".scopes a", text: "Closed").has_selector?(".scopes-count", wait: false)
   end
