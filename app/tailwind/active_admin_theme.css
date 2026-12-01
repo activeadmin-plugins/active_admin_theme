@@ -450,7 +450,7 @@ table.data-table td[data-selected-cell] {
 }
 /* padding-block and padding-inline-start, not padding: ActiveAdmin reserves the end side for the select arrow. */
 .formtastic :where(input:not([type="checkbox"], [type="radio"], [type="submit"], [type="button"]), select, textarea),
-.filters-form :where(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+.filters-form :where(input:not([type="checkbox"], [type="radio"], [type="submit"]), select, textarea) {
   padding-block: 0.3125rem;
   padding-inline-start: 0.5rem;
   font-size: 0.95em;
@@ -502,7 +502,7 @@ table.data-table td[data-selected-cell] {
 /* iOS zooms the page when a focused control is under 16px. */
 @media (width < 48rem) {
   .formtastic :where(input:not([type="checkbox"], [type="radio"], [type="submit"], [type="button"]), select, textarea),
-  .filters-form :where(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+  .filters-form :where(input:not([type="checkbox"], [type="radio"], [type="submit"]), select, textarea) {
     font-size: 1rem;
   }
 }

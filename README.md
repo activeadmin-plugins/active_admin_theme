@@ -11,6 +11,26 @@ ActiveAdmin 4 keeps its menu in a left sidebar and gives breadcrumbs and titles 
 
 Theme 4 needs ActiveAdmin 4 (`>= 4.0.0.beta23`) and Ruby 3.3 or newer. For ActiveAdmin 3, use theme 3.x (branch `3.x`). See [docs/migrating-from-v3.md](docs/migrating-from-v3.md).
 
+## Screenshots
+
+Pages of the demo app in `test/dummy`. `bundle exec rake screenshots` regenerates them.
+
+| Index: filters, scopes, batch actions, status tags | Index in dark mode |
+| --- | --- |
+| [![Index page](img/index.png)](img/index.png) | [![Index page in dark mode](img/index-dark.png)](img/index-dark.png) |
+
+| Show: attributes table, tabs, secret reveal, related records and external links | Show in dark mode |
+| --- | --- |
+| [![Show page](img/show.png)](img/show.png) | [![Show page in dark mode](img/show-dark.png)](img/show-dark.png) |
+
+| Form: searchable select | Confirm dialog |
+| --- | --- |
+| [![Form with an open searchable select](img/form.png)](img/form.png) | [![Confirm dialog](img/confirm-dialog.png)](img/confirm-dialog.png) |
+
+| Components: status tags, truncate text, sticky rows, secret reveal, pre wrap | Phone width: drawer menu, filters above the table |
+| --- | --- |
+| [![Components page](img/components.png)](img/components.png) | [![Index page at phone width](img/mobile.png)](img/mobile.png) |
+
 ## Installation
 
 Add the gem and install it:
@@ -919,7 +939,8 @@ tag.has_text?("pending") # a String ignores case
 ```sh
 bundle install
 bundle exec rake test                 # builds the dummy app's Tailwind CSS, runs smoke and browser tests (needs Chrome)
-bundle exec ruby test/screenshot.rb   # PAGES, WIDTHS, MODES, OUT environment variables
+bundle exec rake screenshots          # regenerates the README screenshots under img/
+bundle exec ruby test/screenshot.rb   # any page: PAGES, WIDTHS, MODES, OUT environment variables
 ```
 
 `test/dummy` is an ActiveAdmin 4 app (importmap, propshaft, Tailwind through the npm CLI). Run `npm run build` in `test/dummy` to rebuild its CSS.

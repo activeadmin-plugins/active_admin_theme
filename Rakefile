@@ -15,9 +15,9 @@ task test: :assets do
   Dir["test/*_test.rb"].sort.each { |file| ruby file }
 end
 
-desc "Regenerate the README screenshot img/clock.png (needs Chrome)"
-task :screenshot do
-  ruby "test/screenshot.rb"
+desc "Regenerate the README screenshots under img/ (builds CSS first, needs Chrome)"
+task screenshots: :assets do
+  ruby "test/readme_screenshots.rb"
 end
 
 task default: :test
