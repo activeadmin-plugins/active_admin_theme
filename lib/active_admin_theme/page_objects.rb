@@ -9,6 +9,16 @@ ActiveAdminPageObjects.check_version!(">= 2.0.0.a", "< 3.0.0.a", plugin: "active
 
 module ActiveAdminTheme
   module PageObjects
+    class << self
+      # The `exact:` default of SearchableSelectField#fill and #choose and
+      # SearchableSelectFilter#select_option. false picks the only option whose
+      # label contains the text. An `exact:` argument wins.
+      attr_writer :searchable_select_exact
+
+      def searchable_select_exact
+        @searchable_select_exact.nil? || @searchable_select_exact
+      end
+    end
   end
 end
 

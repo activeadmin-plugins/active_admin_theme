@@ -179,6 +179,17 @@ class PageObjectsSearchableSelectReadyTest < PageObjectsTestCase
     assert_nil country.selected
   end
 
+  def test_multiple_select_fills_parts_of_labels_when_not_exact
+    ActiveAdminTheme::PageObjects.searchable_select_exact = false
+    country = lab.several.field(:country)
+    country.fill(["ntry 05", "ntry 06"])
+    assert_equal ["Country 05", "Country 06"], country.chosen
+    country.fill(["ntry 07"])
+    assert_equal ["Country 07"], country.chosen
+  ensure
+    ActiveAdminTheme::PageObjects.searchable_select_exact = nil
+  end
+
   def test_single_select_is_filled_when_the_driver_clicks_first
     ClickBeforeTyping.on = true
     form = lab.auto

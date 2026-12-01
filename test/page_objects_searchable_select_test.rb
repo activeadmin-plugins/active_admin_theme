@@ -100,6 +100,24 @@ class PageObjectsSearchableSelectTest < PageObjectsTestCase
     assert customer.has_item?("Customer 17")
   end
 
+  def test_global_setting_makes_kwarg_fills_and_filters_match_a_part
+    assert ActiveAdminTheme::PageObjects.searchable_select_exact
+    ActiveAdminTheme::PageObjects.searchable_select_exact = false
+    form = new_order
+    form.fill(customer: "tomer 17")
+    assert_equal "Customer 17", form.field(:customer).selected
+    assert_equal "Customer 23", form.field(:customer).choose("tomer 23")
+    # An explicit exact: wins over the setting.
+    assert_raises(Capybara::ElementNotFound) { form.field(:customer).fill("tomer 17", exact: true) }
+
+    index = Pages::OrderIndex.new
+    index.load
+    customer = index.filters.filter(:customer)
+    assert_equal "Customer 17", customer.select_option("tomer 17")
+  ensure
+    ActiveAdminTheme::PageObjects.searchable_select_exact = nil
+  end
+
   def test_field_clears_its_value
     form_page = Pages::OrderForm.new
     form_page.load(id: 1, action: "edit")

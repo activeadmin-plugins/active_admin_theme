@@ -807,7 +807,7 @@ filters.filter(:customer).select_option("Acm", exact: false) # => "Acme"
 form.field(:customer).fill("17", exact: false) # same for fill
 ```
 
-`has_options?`, `has_no_options?`, `has_no_results?` and `has_results?` open the dropdown and leave it open. With `exact: false`, `fill` and `select_option` pick the only option whose label contains the text, and return its label. No option, or several, raises.
+`has_options?`, `has_no_options?`, `has_no_results?` and `has_results?` open the dropdown and leave it open. With `exact: false`, `fill` and `select_option` pick the only option whose label contains the text, and return its label. No option, or several, raises. To make that the default, set `ActiveAdminTheme::PageObjects.searchable_select_exact = false` in your spec helper; an `exact:` argument still wins. Then `form.fill(customer: "Acm")` picks Acme too.
 
 ### Components
 

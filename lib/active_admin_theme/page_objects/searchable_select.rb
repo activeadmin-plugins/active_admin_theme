@@ -342,21 +342,25 @@ module ActiveAdminTheme
       # +search+ is the text typed first: the label by default, false for none.
       # With `exact: false` +label+ is a part of the label of one option, which
       # is picked and its label returned; zero or several options raise.
-      def fill(label, search: nil, exact: true)
+      def fill(label, search: nil, exact: PageObjects.searchable_select_exact)
         return clear if label.nil?
-        return fill_all(label.map(&:to_s), search) if label.is_a?(Array)
+        return fill_all(label.map(&:to_s), search, exact) if label.is_a?(Array)
 
         choose_option(root_element, label.to_s, search: search, exact: exact)
       end
 
       # Picks +option+, as `fill` does.
-      def choose(option, search: nil)
-        fill(option, search: search)
+      def choose(option, search: nil, exact: PageObjects.searchable_select_exact)
+        fill(option, search: search, exact: exact)
       end
 
       private
 
-      def fill_all(labels, search)
+      # A part of a label cannot be compared with the chosen labels, so without
+      # an exact match every item goes and each label is picked again.
+      def fill_all(labels, search, exact)
+        return clear.then { labels.map { |label| choose_option(root_element, label, search: search, exact: false) } } unless exact
+
         (chosen - labels).each { |label| remove(label) }
         (labels - chosen).each { |label| choose_option(root_element, label, search: search) }
       end
@@ -378,7 +382,7 @@ module ActiveAdminTheme
       # the label by default, false for none. With `exact: false` +label+ is a
       # part of the label of one option, which is picked and its label
       # returned; zero or several options raise.
-      def select_option(label, search: nil, exact: true)
+      def select_option(label, search: nil, exact: PageObjects.searchable_select_exact)
         choose_option(root_element, label.to_s, search: search, exact: exact)
       end
     end
