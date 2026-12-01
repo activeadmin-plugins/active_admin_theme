@@ -1,3 +1,3 @@
 module ActiveAdminTheme
-  VERSION = "4.0.0.pre"
+  VERSION = "4.0.0.beta1"
 end
