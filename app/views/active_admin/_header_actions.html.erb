@@ -1,10 +1,12 @@
 <div class="grow"></div>
 
 <div class="flex items-center gap-2 text-[13px]">
-  <button type="button" class="dark-mode-toggle inline-flex items-center justify-center w-8 h-8 opacity-80 hover:opacity-100" aria-label="<%= t('active_admin.toggle_dark_mode') %>">
-    <svg class="hidden dark:block w-4 h-4 rtl:-scale-x-100" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 18 20"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.509 5.75c0-1.493.394-2.96 1.144-4.25h-.081a8.5 8.5 0 1 0 7.356 12.746A8.5 8.5 0 0 1 8.509 5.75Z"/></svg>
-    <svg class="dark:hidden w-4 h-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 20"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 3V1m0 18v-2M5.05 5.05 3.636 3.636m12.728 12.728L14.95 14.95M3 10H1m18 0h-2M5.05 14.95l-1.414 1.414M16.364 3.636 14.95 5.05M14 10a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z"/></svg>
-  </button>
+  <% theme_labels = %w[auto light dark].to_h { |mode| ["aat-label-#{mode}", t("active_admin_theme.theme_toggle.#{mode}")] } %>
+  <%= tag.button type: "button", class: "dark-mode-toggle inline-flex items-center justify-center w-8 h-8 opacity-80 hover:opacity-100", title: theme_labels["aat-label-auto"], "aria-label": theme_labels["aat-label-auto"], data: theme_labels.merge("aat-theme-mode": "auto") do %>
+    <svg class="aat-theme-icon w-4 h-4" data-mode="auto" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path fill="currentColor" d="M8 2.6a5.4 5.4 0 0 1 0 10.8z"/></svg>
+    <svg class="aat-theme-icon w-4 h-4" data-mode="light" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="8" r="3.1"/><path d="M8 .9v1.8M8 13.3v1.8M.9 8h1.8M13.3 8h1.8M2.9 2.9l1.3 1.3M11.8 11.8l1.3 1.3M13.1 2.9l-1.3 1.3M4.2 11.8l-1.3 1.3"/></svg>
+    <svg class="aat-theme-icon w-4 h-4 rtl:-scale-x-100" data-mode="dark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill="currentColor" d="M13.4 9.6A5.9 5.9 0 0 1 6.4 2.6a5.9 5.9 0 1 0 7 7z"/></svg>
+  <% end %>
 
   <% if current_active_admin_user? %>
     <% now = Time.current %>

@@ -35,6 +35,19 @@ class FormLookTest < Minitest::Test
     refute_equal "rgb(255, 255, 255)", style("#form-panels .aat-panel-toggle", "color")
   end
 
+  def test_tabs_in_a_form_keep_their_look_in_dark_mode
+    visit "/admin/form_panels"
+    page.execute_script("document.documentElement.classList.add('dark')")
+    refute_equal BUTTON, style("#form-panels .aat-tab", "backgroundColor")
+    assert_equal "rgba(0, 0, 0, 0)", style("#form-panels .aat-panel-toggle", "backgroundColor")
+  end
+
+  def test_empty_values_are_as_bright_as_v3_in_dark_mode
+    visit "/admin/components"
+    page.execute_script("document.documentElement.classList.add('dark')")
+    assert_equal "rgb(187, 187, 187)", style("#pre-wrap-blank .attributes-table-empty-value", "color")
+  end
+
   def test_a_panel_after_the_form_actions_has_a_gap
     visit "/admin/form_panels"
     gap = rect("#form-result")[2] - rect("#form-panels [type=submit]")[3]

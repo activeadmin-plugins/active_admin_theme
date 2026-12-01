@@ -28,6 +28,7 @@ module ActiveAdminTheme
     active_admin_theme/searchable_select
     active_admin_theme/confirm_dialog
     active_admin_theme/panel_toggle
+    active_admin_theme/theme_toggle
   ].freeze
 
   class << self

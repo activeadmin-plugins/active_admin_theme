@@ -681,3 +681,15 @@ body {
     display: none;
   }
 }
+
+/* The header theme toggle shows the icon of the current mode: auto, light or dark. */
+.dark-mode-toggle:not([data-aat-theme-mode="auto"]) .aat-theme-icon[data-mode="auto"],
+.dark-mode-toggle:not([data-aat-theme-mode="light"]) .aat-theme-icon[data-mode="light"],
+.dark-mode-toggle:not([data-aat-theme-mode="dark"]) .aat-theme-icon[data-mode="dark"] {
+  display: none;
+}
+
+/* v3 drew EMPTY in #bbb in both modes; ActiveAdmin's dark gray-600/50 is barely readable. */
+.dark .attributes-table-empty-value {
+  color: #bbbbbb;
+}

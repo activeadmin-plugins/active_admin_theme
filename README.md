@@ -110,6 +110,7 @@ ActiveAdmin pages import the modules listed in `ActiveAdminTheme.javascripts`. W
   active_admin_theme/searchable_select
   active_admin_theme/confirm_dialog
   active_admin_theme/panel_toggle
+  active_admin_theme/theme_toggle
 ]
 ```
 
@@ -652,6 +653,7 @@ This is the shape of activeadmin-searchable_select and select2, except that acti
 | `active_admin_theme/secret_reveal` | off | `secret_reveal` |
 | `active_admin_theme/lazy_load` | off | `lazy_load` |
 | `active_admin_theme/panel_toggle` | on | `collapsible: true` on `panel` |
+| `active_admin_theme/theme_toggle` | on | The dark mode switch cycles auto, light and dark |
 | `active_admin_theme/tabs` | on | Opens a tab from the URL hash |
 | `active_admin_theme/dropdown_menu` | on | `aria-expanded`, Escape and arrow keys for `dropdown_menu` |
 | `active_admin_theme/searchable_select` | on | Tom Select on every select, and the searchable select |
@@ -668,7 +670,7 @@ In the top menu each deeper level flies out beside its item, and in the drawer i
 
 ## Header
 
-The header shows the site title and the top menu, and at its right end the dark mode switch, a server clock, your own links, the current user, and a logout icon. The clock, the user, and the logout icon come from the signed-in user (`current_active_admin_user?`) and `config.logout_link_path`. Without a current user the header shows only the title, the menu, the dark mode switch, and your links. To add links, override `_header_links.html.erb`, which is empty. To change the rest, override `_header_actions.html.erb`, `_header_leading.html.erb`, or `_header_navigation.html.erb`.
+The header shows the site title and the top menu, and at its right end the dark mode switch, a server clock, your own links, the current user, and a logout icon. The dark mode switch cycles auto (follow the OS), light and dark, and stores the choice in ActiveAdmin's `localStorage` key `theme`; auto removes the key. The clock, the user, and the logout icon come from the signed-in user (`current_active_admin_user?`) and `config.logout_link_path`. Without a current user the header shows only the title, the menu, the dark mode switch, and your links. To add links, override `_header_links.html.erb`, which is empty. To change the rest, override `_header_actions.html.erb`, `_header_leading.html.erb`, or `_header_navigation.html.erb`.
 
 The site title is plain text. To make it a link, set a path, or a Proc that runs in the view. `false` or `nil` leaves it as text:
 
