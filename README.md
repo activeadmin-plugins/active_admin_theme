@@ -593,7 +593,7 @@ By default it searches once three characters are typed, loads the next page as t
 | `url:` | `url: -> { all_options_admin_accounts_path }` | The endpoint, as a string or a lambda run in the view. |
 | `tom_select:` | `tom_select: {maxItems: 3}` | Tom Select settings for this select. |
 
-Tom Select carries the classes and the `data-filter-extensions-option` attribute of each `<option>` to its rendered option and item, so an app styles options in both the native select and Tom Select. The None and Present choices of `active_admin_filter_extensions` are italic and muted by default.
+Tom Select carries the classes and the `data-filter-extensions-option` attribute of each `<option>` to its rendered option and item, so an app styles options in both the native select and Tom Select. The None and Present choices of `active_admin_filter_extensions` are italic and muted by default. In a select that searches the endpoint, those choices stay listed above the endpoint's results and match the typed text like any other option.
 
 **Dependent selects.** A dependent select stays disabled until its parent has a value, and sends that value with every request. When the parent changes or is cleared, the select is cleared and fires `change`, so a select that depends on it resets too. On page load a preselected value is kept, so deep links and submitted filters survive. With `load_all:` the options are fetched again for each parent value.
 
@@ -799,7 +799,7 @@ expect(form).to have_disabled_field(:city) # a dependent select without its pare
 filter = filters.filter(:customer)
 filter.select_option("Acme")
 expect(filter).to have_item("Acme") # also have_selected and have_disabled
-filter.search("ac") # opens the dropdown, types and waits for the reply
+filter.search("ac") # opens the dropdown, replaces the typed text and waits for the reply
 filter.message # => "Type 3 chars to search...", or the no-results text
 expect(filter).to have_message("No results matched")
 expect(filter).to have_option("Acme") # what the open dropdown offers

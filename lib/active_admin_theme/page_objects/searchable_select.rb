@@ -89,17 +89,22 @@ module ActiveAdminTheme
       # list the dropdown input gets the focus late and Tom Select can clear it,
       # so the text is typed again once, after the input's old value, if it got
       # lost.
+      # Replaces the text in the search box with +text+.
       def type_search(scope, text)
         input = search_input(scope)
-        before = input.value.to_s
+        clear_search(input) unless input.value.to_s.empty?
         await_focus(input)
         send_text(input, text)
-        unless input.value.to_s == before + text
-          input.session.execute_script("arguments[0].value = arguments[1]", input, before)
+        unless input.value.to_s == text
+          clear_search(input)
           await_focus(input)
           send_text(input, text)
         end
         await_filtered(scope)
+      end
+
+      def clear_search(input)
+        input.session.execute_script("arguments[0].value = ''; arguments[0].dispatchEvent(new Event('input', {bubbles: true}))", input)
       end
 
       # Cuprite 0.17 and older click a focused input before they type, and that
@@ -180,7 +185,8 @@ module ActiveAdminTheme
         self
       end
 
-      # Opens the dropdown and types +text+ into its search box.
+      # Opens the dropdown and types +text+ into its search box, in place of
+      # any text already there.
       def search(text)
         open_dropdown(root_element)
         type_search(root_element, text)
@@ -195,7 +201,8 @@ module ActiveAdminTheme
       # @return [Array<String>]
       def options
         nodes = native_select(root_element).all("option", visible: :all, wait: false)
-        nodes.map { |option| [option.value, option.text(:all).strip] }.uniq(&:first).map(&:last).reject(&:empty?)
+        pairs = nodes.map { |option| [option.value.to_s, option.text(:all).strip] }.uniq(&:first)
+        pairs.reject { |value, label| value.empty? || label.empty? }.map(&:last)
       end
 
       # The labels the dropdown offers now: the pages loaded so far for the

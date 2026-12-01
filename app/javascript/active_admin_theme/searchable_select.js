@@ -252,9 +252,19 @@ const minCharsOf = (el) => {
   return own === undefined || own === "" ? Number(config.minChars) : Number(own)
 }
 
+// The page's own marked options (the None and Present choices of
+// active_admin_filter_extensions) are not the endpoint's: they head the list,
+// match the typed text, and come back after each reply clears the options.
+const markedOptions = (el) =>
+  Array.from(el.options).filter((option) => option.hasAttribute(MARK))
+    .map((option) => ({ id: option.value, text: option.textContent.trim(), $option: option }))
+const matchesText = (option, query) => String(option.text).toLowerCase().includes(query.trim().toLowerCase())
+
 // One page per request; the dropdown shows the results of one query at a time.
 const lazySettings = (el, parents) => {
   const minChars = minCharsOf(el)
+  const marked = markedOptions(el)
+  const markedIds = new Set(marked.map((option) => option.id))
   const state = { shown: null, pending: null, token: 0, ids: new Set() }
   el.searchableSelectState = state
   return {
@@ -265,7 +275,10 @@ const lazySettings = (el, parents) => {
     // The raw input length counts, so three spaces ask for the unfiltered list.
     shouldLoad: (query) => query.length >= minChars,
     // The server filters; a client-side text score would drop matches on other fields.
-    score: (query) => (option) => (query.length >= minChars && state.ids.has(String(option.id)) ? 1 : 0),
+    score: (query) => (option) => {
+      if (markedIds.has(String(option.id))) return matchesText(option, query) ? 2 : 0
+      return query.length >= minChars && state.ids.has(String(option.id)) ? 1 : 0
+    },
     firstUrl: (query) => pageUrl(el, parents, query, 1),
     load(query, callback) {
       const href = this.getUrl(query)
@@ -295,7 +308,7 @@ const lazySettings = (el, parents) => {
           results.forEach((result) => state.ids.add(String(result.id)))
           // A late response must not reopen a dropdown the user already closed.
           const wasOpen = this.isOpen
-          callback(results)
+          callback(first ? marked.concat(results) : results)
           if (!wasOpen && this.isOpen) this.close()
         })
         .catch(() => {

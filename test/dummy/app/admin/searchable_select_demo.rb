@@ -132,3 +132,14 @@ ActiveAdmin.register_page "Dependent lab" do
     end
   end
 end
+
+# A remote searchable select filter with the None and Present options of
+# active_admin_filter_extensions; only the browser test that loads the gem
+# registers it.
+if defined?(ActiveAdminFilterExtensions)
+  ActiveAdmin.register City, as: "MarkerCity" do
+    config.sort_order = "name_asc"
+    filter :country, as: :searchable_select, extensions: {none: true, present: true}
+    filter :name
+  end
+end
