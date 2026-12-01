@@ -62,17 +62,23 @@ module ActiveAdminTheme
       end
 
       # A dependent select passes on its parent's value, and that may be the
-      # None marker of active_admin_filter_extensions: it searches `_null` here
-      # as it does on the index.
+      # None or Present marker of active_admin_filter_extensions: it searches
+      # `_null` or `_not_null` here as it does on the index.
       def none_option_filters(filters)
         return filters unless defined?(ActiveAdminFilterExtensions::NoneOption)
 
         filters = filters.respond_to?(:to_unsafe_h) ? filters.to_unsafe_h : filters.to_h
-        marker = ActiveAdminFilterExtensions.none_value
+        none = ActiveAdminFilterExtensions.none_value
+        present = ActiveAdminFilterExtensions.present_value if ActiveAdminFilterExtensions.respond_to?(:present_value)
+        markers = [none, present].compact
         keys = filters.filter_map do |key, value|
-          key.to_s if key.to_s.match?(ActiveAdminFilterExtensions::NoneOption::KEY) && Array.wrap(value).include?(marker)
+          key.to_s if key.to_s.match?(ActiveAdminFilterExtensions::NoneOption::KEY) && Array.wrap(value).intersect?(markers)
         end
-        keys.empty? ? filters : ActiveAdminFilterExtensions::NoneOption.search_params(filters, keys, marker)
+        return filters if keys.empty?
+
+        args = [filters, keys, none]
+        args << present if present
+        ActiveAdminFilterExtensions::NoneOption.search_params(*args)
       end
 
       # Runs inside the resource controller's collection action.

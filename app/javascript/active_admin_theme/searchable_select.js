@@ -79,6 +79,21 @@ const merge = (settings, overrides) => {
   return { ...settings, ...rest, plugins, render: { ...settings.render, ...rest.render } }
 }
 
+// Tom Select renders a bare <div> and drops the class and the data attribute of
+// the native <option> (`data.$option`, set only for options read from the
+// DOM). Apps style options through them, so the option and the item keep both.
+const MARK = "data-filter-extensions-option"
+function renderNative(data) {
+  const node = document.createElement("div")
+  node.textContent = data[this.settings.labelField]
+  const source = data.$option
+  if (source) {
+    source.classList.forEach((token) => node.classList.add(token))
+    if (source.hasAttribute(MARK)) node.setAttribute(MARK, source.getAttribute(MARK))
+  }
+  return node
+}
+
 const baseSettings = (el) => {
   const inFilter = Boolean(el.closest(".filters-form-field"))
   const search = !el.matches(`${PREDICATE}, ${BOOLEAN_FILTER}`)
@@ -91,6 +106,8 @@ const baseSettings = (el) => {
     selectOnTab: true,
     allowEmptyOption: false,
     render: {
+      option: renderNative,
+      item: renderNative,
       no_results: () => message("no-results", config.texts.noResults),
       option_create: (data, escape) => `<div class="create">${escapeHtml(config.texts.add)} <strong>${escape(data.input)}</strong>&hellip;</div>`
     }

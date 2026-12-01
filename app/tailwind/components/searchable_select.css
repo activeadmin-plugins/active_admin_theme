@@ -266,6 +266,15 @@
   }
 }
 
+/* Special options, such as the None and Present choices of
+   active_admin_filter_extensions. The :where() keeps the specificity low, so an
+   app's own classes win. A multiple select's chips keep their text colour. */
+option:where([data-filter-extensions-option]),
+.ts-wrapper :where([data-filter-extensions-option]) {
+  color: var(--aat-text-muted);
+  font-style: italic;
+}
+
 /* Touch screens: larger targets, and 16px text so iOS does not zoom on focus. */
 @media (max-width: 767px) {
   .ts-control {

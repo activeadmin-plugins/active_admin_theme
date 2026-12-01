@@ -53,8 +53,14 @@ module ActiveAdminTheme
         if values.empty? && object.is_a?(::Ransack::Search)
           values = Array(template.params.dig(:q, input_name)).flatten.compact_blank
         end
-        none = ActiveAdminFilterExtensions.none_value if defined?(ActiveAdminFilterExtensions) && ActiveAdminFilterExtensions.respond_to?(:none_value)
-        none ? values - [none] : values
+        values - filter_extension_markers
+      end
+
+      def filter_extension_markers
+        return [] unless defined?(ActiveAdminFilterExtensions)
+        return ActiveAdminFilterExtensions.markers.values if ActiveAdminFilterExtensions.respond_to?(:markers)
+
+        ActiveAdminFilterExtensions.respond_to?(:none_value) ? [ActiveAdminFilterExtensions.none_value] : []
       end
 
       def searchable_select_data

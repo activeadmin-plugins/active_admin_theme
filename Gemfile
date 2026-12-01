@@ -29,5 +29,5 @@ group :development, :test do
   # RubyGems yet, so pinned to a commit.
   gem 'active_admin_page_objects', github: 'activeadmin-plugins/active_admin_page_objects', ref: 'd5531e40b7ea7257cc1e0ef9faa7b70b753fd4b1'
   # Tests the searchable select with its None filter option. Pinned until the option is released.
-  gem 'active_admin_filter_extensions', github: 'activeadmin-plugins/active_admin_filter_extensions', ref: '31d4797a30a5e964f6eb0e15fe52f8e6097d7093'
+  gem 'active_admin_filter_extensions', github: 'activeadmin-plugins/active_admin_filter_extensions', tag: 'v1.3.0'
 end

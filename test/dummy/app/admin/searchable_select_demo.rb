@@ -3,7 +3,7 @@
 # follows country). The cities list filters by several countries. The
 # dependent lab page shows several parents, an optional parent, a fill that
 # selects its only option, a chain behind such a fill, and an endpoint that
-# answers with a bare array.
+# answers with a bare array, and a select whose static options carry classes.
 ActiveAdmin.register Customer do
   searchable_select_options label: :name, search: :name_cont, order: :name, per_page: 10
 end
@@ -108,6 +108,16 @@ ActiveAdmin.register_page "Dependent lab" do
           f.input :customer, as: :searchable_select, url: "/admin/dependent_lab/bare_customers", min_chars: 0
         end
       end
+    end
+
+    # Options as active_admin_filter_extensions renders its None and Present choices.
+    panel "Option classes" do
+      choices = [
+        ["Alpha", "alpha"],
+        ["None", "__none__", {class: "filter-extensions-option filter-extensions-none custom-x", data: {filter_extensions_option: "none"}}],
+        ["Present", "__present__", {class: "filter-extensions-option filter-extensions-present", data: {filter_extensions_option: "present"}}]
+      ]
+      text_node helpers.select_tag("option_classes", helpers.options_for_select(choices), include_blank: true, id: "lab-option-classes", data: {tom_select: true})
     end
 
     # The city picks itself while it loads, and the street waits for it.

@@ -573,6 +573,8 @@ By default it searches once three characters are typed, loads the next page as t
 | `url:` | `url: -> { all_options_admin_accounts_path }` | The endpoint, as a string or a lambda run in the view. |
 | `tom_select:` | `tom_select: {maxItems: 3}` | Tom Select settings for this select. |
 
+Tom Select carries the classes and the `data-filter-extensions-option` attribute of each `<option>` to its rendered option and item, so an app styles options in both the native select and Tom Select. The None and Present choices of `active_admin_filter_extensions` are italic and muted by default.
+
 **Dependent selects.** A dependent select stays disabled until its parent has a value, and sends that value with every request. When the parent changes or is cleared, the select is cleared and fires `change`, so a select that depends on it resets too. On page load a preselected value is kept, so deep links and submitted filters survive. With `load_all:` the options are fetched again for each parent value.
 
 While a `load_all:` select fetches its options, its `<select>` has the attribute `data-searchable-select-loading`. The attribute goes once the options are in and `auto_select_single:` has made its pick, or the request has failed. A select that depends on a loading one has it too, down the chain. Scripts and specs can wait on it: `select:not([data-searchable-select-loading])`.
