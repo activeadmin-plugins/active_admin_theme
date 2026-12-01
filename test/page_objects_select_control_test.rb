@@ -99,7 +99,7 @@ class PageObjectsSelectControlTest < PageObjectsTestCase
     carrier = form.field(:carrier)
     carrier.search("ra")
     assert carrier.has_no_option?("Air")
-    assert_equal ["Rail"], carrier.options
+    assert_equal ["Rail"], carrier.dropdown_options
     carrier.fill("Rail", search: false)
     assert_equal ["Rail"], carrier.chosen
     carrier.remove("Rail")
@@ -121,7 +121,7 @@ class PageObjectsSelectControlTest < PageObjectsTestCase
     product.close
 
     product.search("   ")
-    assert_equal 50, product.options.size
+    assert_equal 50, product.dropdown_options.size
     assert_equal 100, product.load_more.size
     assert_equal 120, product.load_more.size
     assert_equal "No more results", product.message

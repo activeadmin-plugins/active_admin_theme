@@ -779,7 +779,8 @@ filter.search("ac") # opens the dropdown, types and waits for the reply
 filter.message # => "Type 3 chars to search...", or the no-results text
 expect(filter).to have_message("No results matched")
 expect(filter).to have_option("Acme") # what the open dropdown offers
-filter.options # the labels loaded so far
+filter.dropdown_options # the labels the dropdown offers, as loaded so far
+filter.options # the labels of the native select, without opening the dropdown
 filter.load_more # scrolls to the end, waits for the next page, returns the labels
 filter.close
 ```
@@ -793,7 +794,7 @@ form.field(:city).selected # => "Warsaw", picked by auto_select_single
 form.submit
 ```
 
-A multiple select takes an array in `fill`, and `select_option` once per label.
+A multiple select takes an array in `fill`, and `select_option` once per label. `fill(nil)` removes every item. `type("Acme")` types the text and presses Enter, which picks the option Tom Select highlights.
 
 ```ruby
 filter.search("ac")

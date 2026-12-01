@@ -52,11 +52,11 @@ class PageObjectsSearchableSelectTest < PageObjectsTestCase
 
   def test_field_lists_the_offered_options
     customer = new_order.field(:customer)
-    assert_equal Customer.order(:name).limit(10).pluck(:name), customer.options
+    assert_equal Customer.order(:name).limit(10).pluck(:name), customer.dropdown_options
     assert customer.open?
     customer.search("Customer 3")
     assert customer.has_no_option?("Customer 1")
-    assert_equal ["Customer 3", "Customer 30"], customer.options
+    assert_equal ["Customer 3", "Customer 30"], customer.dropdown_options
     customer.close
     refute customer.open?
   end
@@ -124,7 +124,7 @@ class PageObjectsSearchableSelectTest < PageObjectsTestCase
 
     form.field(:country).fill("Country 05")
     assert form.has_enabled_field?(:city)
-    assert_equal ["Country 05 City 1", "Country 05 City 2", "Country 05 City 3"], form.field(:city).options
+    assert_equal ["Country 05 City 1", "Country 05 City 2", "Country 05 City 3"], form.field(:city).dropdown_options
   end
 
   def test_filter_picks_an_option_and_filters_the_index

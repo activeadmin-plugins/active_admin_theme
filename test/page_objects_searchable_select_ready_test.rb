@@ -86,7 +86,7 @@ class PageObjectsSearchableSelectReadyTest < PageObjectsTestCase
     refute street.ready?
     street.wait_until_ready
     refute street.disabled?
-    assert_equal ["Country 05 City 1 Street 1", "Country 05 City 1 Street 2"], street.options
+    assert_equal ["Country 05 City 1 Street 1", "Country 05 City 1 Street 2"], street.dropdown_options
   end
 
   def test_wait_until_ready_raises_when_the_select_stays_loading
@@ -155,7 +155,7 @@ class PageObjectsSearchableSelectReadyTest < PageObjectsTestCase
     country = lab.several.field(:country)
     country.search("Country 05")
     assert country.open?
-    assert_equal ["Country 05"], country.options
+    assert_equal ["Country 05"], country.dropdown_options
   end
 
   def test_multiple_select_is_filled_when_the_driver_clicks_first
@@ -163,6 +163,20 @@ class PageObjectsSearchableSelectReadyTest < PageObjectsTestCase
     country = lab.several.field(:country)
     country.fill(["Country 05", "Country 06"])
     assert_equal ["Country 05", "Country 06"], country.chosen
+  end
+
+  def test_multiple_select_takes_enter_when_the_driver_clicks_first
+    ClickBeforeTyping.on = true
+    country = lab.several.field(:country)
+    country.type("Country 05")
+    country.type("Country 06")
+    refute country.open?
+    assert_equal ["Country 05", "Country 06"], country.chosen
+    # The loaded options, each once, though Tom Select copies a chosen one.
+    assert_equal ["Country 05", "Country 06"], country.options
+    country.fill(nil)
+    assert_empty country.chosen
+    assert_nil country.selected
   end
 
   def test_single_select_is_filled_when_the_driver_clicks_first

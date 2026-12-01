@@ -153,10 +153,20 @@ module ActiveAdminTheme
         self
       end
 
+      # The option labels of the native select, without the blank option:
+      # in a select that loads its options, those loaded so far, chosen or not.
+      # Does not open the dropdown. Tom Select can leave a second copy of a
+      # chosen option after a search, so each value counts once.
+      # @return [Array<String>]
+      def options
+        nodes = native_select(root_element).all("option", visible: :all, wait: false)
+        nodes.map { |option| [option.value, option.text(:all).strip] }.uniq(&:first).map(&:last).reject(&:empty?)
+      end
+
       # The labels the dropdown offers now: the pages loaded so far for the
       # text searched. Opens the dropdown when it is closed.
       # @return [Array<String>]
-      def options
+      def dropdown_options
         dropdown = open_dropdown(root_element)
         dropdown.find(sel(:searchable_select_option), match: :first)
         option_labels(dropdown)
@@ -183,6 +193,16 @@ module ActiveAdminTheme
       # True when the open dropdown shows the message +text+.
       def has_message?(text)
         root_element.has_css?(sel(:searchable_select_message), text: text)
+      end
+
+      # Types +text+ and presses Enter, which picks the option Tom Select
+      # highlights, as a keyboard user does.
+      def type(text)
+        search(text)
+        root_element.assert_selector(sel(:searchable_select_active_option), text: text)
+        press_enter(root_element)
+        close_dropdown(root_element)
+        self
       end
 
       # Types +text+ and picks the entry that adds it as a new option. For a
@@ -273,6 +293,12 @@ module ActiveAdminTheme
       end
 
       private
+
+      # Through the driver's keyboard when it has one: see type_search.
+      def press_enter(scope)
+        keyboard = driver_keyboard(scope.session.driver)
+        keyboard ? keyboard.type(:enter) : search_input(scope).send_keys(:enter)
+      end
 
       def widget(scope)
         scope.find(sel(:searchable_select))
