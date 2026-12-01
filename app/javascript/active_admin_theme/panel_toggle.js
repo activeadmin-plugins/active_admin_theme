@@ -1,4 +1,4 @@
-// Opt-in: add "active_admin_theme/panel_toggle" to ActiveAdminTheme.javascripts.
+// Loaded by default through ActiveAdminTheme.javascripts.
 // A click on a [data-aat-panel-toggle] button (the title of a panel built with
 // collapsible: true) flips its aria-expanded and shows or hides the element
 // named by aria-controls. Enter and Space work because it is a button. The
