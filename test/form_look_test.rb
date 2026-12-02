@@ -42,10 +42,38 @@ class FormLookTest < Minitest::Test
     assert_equal "rgba(0, 0, 0, 0)", style("#form-panels .aat-panel-toggle", "backgroundColor")
   end
 
-  def test_empty_values_are_as_bright_as_v3_in_dark_mode
+  # Contrast ratio (WCAG 2) of the text of +selector+ against the first
+  # opaque background behind it.
+  def contrast(selector)
+    page.evaluate_script(<<~JS)
+      (() => {
+        const rgb = (value) => value.match(/[\\d.]+/g).map(Number)
+        const lum = ([r, g, b]) => [r, g, b].map((c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4 })
+          .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0)
+        let el = document.querySelector(#{selector.to_json})
+        const fg = lum(rgb(getComputedStyle(el).color))
+        while (el && (rgb(getComputedStyle(el).backgroundColor)[3] === 0)) el = el.parentElement
+        const bg = lum(rgb(getComputedStyle(el || document.body).backgroundColor))
+        return (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05)
+      })()
+    JS
+  end
+
+  def test_empty_values_are_dimmer_than_values_but_readable_in_dark_mode
     visit "/admin/components"
     page.execute_script("document.documentElement.classList.add('dark')")
-    assert_equal "rgb(187, 187, 187)", style("#pre-wrap-blank .attributes-table-empty-value", "color")
+    empty = "#pre-wrap-blank .attributes-table-empty-value"
+    assert_equal "rgb(138, 146, 156)", style(empty, "color")
+    assert_operator contrast(empty), :>=, 4.5
+    assert_operator contrast(empty), :<, contrast("#pre-wrap") / 2
+  end
+
+  def test_empty_values_are_dimmer_than_values_but_readable_in_light_mode
+    visit "/admin/components"
+    empty = "#pre-wrap-blank .attributes-table-empty-value"
+    assert_equal "rgb(143, 150, 158)", style(empty, "color")
+    assert_operator contrast(empty), :>=, 2.95
+    assert_operator contrast(empty), :<, contrast("#pre-wrap") / 2
   end
 
   def test_a_panel_after_the_form_actions_has_a_gap

@@ -696,7 +696,12 @@ body {
   display: none;
 }
 
-/* v3 drew EMPTY in #bbb in both modes; ActiveAdmin's dark gray-600/50 is barely readable. */
+/* ActiveAdmin's gray-400/50 and dark gray-600/50 are barely readable. These
+ * grays keep about 3:1 on white and 4.6:1 on the dark panel, well under values,
+ * so EMPTY stays readable and reads as a blank. */
+.attributes-table-empty-value {
+  color: #8f969e;
+}
 .dark .attributes-table-empty-value {
-  color: #bbbbbb;
+  color: #8a929c;
 }
