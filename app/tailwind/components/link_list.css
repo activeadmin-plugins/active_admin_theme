@@ -1,0 +1,38 @@
+/* link_list: the links of related_records_sidebar and external_links_sidebar. */
+/* A group heading, when the section has headings. */
+.aat-link-group {
+  margin: 0.75rem 0 0.125rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--aat-text-muted);
+}
+.aat-link-lists > :first-child {
+  margin-top: 0;
+}
+.aat-link-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.aat-link-list a {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-block: 0.375rem;
+  color: var(--aat-link);
+}
+.aat-link-list a:hover {
+  text-decoration-line: underline;
+}
+.aat-link-count {
+  flex: none;
+  color: var(--aat-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+/* A link that opens a new tab says so. */
+.aat-link-list a[target="_blank"]::after {
+  content: "\2197";
+  flex: none;
+  color: var(--aat-text-muted);
+}

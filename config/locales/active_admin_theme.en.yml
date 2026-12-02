@@ -1,0 +1,16 @@
+en:
+  active_admin:
+    pagination:
+      multiple: "Displaying %{model} <b>%{from}&nbsp;-&nbsp;%{to}</b> of <b>%{total}</b> in total"
+      multiple_without_total: "Displaying %{model} <b>%{from}&nbsp;-&nbsp;%{to}</b>"
+      one: "Displaying <b>1</b> %{model}"
+      one_page: "Displaying <b>all %{n}</b> %{model}"
+      per_page: "Per page: "
+  active_admin_theme:
+    theme_toggle:
+      auto: "Theme: auto (follows the system), click for light"
+      light: "Theme: light, click for dark"
+      dark: "Theme: dark, click for auto"
+    sidebars:
+      related_records: "Related records"
+      external_links: "External links"

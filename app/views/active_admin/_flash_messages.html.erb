@@ -1,0 +1,7 @@
+<% if flash_messages.present? %>
+  <div class="aat-flashes">
+    <% flash_messages.each do |type, message| %>
+      <div class="aat-flash" data-flash="<%= type %>" role="<%= %w[error alert warning].include?(type.to_s) ? "alert" : "status" %>"><%= message %></div>
+    <% end %>
+  </div>
+<% end %>

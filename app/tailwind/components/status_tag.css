@@ -1,0 +1,60 @@
+/*
+ * status_tag colors as in theme v3: a solid fill with white text, the same in
+ * light and dark. Each tag takes `--aat-status-color`; ok, warning, error (also
+ * danger), info and neutral are defined here on :root, and the theme also reads
+ * `--aat-status-<value>` for any other value (see
+ * lib/active_admin_theme/views/status_tag.rb). A host overrides any of them in
+ * its own CSS.
+ */
+:root {
+  --aat-status-ok: #5e7e63;
+  --aat-status-warning: #9e6c15;
+  --aat-status-error: #ce483b;
+  --aat-status-info: #3874d2;
+  --aat-status-neutral: #707681;
+  --aat-status-yes: #1972c6;
+  --aat-status-text: #ffffff;
+}
+
+.status-tag:is([data-status="ok"], [data-status="published"], [data-status="complete"], [data-status="completed"], [data-status="green"]) {
+  --aat-status-color: var(--aat-status-ok);
+}
+.status-tag[data-status="yes"] {
+  --aat-status-color: var(--aat-status-yes);
+}
+.status-tag:is([data-status="warning"], [data-status="warn"], [data-status="orange"]) {
+  --aat-status-color: var(--aat-status-warning);
+}
+.status-tag:is([data-status="error"], [data-status="errored"], [data-status="red"], [data-status="danger"]) {
+  --aat-status-color: var(--aat-status-error);
+}
+.status-tag:is([data-status="info"], [data-status="notice"], [data-status="blue"]) {
+  --aat-status-color: var(--aat-status-info);
+}
+
+/*
+ * A tag with no color of its own (no, unset, or a custom status the host did
+ * not define) is neutral gray: an undefined var() makes --aat-status-color
+ * invalid, so the fallback applies.
+ */
+.status-tag {
+  padding: 3px 4px 2px;
+  font-size: 0.8em;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.15em;
+  text-indent: 0.15em;
+  text-transform: uppercase;
+  border: 1px solid color-mix(in srgb, var(--aat-status-color, var(--aat-status-neutral)) 84%, black);
+  border-radius: 2px;
+  background-color: var(--aat-status-color, var(--aat-status-neutral));
+  color: var(--aat-status-text);
+}
+
+/* Placeholder statuses stay quiet, as in v3. */
+.status-tag:is([data-status="empty"], [data-status="unknown"], [data-status="none"]) {
+  border-color: transparent;
+  background-color: transparent;
+  color: var(--aat-text-muted);
+  font-weight: 700;
+}

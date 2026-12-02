@@ -1,0 +1,702 @@
+/*
+ * Theme CSS, imported by the host's Tailwind entry file after
+ * `@import "tailwindcss"`. Colors are custom properties (`--aat-*`) with a
+ * light value on :root and a dark value under .dark (ActiveAdmin's dark mode).
+ * A host overrides any of them in its own CSS.
+ */
+
+@import "./components/confirm_dialog.css";
+@import "./components/dropdown_menu.css";
+@import "./components/status_tag.css";
+@import "./components/truncate_text.css";
+@import "./components/secret_reveal.css";
+@import "./components/lazy_load.css";
+@import "./components/panel_toggle.css";
+@import "./components/pre_wrap.css";
+@import "./components/searchable_select.css";
+@import "./components/sidebar_tab.css";
+@import "./components/pagination.css";
+@import "./components/flash.css";
+@import "./components/notice.css";
+@import "./components/link_list.css";
+
+/*
+ * ActiveAdmin releases with the layout hooks (activeadmin/activeadmin#9149 to
+ * #9152) render their own site header, page header and drawer menu. These rules
+ * give those the theme's look; the theme's compat copies for older releases
+ * already carry it.
+ */
+@custom-variant aa-menu (@media not all);
+
+:root {
+  --aa-header-height: 2.5rem;
+  --active-admin-theme: 4;
+  --aat-font-size: 0.75rem;
+  --aat-label-cap: 7rem;
+  --aat-page-bg: #f7f9fb;
+  --aat-surface: #ffffff;
+  --aat-surface-2: #f0f2f5;
+  --aat-surface-hover: #f5f7fa;
+  --aat-selected-row: #d9e4ec;
+  --aat-text: #323537;
+  --aat-text-muted: #6b7177;
+  --aat-text-success: #1a6b34;
+  --aat-text-warning: #806500;
+  --aat-text-danger: #c62828;
+  --aat-border: #e0e4e9;
+  --aat-input-bg: #ffffff;
+  --aat-input-border: #c9ced4;
+  --aat-accent: #5ea3d3;
+  --aat-link: #38678b;
+  --aat-delete-link: #38678b;
+  --aat-button: #2c709f;
+  --aat-button-hover: #23597f;
+  --aat-button-text: #ffffff;
+  --aat-table-header: #e6e9ee;
+  --aat-filter-label: var(--color-gray-700);
+  --aat-flash-notice: #669148;
+  --aat-flash-notice-border: #4c7331;
+  --aat-flash-alert: #bdbc45;
+  --aat-flash-alert-border: #8b8a3d;
+  --aat-flash-other: #707681;
+  --aat-flash-other-border: #5e636c;
+  --aat-flash-warning: var(--aat-flash-alert);
+  --aat-flash-warning-border: var(--aat-flash-alert-border);
+  --aat-flash-error: #cd3333;
+  --aat-flash-error-border: #962f2f;
+  --aat-header-bg: #23282f;
+  --aat-header-text: #dfe2e6;
+  --aat-header-border: #444d5b;
+  --aat-titlebar-bg: #343c46;
+  --aat-titlebar-text: #ffffff;
+  --aat-titlebar-muted: #aab2ba;
+  --aat-menu-pill: #2e3236;
+  --aat-menu-panel: #2e3236;
+  --aat-menu-text: #dfe2e6;
+  --aat-menu-item-hover: #3f454c;
+  --aat-menu-hover-text: #6cb0de;
+}
+
+.dark {
+  --aat-page-bg: #161a1e;
+  --aat-surface: #25292f;
+  --aat-surface-2: #2c3137;
+  --aat-surface-hover: #3f454d;
+  --aat-selected-row: #304457;
+  --aat-text: #dde2e8;
+  --aat-text-muted: #b0b8c2;
+  --aat-text-success: #7fd49a;
+  --aat-text-warning: #e0c64a;
+  --aat-text-danger: #f49b9b;
+  --aat-border: #404750;
+  --aat-input-bg: #1e2227;
+  --aat-input-border: #4d555f;
+  --aat-link: #7cc0ec;
+  --aat-delete-link: #f49b9b;
+  --aat-table-header: #363c43;
+  --aat-filter-label: #dde2e8;
+}
+
+@media (width >= 48rem) {
+  :root {
+    --aat-label-cap: 9rem;
+  }
+}
+@media (width >= 64rem) {
+  :root {
+    --aat-label-cap: 11rem;
+  }
+}
+@media (width >= 80rem) {
+  :root {
+    --aat-label-cap: 13rem;
+  }
+}
+
+
+/* Dense tables: tight cell padding. Index tables keep one line per row;
+   a table_for on a show page wraps long values inside its panel. */
+.data-table :where(td) {
+  padding: 0.3125rem 0.75rem;
+}
+:where(.index-as-table) .data-table :where(td) {
+  @apply whitespace-nowrap;
+}
+.data-table :where(thead > tr > th) {
+  @apply whitespace-nowrap;
+  padding: 0.3125rem 0.75rem;
+}
+:where(.index-as-table) .data-table :where(thead > tr > th) {
+  font-size: 1em;
+  font-weight: 700;
+  text-transform: none;
+  color: var(--aat-text);
+  background-color: var(--aat-table-header);
+  border-bottom: 1px solid var(--aat-border);
+  border-inline-end: 1px solid var(--aat-border);
+}
+:where(.index-as-table) .data-table :where(thead > tr > th:last-child) {
+  border-inline-end: 0;
+}
+.data-table :where(thead > tr > th > a) {
+  gap: 0.375rem;
+}
+/* Sort marks: both arrows on a sortable column, one on the sorted column. */
+.data-table-sorted-icon {
+  display: none;
+}
+.data-table :where(th[data-sortable] > a)::after {
+  content: "";
+  flex: none;
+  width: 9px;
+  height: 12px;
+  background-color: currentColor;
+  opacity: 0.6;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 12'%3E%3Cpath d='M4.5 0 9 5H0z'/%3E%3Cpath d='M4.5 12 0 7h9z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.data-table :where(th[data-sort-direction="asc"] > a)::after {
+  opacity: 1;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 12'%3E%3Cpath d='M4.5 2 9 8H0z'/%3E%3C/svg%3E");
+}
+.data-table :where(th[data-sort-direction="desc"] > a)::after {
+  opacity: 1;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 12'%3E%3Cpath d='M4.5 10 0 4h9z'/%3E%3C/svg%3E");
+}
+/* Striped rows. Selected comes after the stripe, which has the same specificity. */
+.data-table :where(tbody > tr) > td {
+  background-color: var(--aat-surface);
+}
+.data-table :where(tbody > tr:nth-child(even)) > td {
+  background-color: var(--aat-surface-2);
+}
+.data-table :where(tbody > tr):hover > td {
+  background-color: var(--aat-surface-hover);
+}
+.data-table :where(tbody > tr.selected) > td {
+  background-color: var(--aat-selected-row);
+}
+/* A table_for in a panel scrolls sideways instead of widening the page. */
+.panel-body:has(> .data-table) {
+  overflow-x: auto;
+}
+/* Opt-in sticky first column. Body cells keep the stripe, hover and selected fills above. */
+table.with-sticky-rows :is(td, th):first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  box-shadow: inset -1px 0 0 var(--aat-border);
+}
+:where(table.with-sticky-rows td:first-child) {
+  background-color: var(--aat-surface);
+}
+table.with-sticky-rows thead th:first-child {
+  z-index: 2;
+  background-color: var(--aat-table-header);
+}
+
+/* Panels, sidebar sections, attributes tables and the tab content box sit on the v3 surface,
+   apart from the page background. */
+.panel,
+.attributes-table {
+  @apply mb-3;
+  border-color: var(--aat-border);
+  background-color: var(--aat-surface);
+}
+.panel-title {
+  padding: 0.375rem 0.9375rem;
+  border-bottom: 1px solid var(--aat-border);
+  background-color: var(--aat-page-bg);
+}
+.panel-body {
+  padding: 0.9375rem;
+}
+/* Inside a panel, as in v3: no box of its own, a line under every row, flush with the panel padding. */
+.panel-body .attributes-table {
+  margin-bottom: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background-color: transparent;
+}
+.panel-body .attributes-table :where(tbody > tr > th) {
+  padding-left: 0;
+}
+.panel-body .attributes-table :where(tbody > tr > td) {
+  padding-right: 0;
+}
+.attributes-table :where(tbody > tr > th) {
+  padding: 10px 1.25rem 10px 0.625rem;
+}
+.attributes-table :where(tbody > tr > td) {
+  padding: 10px 0.625rem 10px 1rem;
+}
+/* A value that does not fit scrolls sideways instead of being clipped. */
+.attributes-table :where(tbody > tr > td) {
+  max-width: 0;
+  width: 100%;
+  overflow-x: auto;
+}
+.attributes-table :where(tbody > tr > th) {
+  font-size: 0.9em;
+  background-color: transparent;
+}
+/* The label column takes its content's width up to --aat-label-cap; a longer label wraps.
+   A table for several records has col elements and keeps the table layout. */
+.attributes-table > :where(table:not(:has(col))) {
+  display: grid;
+  grid-template-columns: fit-content(min(var(--aat-label-cap), 45%)) minmax(0, 1fr);
+}
+.attributes-table > :where(table:not(:has(col))) > :where(tbody),
+.attributes-table > :where(table:not(:has(col))) > :where(tbody) > :where(tr) {
+  display: contents;
+}
+.attributes-table > :where(table:not(:has(col))) :where(tbody > tr > th) {
+  width: auto;
+}
+.attributes-table > :where(table:not(:has(col))) :where(tbody > tr > td) {
+  width: auto;
+  max-width: none;
+  min-width: 0;
+}
+/* A row with display: contents draws no border, so its cells carry the row line. */
+.attributes-table > :where(table:not(:has(col))) :where(tbody > tr:not(:last-child)) > :where(th, td),
+.panel-body .attributes-table > :where(table:not(:has(col))) :where(tbody > tr) > :where(th, td) {
+  border-bottom: 1px solid var(--aat-border);
+}
+.dark .attributes-table > :where(table:not(:has(col))) :where(tbody > tr:not(:last-child)) > :where(th, td) {
+  border-bottom-color: var(--color-gray-800);
+}
+.dark .panel-body .attributes-table > :where(table:not(:has(col))) :where(tbody > tr) > :where(th, td) {
+  border-bottom-color: var(--aat-border);
+}
+
+/* Filters. */
+.filters-form {
+  @apply mb-3;
+}
+.filters-form-title {
+  @apply mb-2;
+  font-size: 1em;
+}
+.filters-form-field {
+  @apply mb-2;
+}
+.filters-form :where(.label) {
+  @apply mb-0.5;
+  font-size: 0.9em;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--aat-filter-label);
+}
+
+/* Action items are always buttons, the trigger of a confirm_dialog included. */
+#action-items > a,
+#action-items > button,
+#action-items > input[type="submit"],
+#action-items > form > :where(button, input[type="submit"]),
+#action-items .aat-confirm-trigger {
+  @apply inline-flex items-center rounded no-underline cursor-pointer;
+  padding: 0.375rem 0.625rem;
+  font-size: var(--aat-font-size);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--aat-button-text);
+  background-color: var(--aat-button);
+  border: 0;
+}
+#action-items > a:hover,
+#action-items > button:hover,
+#action-items > input[type="submit"]:hover,
+#action-items > form > :where(button, input[type="submit"]):hover,
+#action-items .aat-confirm-trigger:hover {
+  background-color: var(--aat-button-hover);
+}
+#action-items > form {
+  display: inline-flex;
+}
+
+/* Crisscross highlighting (table_crisscross.js). */
+table.data-table td[data-selected] {
+  background-color: var(--aat-selected-row);
+}
+table.data-table td[data-selected-cell] {
+  outline: 1px solid var(--aat-accent);
+  outline-offset: -1px;
+}
+
+/*
+ * columns / column. Weights come from the --aat-w and --aat-t custom
+ * properties set on each column. A column is never narrower than
+ * --aat-col-min; a row without room for it wraps to the next line.
+ */
+.aat-columns {
+  --aat-gap: 0.75rem;
+  --aat-col-min: 14rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--aat-gap);
+  margin-bottom: 0.75rem;
+}
+.aat-column {
+  min-width: 0;
+  flex: 1 1 100%;
+}
+.aat-columns:has(> .aat-column) > .aat-column > :last-child {
+  margin-bottom: 0;
+}
+@media (width >= 48rem) {
+  .aat-column {
+    flex: var(--aat-w) 1 calc((100% - (var(--aat-t) - 1) * var(--aat-gap)) * var(--aat-w) / var(--aat-t));
+    min-width: min(100%, var(--aat-col-min));
+  }
+}
+@media (width < 48rem) {
+  .aat-columns[data-mobile] > .aat-column {
+    flex: var(--aat-mw) 1 calc((100% - (var(--aat-mt) - 1) * var(--aat-gap)) * var(--aat-mw) / var(--aat-mt));
+    min-width: 0;
+  }
+}
+
+/* tabs / tab (Flowbite tabs). */
+.aat-tabs {
+  margin-bottom: 0.75rem;
+}
+.aat-tabs-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3125rem;
+  padding-left: 0.9375rem;
+  border-bottom: 1px solid var(--aat-border);
+}
+.aat-tab {
+  padding: 0.375rem 0.875rem;
+  font-size: var(--aat-font-size);
+  font-weight: 700;
+  color: var(--aat-text-muted);
+  border: 1px solid var(--aat-border);
+  border-bottom: 0;
+  border-radius: 0.25rem 0.25rem 0 0;
+  background: var(--aat-page-bg);
+  cursor: pointer;
+}
+.aat-tab:focus-visible {
+  outline: 2px solid var(--aat-accent);
+  outline-offset: -2px;
+}
+.aat-tab:hover {
+  color: var(--aat-text);
+}
+.aat-tab[aria-selected="true"] {
+  color: var(--aat-link);
+  background: var(--aat-surface);
+  border-color: var(--aat-border);
+  margin-bottom: -1px;
+  padding-bottom: calc(0.375rem + 1px);
+}
+.aat-tab-panel {
+  padding: 0.9375rem;
+  border: 1px solid var(--aat-border);
+  border-top: 0;
+  border-radius: 0 0 0.25rem 0.25rem;
+  background-color: var(--aat-surface);
+}
+
+/* Sidebar sections are panels; the filters form brings its own title. */
+.panel .filters-form-title {
+  display: none;
+}
+
+/* A plain list in a sidebar section shows its markers, as in ActiveAdmin 3. */
+[data-aat-sidebar] :where(.panel-body) :where(ul:not([class])) {
+  padding-inline-start: 1.5em;
+  list-style: disc;
+}
+[data-aat-sidebar] :where(.panel-body) :where(ol:not([class])) {
+  padding-inline-start: 1.5em;
+  list-style: decimal;
+}
+
+/* Long preformatted text scrolls inside its box instead of widening the page. */
+[data-aat-page] pre {
+  overflow-x: auto;
+}
+
+/* Login pages: the Devise card follows the theme surface and border. */
+[data-aat-login] > div:not(:has(> div)) {
+  background-color: var(--aat-surface);
+  border: 1px solid var(--aat-border);
+  border-radius: 0.25rem;
+}
+[data-aat-login] h2 {
+  font-size: 1.125rem;
+}
+
+/* Forms: tighter rows, theme buttons. */
+.formtastic :where(.input) {
+  @apply py-1.5;
+}
+.formtastic :where(.label) {
+  @apply mb-0.5;
+  font-size: 1em;
+  font-weight: 700;
+  color: var(--aat-filter-label);
+}
+.formtastic :where(.inputs, .has-many-fields, .buttons, .actions) {
+  @apply mb-3;
+}
+.formtastic :where(.fieldset-title, .has-many-fields-title) {
+  @apply mb-2;
+  font-size: 1em;
+}
+/* padding-block and padding-inline-start, not padding: ActiveAdmin reserves the end side for the select arrow. */
+.formtastic :where(input:not([type="checkbox"], [type="radio"], [type="submit"], [type="button"]), select, textarea),
+.filters-form :where(input:not([type="checkbox"], [type="radio"], [type="submit"]), select, textarea) {
+  padding-block: 0.3125rem;
+  padding-inline-start: 0.5rem;
+  font-size: 0.95em;
+  background-color: var(--aat-input-bg);
+  border-color: var(--aat-input-border);
+}
+/* A page can wrap panels and tabs in a form (ActiveAdmin's `form` DSL): their buttons keep the component look. */
+.formtastic :where(:is([type="submit"], [type="button"], button):not(.aat-tab, .aat-panel-toggle, .aat-secret-reveal-toggle)) {
+  @apply rounded font-medium;
+  background-color: var(--aat-button);
+  color: var(--aat-button-text);
+}
+.formtastic :where(:is([type="submit"], [type="button"], button):not(.aat-tab, .aat-panel-toggle, .aat-secret-reveal-toggle)):hover {
+  background-color: var(--aat-button-hover);
+}
+.filters-form-submit {
+  @apply rounded font-medium;
+  background-color: var(--aat-button);
+  color: var(--aat-button-text);
+}
+/* Filter and Clear Filters share the sidebar width; Clear Filters is a plain button, as in v3. */
+.filters-form-buttons {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+}
+.filters-form-buttons > :where(.filters-form-submit, .filters-form-clear) {
+  border: 1px solid transparent;
+  font-size: 1em;
+  line-height: 1.25;
+  text-align: center;
+}
+.filters-form-clear {
+  @apply rounded font-medium;
+  border: 1px solid var(--aat-input-border);
+  background-color: var(--aat-surface-2);
+  color: var(--aat-text);
+  text-decoration-line: none;
+}
+.filters-form-clear:hover {
+  background-color: var(--aat-surface-hover);
+  color: var(--aat-text);
+}
+.formtastic :where(:is([type="submit"], [type="button"], button):not(.aat-tab, .aat-panel-toggle, .aat-secret-reveal-toggle)),
+.filters-form-submit,
+.filters-form-clear {
+  padding: 0.375rem 0.875rem;
+}
+/* iOS zooms the page when a focused control is under 16px. */
+@media (width < 48rem) {
+  .formtastic :where(input:not([type="checkbox"], [type="radio"], [type="submit"], [type="button"]), select, textarea),
+  .filters-form :where(input:not([type="checkbox"], [type="radio"], [type="submit"]), select, textarea) {
+    font-size: 1rem;
+  }
+}
+
+/* Index toolbar: scopes, batch actions. */
+.index-button,
+.batch-actions-dropdown-toggle {
+  height: 1.875rem;
+  padding-block: 0;
+}
+/* A scope count is a bold, muted number after the name, with no badge. */
+.scopes-count {
+  display: inline;
+  margin-inline-start: 0.375rem;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--aat-text-muted);
+  font: inherit;
+  font-weight: 700;
+}
+
+/* One base size for the page and for the ActiveAdmin components that pin their own;
+   smaller roles are in em of it. */
+body,
+.data-table,
+.attributes-table > :where(table),
+.filters-form,
+.formtastic,
+.paginated-collection-footer,
+.index-button,
+.batch-actions-dropdown-toggle,
+.batch-actions-dropdown-menu,
+.panel-title {
+  font-size: var(--aat-font-size);
+  line-height: 1.5;
+}
+/* v3's font and smoothing: ActiveAdmin's layout puts `antialiased` on body, which thins text on macOS. */
+body {
+  background-color: var(--aat-page-bg);
+  color: var(--aat-text);
+  font-family: "Helvetica Neue", Arial, Helvetica, sans-serif;
+  -webkit-font-smoothing: auto;
+  -moz-osx-font-smoothing: auto;
+}
+
+/* Disabled and read-only fields look read-only. */
+:is(.formtastic, .filters-form) :is(input:not([type="checkbox"], [type="radio"]), select, textarea):is(:disabled, [readonly]) {
+  background-color: var(--aat-surface-2);
+  color: var(--aat-text-muted);
+  cursor: not-allowed;
+}
+
+/* Links as in v3: the theme colours, no underline on hover. In the base layer, like
+   ActiveAdmin's own `a` rule, so a utility class on a link still wins. */
+@layer base {
+  :root a {
+    color: var(--aat-link);
+  }
+  :root a:hover {
+    text-decoration-line: none;
+  }
+  :root a[data-method="delete"] {
+    color: var(--aat-delete-link);
+  }
+  :root #site-header a {
+    color: inherit;
+  }
+}
+
+/* A top-menu item keeps its highlight while its dropdown is open, as in v3. */
+[data-aat-main-menu] li:has(> div:not(.hidden)) > a {
+  background-color: var(--aat-menu-pill);
+  color: var(--aat-menu-hover-text);
+}
+
+#site-header {
+  z-index: 30;
+  gap: 0.75rem;
+  padding: 0 0.625rem;
+  border: 0;
+  /* An inset shadow, so the fixed header keeps its --aa-header-height. */
+  box-shadow: inset 0 -1px 0 var(--aat-header-border);
+  backdrop-filter: none;
+  background-color: var(--aat-header-bg);
+  color: var(--aat-header-text);
+}
+
+/* Narrow screens: the action items go below the title, which keeps the full width. */
+#page-header {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 0.375rem 0.75rem;
+  min-height: 2.3125rem;
+  margin: 0 0 0.75rem;
+  padding: 0.375rem 0.625rem;
+  border: 0;
+  color: var(--aat-titlebar-text);
+  background-color: var(--aat-titlebar-bg);
+}
+
+#action-items {
+  gap: 0.375rem;
+  justify-content: flex-start;
+}
+
+/* The site footer (_site_footer.html.erb). In a layer, so a host's utility classes win. */
+@layer components {
+  [data-aat-footer] {
+    margin: 1.5rem 0 0;
+    padding: 0.75rem 0.625rem 1.5rem;
+    font-size: 0.8em;
+    text-align: start;
+    color: var(--aat-text-muted);
+    border: 0;
+  }
+
+  @media (width >= 48rem) {
+    [data-aat-footer] {
+      padding-inline: 1rem;
+    }
+  }
+}
+
+/* Menus of any depth. In the top menu each submenu flies out beside its
+   item; in the drawer each one expands below its item. */
+[data-aat-submenu] {
+  position: relative;
+}
+
+.aat-flyout {
+  display: none;
+  position: absolute;
+  top: -0.25rem;
+  inset-inline-start: 100%;
+  z-index: 40;
+  width: max-content;
+  min-width: 10rem;
+  max-width: 16.25rem;
+}
+
+[data-aat-submenu]:hover > .aat-flyout,
+[data-aat-submenu]:focus-within > .aat-flyout {
+  display: block;
+}
+
+[data-aat-submenu][data-aat-flip] > .aat-flyout {
+  inset-inline-start: auto;
+  inset-inline-end: 100%;
+}
+
+[data-aat-drawer-node]:not([data-open]) > .aat-drawer-list {
+  display: none;
+}
+
+[data-aat-drawer-node][data-open] > [data-menu-button] .aat-chevron {
+  rotate: 90deg;
+}
+
+[data-aat-drawer-node][data-open] > [data-menu-button] .aat-chevron:dir(rtl) {
+  rotate: -90deg;
+}
+
+@media (width >= 48rem) {
+  #site-header,
+  #page-header {
+    padding-inline: 1rem;
+  }
+
+  #page-header {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 1.75rem;
+  }
+
+  #action-items {
+    justify-content: flex-end;
+  }
+
+  /* The top menu replaces the drawer. */
+  #main-menu {
+    display: none;
+  }
+}
+
+/* The header theme toggle shows the icon of the current mode: auto, light or dark. */
+.dark-mode-toggle:not([data-aat-theme-mode="auto"]) .aat-theme-icon[data-mode="auto"],
+.dark-mode-toggle:not([data-aat-theme-mode="light"]) .aat-theme-icon[data-mode="light"],
+.dark-mode-toggle:not([data-aat-theme-mode="dark"]) .aat-theme-icon[data-mode="dark"] {
+  display: none;
+}
+
+/* v3 drew EMPTY in #bbb in both modes; ActiveAdmin's dark gray-600/50 is barely readable. */
+.dark .attributes-table-empty-value {
+  color: #bbbbbb;
+}
