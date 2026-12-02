@@ -55,6 +55,17 @@ ActiveAdmin.register_page "Components" do
       end
     end
 
+    panel "Table in tabs", id: "tab-table" do
+      tabs do
+        tab "Wide table" do
+          table_for (1..2).to_a do
+            (1..20).each { |c| column("Column #{c}") { |r| "row #{r} / value #{c}" } }
+          end
+        end
+        tab("Other") { para "Another tab" }
+      end
+    end
+
     panel "Secret reveal" do
       div(id: "secret") { secret_reveal url: "/admin/components/secret" }
     end

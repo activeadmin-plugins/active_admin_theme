@@ -175,8 +175,9 @@
 .data-table :where(tbody > tr.selected) > td {
   background-color: var(--aat-selected-row);
 }
-/* A table_for in a panel scrolls sideways instead of widening the page. */
-.panel-body:has(> .data-table) {
+/* A table_for in a panel or a tab scrolls sideways instead of widening the page. */
+.panel-body:has(> .data-table),
+.aat-tab-panel:has(> .data-table) {
   overflow-x: auto;
 }
 /* Opt-in sticky first column. Body cells keep the stripe, hover and selected fills above. */
