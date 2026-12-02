@@ -26,8 +26,8 @@ group :development, :test do
   gem 'cuprite'
   gem 'rspec-expectations'
   # Drives the dummy app in the tests of active_admin_theme/page_objects. Not on
-  # RubyGems yet, so pinned to a commit.
-  gem 'active_admin_page_objects', github: 'activeadmin-plugins/active_admin_page_objects', ref: '06b7f8cf06516aa2ffa511755f4afa2c678a4590'
+  # RubyGems yet, so pinned to its tag.
+  gem 'active_admin_page_objects', github: 'activeadmin-plugins/active_admin_page_objects', tag: 'v2.0.0.beta1'
   # Tests the searchable select with its None and Present filter options. Not on RubyGems, so pinned to its tag.
   gem 'active_admin_filter_extensions', github: 'activeadmin-plugins/active_admin_filter_extensions', tag: 'v1.3.0'
 end
