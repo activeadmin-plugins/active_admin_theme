@@ -147,6 +147,21 @@
 .ts-wrapper.disabled .item .remove {
   pointer-events: none;
 }
+/* A single select's remove button sits at the right edge, left of the caret,
+ * where select2 had it; the control keeps room for it so a long label ends
+ * in an ellipsis before it. */
+.ts-wrapper.single.plugin-remove_button.has-items .ts-control {
+  padding-right: 3.25rem;
+}
+.ts-wrapper.single .ts-control > .item .remove {
+  position: absolute;
+  top: 50%;
+  right: 1.75rem;
+  margin: 0;
+  transform: translateY(-50%);
+  font-size: 1.125rem;
+  line-height: 1;
+}
 
 .ts-wrapper .clear-button {
   position: absolute;
