@@ -33,10 +33,10 @@ Pages of the demo app in `test/dummy`. `bundle exec rake screenshots` regenerate
 
 ## Installation
 
-Add the gem and install it:
+Theme 4 is in beta and not on RubyGems yet, so install it from its GitHub tag:
 
 ```ruby
-gem "active_admin_theme"
+gem "active_admin_theme", github: "activeadmin-plugins/active_admin_theme", tag: "v4.0.0.beta1"
 ```
 
 The gem requires `active_admin` first, so its views and partials win over ActiveAdmin's own. Do not reorder that.
