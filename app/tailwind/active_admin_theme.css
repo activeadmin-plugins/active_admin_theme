@@ -585,9 +585,10 @@ body {
   z-index: 30;
   gap: 0.75rem;
   padding: 0 0.625rem;
+  /* A real border, inside the fixed height, so a hovered menu link stops above it. */
   border: 0;
-  /* An inset shadow, so the fixed header keeps its --aa-header-height. */
-  box-shadow: inset 0 -1px 0 var(--aat-header-border);
+  border-bottom: 1px solid var(--aat-header-border);
+  box-shadow: none;
   backdrop-filter: none;
   background-color: var(--aat-header-bg);
   color: var(--aat-header-text);

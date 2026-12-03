@@ -15,6 +15,16 @@ class LayoutTest < Minitest::Test
     Capybara.reset_sessions!
   end
 
+  def test_hovered_top_menu_link_stops_above_the_header_border
+    visit "/admin/customers"
+    find("#site-header nav a", text: "Demo pages").hover
+    header = page.evaluate_script("document.getElementById('site-header').getBoundingClientRect().toJSON()")
+    link = page.evaluate_script("[...document.querySelectorAll('#site-header nav > ul > li > a')].find(a => a.textContent.includes('Demo pages')).getBoundingClientRect().toJSON()")
+    assert_equal 40, header["height"]
+    assert_equal "1px", page.evaluate_script("getComputedStyle(document.getElementById('site-header')).borderBottomWidth")
+    assert_operator link["bottom"], :<=, header["bottom"] - 1
+  end
+
   def test_desktop_has_top_menu_and_no_drawer
     visit "/admin/customers"
     assert_selector "#site-header nav a", text: "Customers"
