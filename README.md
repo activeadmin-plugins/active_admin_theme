@@ -504,18 +504,16 @@ From 768px up, the first header row of an index table stays under the top bar wh
 ActiveAdminTheme.sticky_table_header = false
 ```
 
-To turn it off for one index, add the `skip-sticky-headers` class. Another table opts in with the `with-sticky-headers` class. Such a table in a panel or a tab widens the page, as an index table does, instead of scrolling inside its box:
+To turn it off for one index, add the `skip-sticky-headers` class:
 
 ```ruby
 index do |table|
   table.add_class "skip-sticky-headers"
   # columns
 end
-
-table_for orders, class: "with-sticky-headers" do
-  # columns
-end
 ```
+
+A table outside a panel or a tab opts in with the `with-sticky-headers` class, as in v3. A panel or a tab scrolls sideways on its own, so the class does nothing there.
 
 ### Sticky first column
 

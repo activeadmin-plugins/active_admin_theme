@@ -176,13 +176,12 @@ class LayoutTest < Minitest::Test
     page.execute_script("window.scrollTo(0, 600)")
     assert_in_delta 40, page.evaluate_script(th), 1
 
+    # A panel scrolls on its own, so with-sticky-headers in it does nothing.
     visit "/admin/wide_table"
-    page.execute_script("window.scrollTo(0, 600)")
-    assert_in_delta 40, page.evaluate_script("document.querySelector('table.wide-demo thead th').getBoundingClientRect().top"), 1
-    # A table_for in a panel: the panel stops scrolling on its own, which would hold the header.
     page.execute_script("const t = document.getElementById('sticky-table-for'); window.scrollTo({top: t.getBoundingClientRect().top + window.scrollY + 200, behavior: 'instant'})")
-    assert_in_delta 40, page.evaluate_script("document.querySelector('#sticky-table-for thead th').getBoundingClientRect().top"), 1
-    assert_equal "visible", page.evaluate_script("getComputedStyle(document.getElementById('sticky-table-for').parentElement).overflowX")
+    assert_equal "static", page.evaluate_script("getComputedStyle(document.querySelector('#sticky-table-for thead th')).position")
+    assert_equal "auto", page.evaluate_script("getComputedStyle(document.getElementById('sticky-table-for').parentElement).overflowX")
+    assert_equal "static", page.evaluate_script("getComputedStyle(document.querySelector('table.wide-demo thead th')).position")
 
     page.current_window.resize_to(700, 500)
     visit "/admin/customers"

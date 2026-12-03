@@ -31,14 +31,14 @@ ActiveAdmin.register_page "Wide table" do
         "<tr>" + row.map { |cell| "<td>#{ERB::Util.html_escape(cell)}</td>" }.join + "</tr>"
       end.join
       text_node(
-        # with-sticky-headers: a table outside an index opts in to the sticky
-        # header row (test/layout_test.rb).
+        # with-sticky-headers does nothing in a panel: the header scrolls away
+        # (test/layout_test.rb).
         (%(<table class="index_table with-sticky-headers wide-demo">) + head + "<tbody>" + body + "</tbody></table>")
           .html_safe
       )
     end
 
-    panel "A table_for with a sticky header" do
+    panel "A table_for with with-sticky-headers, which a panel ignores" do
       table_for (1..30).to_a, class: "with-sticky-headers", id: "sticky-table-for" do
         column("Row") { |n| "Row #{n}" }
         column("Value") { |n| "Value #{n}" }
