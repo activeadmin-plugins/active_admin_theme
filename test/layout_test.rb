@@ -110,6 +110,22 @@ class LayoutTest < Minitest::Test
     assert_selector "[data-aat-sidebar]", visible: :visible
   end
 
+  def test_sidebar_tab_sits_against_the_sidebar_with_a_gap_before_the_page
+    %w[/admin/customers /admin/customers/1 /admin/quiet_orders/1/edit].each do |path|
+      visit path
+      sidebar = page.evaluate_script("document.querySelector('[data-aat-sidebar]').getBoundingClientRect().toJSON()")
+      tab = page.evaluate_script("document.querySelector('[data-aat-sidebar-toggle]').getBoundingClientRect().toJSON()")
+      main = page.evaluate_script("document.querySelector('[data-aat-sidebar-toggle]').parentElement.getBoundingClientRect().toJSON()")
+      assert_in_delta sidebar["right"], tab["left"], 1, path
+      assert_operator main["left"] - tab["right"], :>=, 12, path
+
+      find("[data-aat-sidebar-toggle]").click
+      tab = page.evaluate_script("document.querySelector('[data-aat-sidebar-toggle]').getBoundingClientRect().toJSON()")
+      assert_operator tab["left"], :>=, 0, path
+      find("[data-aat-sidebar-toggle]").click
+    end
+  end
+
   def test_wide_index_tables_scroll_inside_their_wrapper_not_the_page
     page.current_window.resize_to(390, 800)
     visit "/admin/customers"
