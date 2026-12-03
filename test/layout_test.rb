@@ -25,6 +25,21 @@ class LayoutTest < Minitest::Test
     assert_operator link["bottom"], :<=, header["bottom"] - 1
   end
 
+  def test_menu_group_opens_and_closes_without_delay
+    visit "/admin/customers"
+    shown = "getComputedStyle(document.getElementById('top-menu-demo_pages')).display"
+    find("#site-header nav a", text: "Demo pages").hover
+    assert_equal "block", page.evaluate_script(shown)
+    find("#site-header nav a", text: "Customers").hover
+    assert_equal "none", page.evaluate_script(shown)
+  end
+
+  def test_menu_group_opens_with_the_keyboard
+    visit "/admin/customers"
+    find("#site-header nav a", text: "Customers").send_keys(:tab)
+    assert_selector "#top-menu-demo_pages a", text: "Wide table", visible: :visible
+  end
+
   def test_desktop_has_top_menu_and_no_drawer
     visit "/admin/customers"
     assert_selector "#site-header nav a", text: "Customers"

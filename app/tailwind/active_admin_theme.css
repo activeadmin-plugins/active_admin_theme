@@ -580,8 +580,22 @@ body {
   }
 }
 
-/* A top-menu item keeps its highlight while its dropdown is open, as in v3. */
-[data-aat-main-menu] li:has(> div:not(.hidden)) > a {
+/* A top-menu dropdown opens and closes with the pointer or keyboard focus, with no
+ * delay, as in v3. Its item keeps the highlight while it is open. */
+.aat-top-dropdown {
+  display: none;
+  position: absolute;
+  top: 100%;
+  inset-inline-start: 0;
+}
+[data-aat-top-item]:is(:hover, :has(:focus-visible)) > .aat-top-dropdown {
+  display: block;
+}
+[data-aat-top-item][data-aat-flip] > .aat-top-dropdown {
+  inset-inline-start: auto;
+  inset-inline-end: 0;
+}
+[data-aat-top-item]:is(:hover, :has(:focus-visible)) > a {
   background-color: var(--aat-menu-pill);
   color: var(--aat-menu-hover-text);
 }
