@@ -168,6 +168,22 @@ class LayoutTest < Minitest::Test
     assert_operator page.evaluate_script("document.documentElement.scrollWidth"), :<=, 1100
   end
 
+  def test_action_item_dropdown_items_take_clicks_over_the_index_toolbar
+    page.current_window.resize_to(1280, 800)
+    visit "/admin/menu_orders"
+    find("button", text: "New export").click
+    hits = page.evaluate_script(<<~JS)
+      [...document.querySelectorAll("#new-export a, [data-test-action-items] a[href*='to=']")].filter((a) => a.offsetParent).map((a) => {
+        const box = a.getBoundingClientRect()
+        const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)
+        return a.contains(hit) ? a.textContent.trim() : hit.className
+      })
+    JS
+    assert_equal %w[CSV XML JSON PDF], hits
+    find("a[href$='to=xml']").click
+    assert_text "xml"
+  end
+
   def test_index_table_header_sticks_under_the_top_bar
     page.current_window.resize_to(1280, 500)
     visit "/admin/customers"

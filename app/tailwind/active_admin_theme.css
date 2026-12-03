@@ -179,8 +179,10 @@
 /* A wide index table widens the page, and the window scrolls sideways, as in
  * v3. The main column takes the table's width, and the bars around the
  * content stay at the viewport width. layout.js sets --aat-viewport-width,
- * which leaves out a classic scrollbar. Below 768px the table scrolls in its
- * wrapper. */
+ * which leaves out a classic scrollbar. A sticky bar is a stacking context:
+ * its z-index keeps the title bar's dropdowns above the page content and its
+ * sticky header row, and below #site-header. Below 768px the table scrolls in
+ * its wrapper. */
 @media (width >= 48rem) {
   :has(> [data-aat-page] .index-as-table) {
     min-width: fit-content;
@@ -188,6 +190,7 @@
   :has(> [data-aat-page] .index-as-table) > :not([data-aat-page], #main-menu, script) {
     position: sticky;
     inset-inline-start: 0;
+    z-index: 10;
     width: var(--aat-viewport-width, 100vw);
   }
   [data-aat-page][data-aat-has-sidebar]:not([data-aat-sidebar-collapsed]):has(.index-as-table) {
