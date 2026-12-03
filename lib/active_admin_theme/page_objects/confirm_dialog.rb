@@ -117,18 +117,20 @@ module ActiveAdminTheme
         own ? own.find("input:not([type=hidden]), select, textarea", match: :first) : modal.find(:field, locator.to_s)
       end
 
-      # Clicks the confirm button, which submits the dialog's form. The
-      # browser keeps the dialog open while a required field is empty;
-      # +validate: false+ skips that check, so the server's own check runs.
+      # Waits for the confirm button to be enabled, then clicks it, which
+      # submits the dialog's form. The browser keeps the dialog open while a
+      # required field is empty; +validate: false+ skips that check, so the
+      # server's own check runs.
       def confirm(validate: true)
-        button = modal.find(:active_admin, :confirm_dialog_submit)
+        button = enabled_button(:confirm_dialog_submit)
         button.session.execute_script("arguments[0].form.noValidate = true", button) unless validate
         button.click
       end
 
-      # Clicks the cancel button and waits for the dialog to close.
+      # Waits for the cancel button to be enabled, clicks it, and waits for
+      # the dialog to close.
       def cancel
-        modal.find(:active_admin, :confirm_dialog_cancel).click
+        enabled_button(:confirm_dialog_cancel).click
         has_no_open?
       end
 
@@ -136,6 +138,11 @@ module ActiveAdminTheme
 
       def modal
         find(:active_admin, :confirm_dialog_modal, visible: true)
+      end
+
+      # A dialog can enable its buttons after async content loads.
+      def enabled_button(key)
+        modal.find(:css, "#{sel(key)}:not(:disabled)")
       end
 
       def set_control(control, value)
