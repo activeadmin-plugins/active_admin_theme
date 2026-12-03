@@ -425,6 +425,17 @@ action_item :export, only: :index do
 end
 ```
 
+### Buttons
+
+Action items and form buttons get the theme button look on their own. Anywhere else, such as a panel or a hand-written form, give a link or a button the `aat-button` class, or ActiveAdmin's own `action-item-button`. The button uses the `--aat-button*` colors. Add `aat-button-secondary` for the plain variant, which uses the surface and input border colors.
+
+```ruby
+panel "Export" do
+  a "Download CSV", href: export_path(format: :csv), class: "aat-button"
+  a "Back", href: collection_path, class: "aat-button aat-button-secondary"
+end
+```
+
 ### String helpers
 
 For decorators and view helpers outside an Arbre context, each component has a helper that returns an `html_safe` String: `status_tag`, `secret_reveal_tag`, `notice_tag`, `confirm_dialog_tag`, `dropdown_menu_tag` and `pre_wrap`. `status_tag` builds its tag with Rails tag helpers, which is faster than Arbre in long tables, and gives the same markup as the component; inside Arbre the component wins. `arbre { ... }` builds any Arbre block the same way and trims Arbre's trailing newline. All of them are available in ActiveAdmin views. A plain object includes `ActiveAdminTheme::Helpers::Tags`. It must also answer the view methods a component calls, such as `link_to` for `dropdown_menu_tag`; a Draper decorator can delegate them to `h`.

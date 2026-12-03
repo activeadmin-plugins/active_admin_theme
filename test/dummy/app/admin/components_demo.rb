@@ -103,6 +103,15 @@ ActiveAdmin.register_page "Components" do
       div(id: "notice-string") { text_node notice_tag("A notice from the string helper", kind: :warning) }
     end
 
+    panel "Buttons", id: "buttons" do
+      a "Link button", href: "#buttons", class: "action-item-button", id: "aa-class-button"
+      button "Theme button", type: "button", class: "aat-button", id: "theme-button"
+      a "Secondary", href: "#buttons", class: "aat-button aat-button-secondary", id: "secondary-button"
+      form action: "#buttons", class: "inline" do
+        input type: "submit", value: "Plain form submit", class: "aat-button", id: "form-submit-button"
+      end
+    end
+
     panel "String helpers" do
       div id: "string-helpers" do
         text_node helpers.status_tag("Late", color: "#b91c1c", label: "Overdue")

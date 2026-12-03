@@ -108,6 +108,22 @@ class FormLookTest < Minitest::Test
     assert_equal "rgb(176, 184, 194)", icon.(sorted, "backgroundColor")
   end
 
+  def test_theme_button_classes_work_outside_action_items_and_forms
+    visit "/admin/components"
+    %w[#aa-class-button #theme-button #form-submit-button].each do |button|
+      assert_equal BUTTON, style(button, "backgroundColor"), button
+      assert_equal "rgb(255, 255, 255)", style(button, "color"), button
+    end
+    assert_equal "rgb(240, 242, 245)", style("#secondary-button", "backgroundColor")
+    assert_equal "rgb(50, 53, 55)", style("#secondary-button", "color")
+    assert_equal style("#theme-button", "height"), style("#secondary-button", "height")
+
+    page.execute_script("document.documentElement.classList.add('dark')")
+    assert_equal BUTTON, style("#aa-class-button", "backgroundColor")
+    assert_equal "rgb(255, 255, 255)", style("#aa-class-button", "color")
+    assert_equal "rgb(44, 49, 55)", style("#secondary-button", "backgroundColor")
+  end
+
   def test_a_panel_after_the_form_actions_has_a_gap
     visit "/admin/form_panels"
     gap = rect("#form-result")[2] - rect("#form-panels [type=submit]")[3]
