@@ -329,6 +329,8 @@ text_node pre_wrap(response.body, max_height: "20rem")
 row(:payload) { |order| pre_wrap(order.payload, max_height: 240) }
 ```
 
+Any `pre` in an `attributes_table` cell, with or without `pre_wrap`, is capped at 24rem and scrolls the rest. To change the cap, set `--aat-attributes-pre-max-height` in your CSS. A `max_height:` of its own wins.
+
 ### `secret_reveal`
 
 A masked value with an eye icon before it. A click fetches and shows the value, and the icon turns to an eye-off icon that hides it again. The URL must return `{"value": "..."}`. Needs the `active_admin_theme/secret_reveal` script.

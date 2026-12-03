@@ -88,6 +88,12 @@ ActiveAdmin.register_page "Components" do
       div id: "pre-wrap-capped-px" do
         text_node pre_wrap((1..40).map { |n| "line #{n}" }.join("\n"), max_height: 90)
       end
+      div id: "pre-long-row" do
+        attributes_table_for ActiveSupport::OrderedOptions.new.merge!(payload: (1..80).map { |n| "line #{n}" }.join("\n")) do
+          row(:payload) { |record| pre_wrap(record.payload) }
+          row(:capped) { |record| pre_wrap(record.payload, max_height: "6rem") }
+        end
+      end
       div id: "pre-wrap-blank" do
         attributes_table_for ActiveSupport::OrderedOptions.new.merge!(payload: "  ") do
           row(:payload) { |record| pre_wrap(record.payload) }

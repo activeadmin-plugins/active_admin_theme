@@ -124,6 +124,17 @@ class FormLookTest < Minitest::Test
     assert_equal "rgb(44, 49, 55)", style("#secondary-button", "backgroundColor")
   end
 
+  def test_a_long_pre_in_an_attributes_table_scrolls_inside_its_cell
+    visit "/admin/components"
+    long = "#pre-long-row tr:first-child pre"
+    assert_equal "384px", style(long, "maxHeight")
+    assert page.evaluate_script("(p => p.scrollHeight > p.clientHeight && p.clientHeight <= 384)(document.querySelector(#{long.to_json}))")
+    assert_equal "96px", style("#pre-long-row tr:last-child pre", "maxHeight")
+
+    page.execute_script("document.documentElement.style.setProperty('--aat-attributes-pre-max-height', '10rem')")
+    assert_equal "160px", style(long, "maxHeight")
+  end
+
   def test_a_panel_after_the_form_actions_has_a_gap
     visit "/admin/form_panels"
     gap = rect("#form-result")[2] - rect("#form-panels [type=submit]")[3]

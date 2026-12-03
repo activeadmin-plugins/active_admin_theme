@@ -764,6 +764,13 @@ body {
   display: none;
 }
 
+/* A long preformatted value in an attributes table scrolls inside its cell. A
+ * pre_wrap with its own max_height keeps it. */
+.attributes-table :where(tbody > tr > td) > pre:not(.aat-pre-wrap-capped) {
+  max-height: var(--aat-attributes-pre-max-height, 24rem);
+  overflow: auto;
+}
+
 /* ActiveAdmin's gray-400/50 and dark gray-600/50 are barely readable. These
  * grays keep about 3:1 on white and 4.6:1 on the dark panel, well under values,
  * so EMPTY stays readable and reads as a blank. */
