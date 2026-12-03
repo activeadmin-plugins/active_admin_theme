@@ -1,0 +1,17 @@
+# An index with batch actions on but none shown and no scopes: ActiveAdmin
+# still renders the toolbar, empty (test/form_look_test.rb).
+ActiveAdmin.register Order, as: "QuietOrder" do
+  menu false
+  config.batch_actions = true
+  batch_action :destroy, false
+  batch_action(:flag, if: proc { false }) { |_ids| redirect_to collection_path }
+
+  filter :status, as: :select, collection: Order::STATUSES
+
+  index do
+    selectable_column
+    id_column
+    column :reference
+    column :status
+  end
+end

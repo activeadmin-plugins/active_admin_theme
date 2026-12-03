@@ -84,6 +84,16 @@ class FormLookTest < Minitest::Test
     assert_equal "rgba(0, 0, 0, 0)", style("#host-empty-wrapper", "backgroundColor")
   end
 
+  def test_index_without_toolbar_content_starts_level_with_the_sidebar
+    visit "/admin/quiet_orders"
+    assert_selector ".index-data-table-toolbar", visible: :all
+    assert_no_selector ".index-data-table-toolbar"
+    assert_in_delta rect("[data-aat-sidebar]")[2], rect(".data-table")[2], 1
+
+    visit "/admin/customers"
+    assert_selector ".index-data-table-toolbar .scopes"
+  end
+
   def test_a_panel_after_the_form_actions_has_a_gap
     visit "/admin/form_panels"
     gap = rect("#form-result")[2] - rect("#form-panels [type=submit]")[3]

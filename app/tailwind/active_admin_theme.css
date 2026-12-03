@@ -509,7 +509,12 @@ table.data-table td[data-selected-cell] {
   }
 }
 
-/* Index toolbar: scopes, batch actions. */
+/* Index toolbar: scopes, batch actions. ActiveAdmin renders it whenever batch
+ * actions exist, even when display_if hides them all; empty, its margin pushes
+ * the table below the sidebar top. */
+.index-data-table-toolbar:not(:has(*)) {
+  display: none;
+}
 .index-button,
 .batch-actions-dropdown-toggle {
   height: 1.875rem;
