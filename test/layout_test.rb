@@ -40,6 +40,18 @@ class LayoutTest < Minitest::Test
     assert_selector "#top-menu-demo_pages a", text: "Wide table", visible: :visible
   end
 
+  def test_host_page_banner_shows_below_the_flashes_on_logged_in_pages
+    visit "/admin/customers"
+    assert_no_selector "#host-banner"
+    visit "/admin/customers?banner=1"
+    assert_selector "#host-banner", text: "Staging environment"
+    header = page.evaluate_script("document.getElementById('page-header').getBoundingClientRect().bottom")
+    banner = page.evaluate_script("document.getElementById('host-banner').getBoundingClientRect().top")
+    assert_operator banner, :>=, header
+    visit "/login_preview?banner=1"
+    assert_no_selector "#host-banner"
+  end
+
   def test_desktop_has_top_menu_and_no_drawer
     visit "/admin/customers"
     assert_selector "#site-header nav a", text: "Customers"

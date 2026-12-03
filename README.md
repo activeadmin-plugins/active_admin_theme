@@ -177,6 +177,7 @@ A host partial with the same path overrides the theme's. Copy the partial from t
 - `_page_content`: the grid that holds the sidebar and the page, and the tab that collapses the sidebar.
 - `_sidebar`.
 - `_flash_messages`: the flash bands under the title band.
+- `_page_banner`: empty. Override it to show a band under the flashes on every logged-in page, such as the environment name. The login pages leave it out.
 - `kaminari/*`: the page links under an index table, with "First", "Next ›" and "Last »".
 
 The index footer is one line under the table: per page, page links, the count, and the download links. Its English wording ("Displaying Orders 1 - 30 of 60 in total") comes from the theme's `config/locales/active_admin_theme.en.yml`; your own locale file overrides it, and other languages keep ActiveAdmin's text.
