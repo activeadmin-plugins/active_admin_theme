@@ -168,6 +168,37 @@ class LayoutTest < Minitest::Test
     assert_operator page.evaluate_script("document.documentElement.scrollWidth"), :<=, 1100
   end
 
+  def test_index_table_header_sticks_under_the_top_bar
+    page.current_window.resize_to(1280, 500)
+    visit "/admin/customers"
+    assert_selector "[data-aat-sticky-thead]"
+    th = "document.querySelector('.data-table thead th').getBoundingClientRect().top"
+    page.execute_script("window.scrollTo(0, 600)")
+    assert_in_delta 40, page.evaluate_script(th), 1
+
+    visit "/admin/wide_table"
+    page.execute_script("window.scrollTo(0, 600)")
+    assert_in_delta 40, page.evaluate_script("document.querySelector('table.wide-demo thead th').getBoundingClientRect().top"), 1
+    # A table_for in a panel: the panel stops scrolling on its own, which would hold the header.
+    page.execute_script("const t = document.getElementById('sticky-table-for'); window.scrollTo({top: t.getBoundingClientRect().top + window.scrollY + 200, behavior: 'instant'})")
+    assert_in_delta 40, page.evaluate_script("document.querySelector('#sticky-table-for thead th').getBoundingClientRect().top"), 1
+    assert_equal "visible", page.evaluate_script("getComputedStyle(document.getElementById('sticky-table-for').parentElement).overflowX")
+
+    page.current_window.resize_to(700, 500)
+    visit "/admin/customers"
+    assert_equal "static", page.evaluate_script("getComputedStyle(document.querySelector('.data-table thead th')).position")
+  end
+
+  def test_index_table_header_can_be_turned_off
+    ActiveAdminTheme.sticky_table_header = false
+    visit "/admin/customers"
+    assert_selector "[data-aat-page]"
+    assert_no_selector "[data-aat-sticky-thead]"
+    assert_equal "static", page.evaluate_script("getComputedStyle(document.querySelector('.data-table thead th')).position")
+  ensure
+    ActiveAdminTheme.sticky_table_header = nil
+  end
+
   def test_wide_index_tables_scroll_inside_their_wrapper_not_the_page
     page.current_window.resize_to(390, 800)
     visit "/admin/customers"

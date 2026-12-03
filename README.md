@@ -496,6 +496,27 @@ end
 
 `group_headings:` on the sidebar decides whether each group gets a heading and its own list. The default, `:auto`, shows headings only when there is more than one group and more than five links, so a short sidebar stays one plain list. `true` always shows them and `false` never does; without headings the links form one list in the order they were declared. A group whose links are all left out disappears with them. The titles are "Related records" and "External links", from `active_admin_theme.sidebars.related_records` and `.external_links`, or from `title:`.
 
+### Sticky table header
+
+From 768px up, the first header row of an index table stays under the top bar while the page scrolls. To turn it off everywhere, set this in an initializer:
+
+```ruby
+ActiveAdminTheme.sticky_table_header = false
+```
+
+To turn it off for one index, add the `skip-sticky-headers` class. Another table opts in with the `with-sticky-headers` class. Such a table in a panel or a tab widens the page, as an index table does, instead of scrolling inside its box:
+
+```ruby
+index do |table|
+  table.add_class "skip-sticky-headers"
+  # columns
+end
+
+table_for orders, class: "with-sticky-headers" do
+  # columns
+end
+```
+
 ### Sticky first column
 
 Add the `with-sticky-rows` class to a wide table, and its first column stays in place while the table scrolls sideways:

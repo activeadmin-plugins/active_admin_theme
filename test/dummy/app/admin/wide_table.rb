@@ -31,12 +31,18 @@ ActiveAdmin.register_page "Wide table" do
         "<tr>" + row.map { |cell| "<td>#{ERB::Util.html_escape(cell)}</td>" }.join + "</tr>"
       end.join
       text_node(
-        # with-sticky-headers: the one place in the repo's test surface where
-        # the sticky-thead selector matches a real element (AA's own index
-        # tables need a database-backed resource the dummy doesn't have).
+        # with-sticky-headers: a table outside an index opts in to the sticky
+        # header row (test/layout_test.rb).
         (%(<table class="index_table with-sticky-headers wide-demo">) + head + "<tbody>" + body + "</tbody></table>")
           .html_safe
       )
+    end
+
+    panel "A table_for with a sticky header" do
+      table_for (1..30).to_a, class: "with-sticky-headers", id: "sticky-table-for" do
+        column("Row") { |n| "Row #{n}" }
+        column("Value") { |n| "Value #{n}" }
+      end
     end
   end
 end
