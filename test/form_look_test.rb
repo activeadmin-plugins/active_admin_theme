@@ -94,6 +94,20 @@ class FormLookTest < Minitest::Test
     assert_selector ".index-data-table-toolbar .scopes"
   end
 
+  def test_sort_marks_are_muted_apart_from_the_column_title
+    visit "/admin/customers?order=id_desc"
+    sorted = "th[data-sort-direction] > a"
+    unsorted = "th[data-sortable]:not([data-sort-direction]) > a"
+    icon = ->(selector, property) { page.evaluate_script("getComputedStyle(document.querySelector(#{selector.to_json}), '::after').#{property}") }
+    assert_equal "rgb(107, 113, 119)", icon.(sorted, "backgroundColor")
+    assert_equal "1", icon.(sorted, "opacity")
+    assert_equal "0.5", icon.(unsorted, "opacity")
+    refute_equal style(sorted, "color"), icon.(sorted, "backgroundColor")
+
+    page.execute_script("document.documentElement.classList.add('dark')")
+    assert_equal "rgb(176, 184, 194)", icon.(sorted, "backgroundColor")
+  end
+
   def test_a_panel_after_the_form_actions_has_a_gap
     visit "/admin/form_panels"
     gap = rect("#form-result")[2] - rect("#form-panels [type=submit]")[3]
