@@ -422,8 +422,9 @@ table.data-table td[data-selected-cell] {
   overflow-x: auto;
 }
 
-/* Login pages: the Devise card follows the theme surface and border. */
-[data-aat-login] > div:not(:has(> div)) {
+/* Login pages: the Devise card, the box that holds the title, follows the
+ * theme surface and border. A host's empty wrapper gets no box. */
+[data-aat-login] > div:has(> h2) {
   background-color: var(--aat-surface);
   border: 1px solid var(--aat-border);
   border-radius: 0.25rem;

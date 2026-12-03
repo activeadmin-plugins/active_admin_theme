@@ -76,6 +76,14 @@ class FormLookTest < Minitest::Test
     assert_operator contrast(empty), :<, contrast("#pre-wrap") / 2
   end
 
+  def test_login_card_gets_the_theme_box_and_an_empty_host_div_none
+    visit "/login_preview"
+    assert_equal "1px", style("#login-card", "borderTopWidth")
+    assert_equal "rgb(224, 228, 233)", style("#login-card", "borderTopColor")
+    assert_equal "0px", style("#host-empty-wrapper", "borderTopWidth")
+    assert_equal "rgba(0, 0, 0, 0)", style("#host-empty-wrapper", "backgroundColor")
+  end
+
   def test_a_panel_after_the_form_actions_has_a_gap
     visit "/admin/form_panels"
     gap = rect("#form-result")[2] - rect("#form-panels [type=submit]")[3]
