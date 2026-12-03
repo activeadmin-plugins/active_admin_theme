@@ -35,7 +35,8 @@ module ActiveAdminTheme
     # Page size of a searchable_select_options endpoint that declares no per_page:. Nil means 50.
     attr_accessor :searchable_select_per_page
 
-    attr_writer :javascripts, :searchable_select_all, :searchable_select_min_chars, :sticky_table_header
+    attr_writer :javascripts, :searchable_select_all, :searchable_select_min_chars, :sticky_table_header,
+      :row_click_selects
     # nil keeps ActiveAdmin's "Powered by" footer; any of the three replaces it.
     # footer_extra and site_title_link are a String, or a Proc run in the view.
     # site_title_link false or nil leaves the title as plain text.
@@ -55,6 +56,12 @@ module ActiveAdminTheme
     # the page scrolls, from 768px up. False turns it off.
     def sticky_table_header
       @sticky_table_header.nil? ? true : @sticky_table_header
+    end
+
+    # True when a click on an index row ticks its batch checkbox, as in
+    # ActiveAdmin 4. False keeps the v3 behavior: the click only highlights.
+    def row_click_selects
+      @row_click_selects.nil? ? true : @row_click_selects
     end
 
     # Characters to type before a searchable select asks its endpoint.

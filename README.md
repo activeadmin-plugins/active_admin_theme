@@ -515,6 +515,16 @@ end
 
 A table outside a panel or a tab opts in with the `with-sticky-headers` class, as in v3. A panel or a tab scrolls sideways on its own, so the class does nothing there.
 
+### Row click
+
+A click on an index row ticks its batch checkbox, as in ActiveAdmin 4, and a row with a checked box is highlighted. The click also highlights the row and column of the cell. To keep the v3 behavior, where the click only highlights, set this in an initializer:
+
+```ruby
+ActiveAdminTheme.row_click_selects = false
+```
+
+The setting needs the `active_admin_theme/table_crisscross` script, which is on by default.
+
 ### Sticky first column
 
 Add the `with-sticky-rows` class to a wide table, and its first column stays in place while the table scrolls sideways:

@@ -173,7 +173,9 @@
 .data-table :where(tbody > tr):hover > td {
   background-color: var(--aat-surface-hover);
 }
-.data-table :where(tbody > tr.selected) > td {
+/* ActiveAdmin 4 marks rows selected only from the select-all box, so a
+ * checked batch checkbox marks its own row. */
+.data-table :where(tbody > tr.selected, tbody > tr:has(.batch-actions-resource-selection:checked)) > td {
   background-color: var(--aat-selected-row);
 }
 /* A wide index table widens the page, and the window scrolls sideways, as in

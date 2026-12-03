@@ -273,13 +273,47 @@ class LayoutTest < Minitest::Test
     refute_equal "rgba(0, 0, 0, 0)", background
   end
 
-  def test_crisscross_marks_row_and_column
+  def test_crisscross_marks_row_and_column_and_the_row_click_ticks_its_checkbox
     visit "/admin/customers"
     cells = all("table.data-table tbody tr:nth-child(2) td")
     cells[3].click
     assert_selector "table.data-table td[data-selected-cell]", count: 1
     assert_selector "table.data-table tbody td[data-selected]", minimum: 30
-    assert_no_selector "table.data-table tbody tr.selected"
+    assert find("table.data-table tbody tr:nth-child(2) input[type=checkbox]").checked?
+    cells[3].click
+    refute find("table.data-table tbody tr:nth-child(2) input[type=checkbox]").checked?
+  end
+
+  def test_a_checked_row_is_highlighted
+    visit "/admin/customers"
+    checkbox = find("table.data-table tbody tr:nth-child(2) input[type=checkbox]")
+    refute_equal selected_row_color, row_color(3)
+    checkbox.click
+    find("[data-test-page-header] h2").hover # a hovered row shows the hover color
+    assert_equal selected_row_color, row_color(3)
+    checkbox.click
+    find("[data-test-page-header] h2").hover
+    refute_equal selected_row_color, row_color(3)
+  end
+
+  def selected_row_color
+    page.evaluate_script("(() => { const d = document.createElement('div'); d.style.color = 'var(--aat-selected-row)'; document.body.append(d); const c = getComputedStyle(d).color; d.remove(); return c })()")
+  end
+
+  # The background of row 2's cell +index+.
+  def row_color(index)
+    page.evaluate_script("getComputedStyle(document.querySelectorAll('table.data-table tbody tr:nth-child(2) td')[#{index}]).backgroundColor")
+  end
+
+  def test_row_click_selects_can_be_turned_off
+    ActiveAdminTheme.row_click_selects = false
+    visit "/admin/customers"
+    assert_selector "[data-aat-page]"
+    all("table.data-table tbody tr:nth-child(2) td")[3].click
+    assert_selector "table.data-table td[data-selected-cell]", count: 1
+    refute find("table.data-table tbody tr:nth-child(2) input[type=checkbox]").checked?
+  ensure
+    ActiveAdminTheme.row_click_selects = nil
   end
 
   def test_tabs_switch_panels
