@@ -47,3 +47,11 @@ const placeFlyout = (event) => {
 }
 document.addEventListener("mouseover", placeFlyout)
 document.addEventListener("focusin", placeFlyout)
+
+// The width the page header and footer keep while a wide index table scrolls
+// the page sideways: the viewport without its scrollbar.
+const setViewportWidth = () => {
+  document.documentElement.style.setProperty("--aat-viewport-width", `${document.documentElement.clientWidth}px`)
+}
+setViewportWidth()
+window.addEventListener("resize", setViewportWidth)

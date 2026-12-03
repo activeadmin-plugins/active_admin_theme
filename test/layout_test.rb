@@ -105,7 +105,8 @@ class LayoutTest < Minitest::Test
     find("[data-aat-sidebar-toggle]").click
     assert_no_selector "[data-aat-sidebar]", visible: :visible
     after = page.evaluate_script("document.querySelector('.paginated-collection').getBoundingClientRect().width")
-    assert_operator after, :>, before + 200
+    assert_operator after, :>, before
+    assert_in_delta 1280 - 32, after, 1
     find("[data-aat-sidebar-toggle]").click
     assert_selector "[data-aat-sidebar]", visible: :visible
   end
@@ -124,6 +125,35 @@ class LayoutTest < Minitest::Test
       assert_operator tab["left"], :>=, 0, path
       find("[data-aat-sidebar-toggle]").click
     end
+  end
+
+  def test_wide_index_table_scrolls_the_page_and_the_bars_stay
+    page.current_window.resize_to(1100, 800)
+    visit "/admin/customers"
+    width = page.evaluate_script("document.documentElement.clientWidth")
+    assert_operator page.evaluate_script("document.documentElement.scrollWidth"), :>, width + 100
+    assert_equal 0, page.evaluate_script("(w => w.scrollWidth - w.clientWidth)(document.querySelector('.index-as-table'))")
+
+    page.execute_script("window.scrollTo(100000, 0)")
+    assert_operator page.evaluate_script("window.scrollX"), :>, 100
+    %w[#site-header #page-header [data-aat-footer]].each do |bar|
+      box = page.evaluate_script("document.querySelector(#{bar.to_json}).getBoundingClientRect().toJSON()")
+      assert_in_delta 0, box["left"], 1, bar
+      assert_in_delta width, box["right"], 1, bar
+    end
+    assert_selector "#page-header a", text: "New Customer"
+    table = page.evaluate_script("document.querySelector('.data-table').getBoundingClientRect().right")
+    assert_in_delta width, table, 20
+
+    find("[data-aat-sidebar-toggle]").click
+    page.current_window.resize_to(700, 800)
+    assert_operator page.evaluate_script("(w => w.scrollWidth - w.clientWidth)(document.querySelector('.index-as-table'))"), :>, 0
+  end
+
+  def test_wide_table_outside_an_index_keeps_its_own_scroll
+    page.current_window.resize_to(1100, 800)
+    visit "/admin/components"
+    assert_operator page.evaluate_script("document.documentElement.scrollWidth"), :<=, 1100
   end
 
   def test_wide_index_tables_scroll_inside_their_wrapper_not_the_page

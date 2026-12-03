@@ -176,6 +176,31 @@
 .data-table :where(tbody > tr.selected) > td {
   background-color: var(--aat-selected-row);
 }
+/* A wide index table widens the page, and the window scrolls sideways, as in
+ * v3. The main column takes the table's width, and the bars around the
+ * content stay at the viewport width. layout.js sets --aat-viewport-width,
+ * which leaves out a classic scrollbar. Below 768px the table scrolls in its
+ * wrapper. */
+@media (width >= 48rem) {
+  :has(> [data-aat-page] .index-as-table) {
+    min-width: fit-content;
+  }
+  :has(> [data-aat-page] .index-as-table) > :not([data-aat-page], #main-menu, script) {
+    position: sticky;
+    inset-inline-start: 0;
+    width: var(--aat-viewport-width, 100vw);
+  }
+  [data-aat-page][data-aat-has-sidebar]:not([data-aat-sidebar-collapsed]):has(.index-as-table) {
+    grid-template-columns: 270px minmax(min-content, 1fr);
+  }
+  [data-aat-page]:is(:not([data-aat-has-sidebar]), [data-aat-sidebar-collapsed]):has(.index-as-table) {
+    grid-template-columns: minmax(min-content, 1fr);
+  }
+  [data-aat-page] :is(.index-as-table, .paginated-collection-contents:has(> .index-as-table)) {
+    overflow-x: visible;
+  }
+}
+
 /* A table_for in a panel or a tab scrolls sideways instead of widening the page. */
 .panel-body:has(> .data-table),
 .aat-tab-panel:has(> .data-table) {
