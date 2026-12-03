@@ -6,7 +6,7 @@ Upgrade ActiveAdmin first, and follow ActiveAdmin's own [upgrade guide](https://
 
 ## Checklist
 
-1. In the `Gemfile`, set `gem "active_admin_theme", github: "activeadmin-plugins/active_admin_theme", tag: "v4.0.0.beta1"` (the beta is not on RubyGems) and `activeadmin` to 4.0.0.beta23 or newer. Ruby 3.3 or newer is required.
+1. In the `Gemfile`, set `gem "active_admin_theme", github: "activeadmin-plugins/active_admin_theme", tag: "v4.0.0.beta2"` (the beta is not on RubyGems) and `activeadmin` to 4.0.0.beta23 or newer. Ruby 3.3 or newer is required.
 2. Remove the theme 3 lines from your stylesheet and script manifests:
    - `@import "wigu/active_admin_theme";` and any `$skin*` variable assignments
    - `//= require wigu/all` (or the individual `wigu/*` files)
