@@ -287,4 +287,28 @@ class PageObjectsComponentsTest < PageObjectsTestCase
     assert_raises(Capybara::Ambiguous) { dialogs.confirm_dialog }
     assert_equal "Suspend customer", dialogs.confirm_dialog(dialog: "action-confirm").trigger_text
   end
+
+  def test_confirm_dialog_waits_for_its_buttons_to_be_enabled
+    dialogs = Pages::ConfirmDialogs.new
+    dialogs.load
+    dialog = dialogs.confirm_dialog("Archive customer").open
+    disable_buttons_for_a_while("plain-confirm")
+    dialog.cancel
+    assert dialog.has_no_open?
+
+    dialog.open
+    disable_buttons_for_a_while("plain-confirm")
+    dialog.confirm
+    assert_text "POST {}"
+  end
+
+  private
+
+  def disable_buttons_for_a_while(modal_id)
+    page.execute_script(<<~JS, modal_id)
+      const buttons = document.getElementById(arguments[0]).querySelectorAll(".aat-confirm-submit, .aat-confirm-cancel");
+      buttons.forEach((button) => { button.disabled = true; });
+      setTimeout(() => buttons.forEach((button) => { button.disabled = false; }), 500);
+    JS
+  end
 end

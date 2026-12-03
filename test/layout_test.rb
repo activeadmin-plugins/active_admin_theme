@@ -15,6 +15,43 @@ class LayoutTest < Minitest::Test
     Capybara.reset_sessions!
   end
 
+  def test_hovered_top_menu_link_stops_above_the_header_border
+    visit "/admin/customers"
+    find("#site-header nav a", text: "Demo pages").hover
+    header = page.evaluate_script("document.getElementById('site-header').getBoundingClientRect().toJSON()")
+    link = page.evaluate_script("[...document.querySelectorAll('#site-header nav > ul > li > a')].find(a => a.textContent.includes('Demo pages')).getBoundingClientRect().toJSON()")
+    assert_equal 40, header["height"]
+    assert_equal "1px", page.evaluate_script("getComputedStyle(document.getElementById('site-header')).borderBottomWidth")
+    assert_operator link["bottom"], :<=, header["bottom"] - 1
+  end
+
+  def test_menu_group_opens_and_closes_without_delay
+    visit "/admin/customers"
+    shown = "getComputedStyle(document.getElementById('top-menu-demo_pages')).display"
+    find("#site-header nav a", text: "Demo pages").hover
+    assert_equal "block", page.evaluate_script(shown)
+    find("#site-header nav a", text: "Customers").hover
+    assert_equal "none", page.evaluate_script(shown)
+  end
+
+  def test_menu_group_opens_with_the_keyboard
+    visit "/admin/customers"
+    find("#site-header nav a", text: "Customers").send_keys(:tab)
+    assert_selector "#top-menu-demo_pages a", text: "Wide table", visible: :visible
+  end
+
+  def test_host_page_banner_shows_below_the_flashes_on_logged_in_pages
+    visit "/admin/customers"
+    assert_no_selector "#host-banner"
+    visit "/admin/customers?banner=1"
+    assert_selector "#host-banner", text: "Staging environment"
+    header = page.evaluate_script("document.getElementById('page-header').getBoundingClientRect().bottom")
+    banner = page.evaluate_script("document.getElementById('host-banner').getBoundingClientRect().top")
+    assert_operator banner, :>=, header
+    visit "/login_preview?banner=1"
+    assert_no_selector "#host-banner"
+  end
+
   def test_desktop_has_top_menu_and_no_drawer
     visit "/admin/customers"
     assert_selector "#site-header nav a", text: "Customers"
@@ -80,9 +117,55 @@ class LayoutTest < Minitest::Test
     find("[data-aat-sidebar-toggle]").click
     assert_no_selector "[data-aat-sidebar]", visible: :visible
     after = page.evaluate_script("document.querySelector('.paginated-collection').getBoundingClientRect().width")
-    assert_operator after, :>, before + 200
+    assert_operator after, :>, before
+    assert_in_delta 1280 - 32, after, 1
     find("[data-aat-sidebar-toggle]").click
     assert_selector "[data-aat-sidebar]", visible: :visible
+  end
+
+  def test_sidebar_tab_sits_against_the_sidebar_with_a_gap_before_the_page
+    %w[/admin/customers /admin/customers/1 /admin/quiet_orders/1/edit].each do |path|
+      visit path
+      sidebar = page.evaluate_script("document.querySelector('[data-aat-sidebar]').getBoundingClientRect().toJSON()")
+      tab = page.evaluate_script("document.querySelector('[data-aat-sidebar-toggle]').getBoundingClientRect().toJSON()")
+      main = page.evaluate_script("document.querySelector('[data-aat-sidebar-toggle]').parentElement.getBoundingClientRect().toJSON()")
+      assert_in_delta sidebar["right"], tab["left"], 1, path
+      assert_operator main["left"] - tab["right"], :>=, 12, path
+
+      find("[data-aat-sidebar-toggle]").click
+      tab = page.evaluate_script("document.querySelector('[data-aat-sidebar-toggle]').getBoundingClientRect().toJSON()")
+      assert_operator tab["left"], :>=, 0, path
+      find("[data-aat-sidebar-toggle]").click
+    end
+  end
+
+  def test_wide_index_table_scrolls_the_page_and_the_bars_stay
+    page.current_window.resize_to(1100, 800)
+    visit "/admin/customers"
+    width = page.evaluate_script("document.documentElement.clientWidth")
+    assert_operator page.evaluate_script("document.documentElement.scrollWidth"), :>, width + 100
+    assert_equal 0, page.evaluate_script("(w => w.scrollWidth - w.clientWidth)(document.querySelector('.index-as-table'))")
+
+    page.execute_script("window.scrollTo(100000, 0)")
+    assert_operator page.evaluate_script("window.scrollX"), :>, 100
+    %w[#site-header #page-header [data-aat-footer]].each do |bar|
+      box = page.evaluate_script("document.querySelector(#{bar.to_json}).getBoundingClientRect().toJSON()")
+      assert_in_delta 0, box["left"], 1, bar
+      assert_in_delta width, box["right"], 1, bar
+    end
+    assert_selector "#page-header a", text: "New Customer"
+    table = page.evaluate_script("document.querySelector('.data-table').getBoundingClientRect().right")
+    assert_in_delta width, table, 20
+
+    find("[data-aat-sidebar-toggle]").click
+    page.current_window.resize_to(700, 800)
+    assert_operator page.evaluate_script("(w => w.scrollWidth - w.clientWidth)(document.querySelector('.index-as-table'))"), :>, 0
+  end
+
+  def test_wide_table_outside_an_index_keeps_its_own_scroll
+    page.current_window.resize_to(1100, 800)
+    visit "/admin/components"
+    assert_operator page.evaluate_script("document.documentElement.scrollWidth"), :<=, 1100
   end
 
   def test_wide_index_tables_scroll_inside_their_wrapper_not_the_page

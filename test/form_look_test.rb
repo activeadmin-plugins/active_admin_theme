@@ -42,10 +42,97 @@ class FormLookTest < Minitest::Test
     assert_equal "rgba(0, 0, 0, 0)", style("#form-panels .aat-panel-toggle", "backgroundColor")
   end
 
-  def test_empty_values_are_as_bright_as_v3_in_dark_mode
+  # Contrast ratio (WCAG 2) of the text of +selector+ against the first
+  # opaque background behind it.
+  def contrast(selector)
+    page.evaluate_script(<<~JS)
+      (() => {
+        const rgb = (value) => value.match(/[\\d.]+/g).map(Number)
+        const lum = ([r, g, b]) => [r, g, b].map((c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4 })
+          .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0)
+        let el = document.querySelector(#{selector.to_json})
+        const fg = lum(rgb(getComputedStyle(el).color))
+        while (el && (rgb(getComputedStyle(el).backgroundColor)[3] === 0)) el = el.parentElement
+        const bg = lum(rgb(getComputedStyle(el || document.body).backgroundColor))
+        return (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05)
+      })()
+    JS
+  end
+
+  def test_empty_values_are_dimmer_than_values_but_readable_in_dark_mode
     visit "/admin/components"
     page.execute_script("document.documentElement.classList.add('dark')")
-    assert_equal "rgb(187, 187, 187)", style("#pre-wrap-blank .attributes-table-empty-value", "color")
+    empty = "#pre-wrap-blank .attributes-table-empty-value"
+    assert_equal "rgb(138, 146, 156)", style(empty, "color")
+    assert_operator contrast(empty), :>=, 4.5
+    assert_operator contrast(empty), :<, contrast("#pre-wrap") / 2
+  end
+
+  def test_empty_values_are_dimmer_than_values_but_readable_in_light_mode
+    visit "/admin/components"
+    empty = "#pre-wrap-blank .attributes-table-empty-value"
+    assert_equal "rgb(143, 150, 158)", style(empty, "color")
+    assert_operator contrast(empty), :>=, 2.95
+    assert_operator contrast(empty), :<, contrast("#pre-wrap") / 2
+  end
+
+  def test_login_card_gets_the_theme_box_and_an_empty_host_div_none
+    visit "/login_preview"
+    assert_equal "1px", style("#login-card", "borderTopWidth")
+    assert_equal "rgb(224, 228, 233)", style("#login-card", "borderTopColor")
+    assert_equal "0px", style("#host-empty-wrapper", "borderTopWidth")
+    assert_equal "rgba(0, 0, 0, 0)", style("#host-empty-wrapper", "backgroundColor")
+  end
+
+  def test_index_without_toolbar_content_starts_level_with_the_sidebar
+    visit "/admin/quiet_orders"
+    assert_selector ".index-data-table-toolbar", visible: :all
+    assert_no_selector ".index-data-table-toolbar"
+    assert_in_delta rect("[data-aat-sidebar]")[2], rect(".data-table")[2], 1
+
+    visit "/admin/customers"
+    assert_selector ".index-data-table-toolbar .scopes"
+  end
+
+  def test_sort_marks_are_muted_apart_from_the_column_title
+    visit "/admin/customers?order=id_desc"
+    sorted = "th[data-sort-direction] > a"
+    unsorted = "th[data-sortable]:not([data-sort-direction]) > a"
+    icon = ->(selector, property) { page.evaluate_script("getComputedStyle(document.querySelector(#{selector.to_json}), '::after').#{property}") }
+    assert_equal "rgb(107, 113, 119)", icon.(sorted, "backgroundColor")
+    assert_equal "1", icon.(sorted, "opacity")
+    assert_equal "0.5", icon.(unsorted, "opacity")
+    refute_equal style(sorted, "color"), icon.(sorted, "backgroundColor")
+
+    page.execute_script("document.documentElement.classList.add('dark')")
+    assert_equal "rgb(176, 184, 194)", icon.(sorted, "backgroundColor")
+  end
+
+  def test_theme_button_classes_work_outside_action_items_and_forms
+    visit "/admin/components"
+    %w[#aa-class-button #theme-button #form-submit-button].each do |button|
+      assert_equal BUTTON, style(button, "backgroundColor"), button
+      assert_equal "rgb(255, 255, 255)", style(button, "color"), button
+    end
+    assert_equal "rgb(240, 242, 245)", style("#secondary-button", "backgroundColor")
+    assert_equal "rgb(50, 53, 55)", style("#secondary-button", "color")
+    assert_equal style("#theme-button", "height"), style("#secondary-button", "height")
+
+    page.execute_script("document.documentElement.classList.add('dark')")
+    assert_equal BUTTON, style("#aa-class-button", "backgroundColor")
+    assert_equal "rgb(255, 255, 255)", style("#aa-class-button", "color")
+    assert_equal "rgb(44, 49, 55)", style("#secondary-button", "backgroundColor")
+  end
+
+  def test_a_long_pre_in_an_attributes_table_scrolls_inside_its_cell
+    visit "/admin/components"
+    long = "#pre-long-row tr:first-child pre"
+    assert_equal "384px", style(long, "maxHeight")
+    assert page.evaluate_script("(p => p.scrollHeight > p.clientHeight && p.clientHeight <= 384)(document.querySelector(#{long.to_json}))")
+    assert_equal "96px", style("#pre-long-row tr:last-child pre", "maxHeight")
+
+    page.execute_script("document.documentElement.style.setProperty('--aat-attributes-pre-max-height', '10rem')")
+    assert_equal "160px", style(long, "maxHeight")
   end
 
   def test_a_panel_after_the_form_actions_has_a_gap

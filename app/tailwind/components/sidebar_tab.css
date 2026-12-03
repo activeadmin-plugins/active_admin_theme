@@ -28,3 +28,14 @@
   border-inline-end: 0;
   border-inline-start: 5px solid #ffffff;
 }
+
+/* With the sidebar open, the tab sits against the sidebar and keeps a v3-sized
+   gap from the page. Collapsed, the page keeps its own spacing. */
+@media (width >= 48rem) {
+  [data-aat-has-sidebar]:not([data-aat-sidebar-collapsed]) {
+    column-gap: 1.625rem;
+  }
+  [data-aat-has-sidebar]:not([data-aat-sidebar-collapsed]) .aat-sidebar-tab {
+    inset-inline-start: -1.625rem;
+  }
+}

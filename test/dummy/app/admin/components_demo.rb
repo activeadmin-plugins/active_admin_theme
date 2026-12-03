@@ -55,6 +55,17 @@ ActiveAdmin.register_page "Components" do
       end
     end
 
+    panel "Table in tabs", id: "tab-table" do
+      tabs do
+        tab "Wide table" do
+          table_for (1..2).to_a do
+            (1..20).each { |c| column("Column #{c}") { |r| "row #{r} / value #{c}" } }
+          end
+        end
+        tab("Other") { para "Another tab" }
+      end
+    end
+
     panel "Secret reveal" do
       div(id: "secret") { secret_reveal url: "/admin/components/secret" }
     end
@@ -77,6 +88,12 @@ ActiveAdmin.register_page "Components" do
       div id: "pre-wrap-capped-px" do
         text_node pre_wrap((1..40).map { |n| "line #{n}" }.join("\n"), max_height: 90)
       end
+      div id: "pre-long-row" do
+        attributes_table_for ActiveSupport::OrderedOptions.new.merge!(payload: (1..80).map { |n| "line #{n}" }.join("\n")) do
+          row(:payload) { |record| pre_wrap(record.payload) }
+          row(:capped) { |record| pre_wrap(record.payload, max_height: "6rem") }
+        end
+      end
       div id: "pre-wrap-blank" do
         attributes_table_for ActiveSupport::OrderedOptions.new.merge!(payload: "  ") do
           row(:payload) { |record| pre_wrap(record.payload) }
@@ -90,6 +107,15 @@ ActiveAdmin.register_page "Components" do
         notice("A notice with no kind") { para "and a body", class: "notice-body" }
       end
       div(id: "notice-string") { text_node notice_tag("A notice from the string helper", kind: :warning) }
+    end
+
+    panel "Buttons", id: "buttons" do
+      a "Link button", href: "#buttons", class: "action-item-button", id: "aa-class-button"
+      button "Theme button", type: "button", class: "aat-button", id: "theme-button"
+      a "Secondary", href: "#buttons", class: "aat-button aat-button-secondary", id: "secondary-button"
+      form action: "#buttons", class: "inline" do
+        input type: "submit", value: "Plain form submit", class: "aat-button", id: "form-submit-button"
+      end
     end
 
     panel "String helpers" do

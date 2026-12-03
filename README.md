@@ -9,7 +9,12 @@ ActiveAdmin 4 keeps its menu in a left sidebar and gives breadcrumbs and titles 
 - Index tables scroll sideways when they are wider than the screen, and cells stay on one line.
 - Theme 3 colors, density, and typography on top of ActiveAdmin 4's own dark mode.
 
-Theme 4 needs ActiveAdmin 4 (`>= 4.0.0.beta23`) and Ruby 3.3 or newer. For ActiveAdmin 3, use theme 3.x (branch `3.x`). See [docs/migrating-from-v3.md](docs/migrating-from-v3.md).
+Theme 4 needs ActiveAdmin 4 (`>= 4.0.0.beta23`) and Ruby 3.3 or newer. To upgrade from theme 3, see [docs/migrating-from-v3.md](docs/migrating-from-v3.md).
+
+| ActiveAdmin | Theme | Install | Docs |
+| --- | --- | --- | --- |
+| 4 | 4.0.0.beta1 | `gem "active_admin_theme", github: "activeadmin-plugins/active_admin_theme", tag: "v4.0.0.beta1"` | this README |
+| 3 | 3.3.0, maintained on the [`3.x`](https://github.com/activeadmin-plugins/active_admin_theme/tree/3.x) branch | `gem "active_admin_theme", "~> 3.3"` (RubyGems) | [v3.3.0 README](https://github.com/activeadmin-plugins/active_admin_theme/blob/v3.3.0/README.md) |
 
 ## Screenshots
 
@@ -172,6 +177,7 @@ A host partial with the same path overrides the theme's. Copy the partial from t
 - `_page_content`: the grid that holds the sidebar and the page, and the tab that collapses the sidebar.
 - `_sidebar`.
 - `_flash_messages`: the flash bands under the title band.
+- `_page_banner`: empty. Override it to show a band under the flashes on every logged-in page, such as the environment name. The login pages leave it out.
 - `kaminari/*`: the page links under an index table, with "First", "Next ›" and "Last »".
 
 The index footer is one line under the table: per page, page links, the count, and the download links. Its English wording ("Displaying Orders 1 - 30 of 60 in total") comes from the theme's `config/locales/active_admin_theme.en.yml`; your own locale file overrides it, and other languages keep ActiveAdmin's text.
@@ -323,6 +329,8 @@ text_node pre_wrap(response.body, max_height: "20rem")
 row(:payload) { |order| pre_wrap(order.payload, max_height: 240) }
 ```
 
+Any `pre` in an `attributes_table` cell, with or without `pre_wrap`, is capped at 24rem and scrolls the rest. To change the cap, set `--aat-attributes-pre-max-height` in your CSS. A `max_height:` of its own wins.
+
 ### `secret_reveal`
 
 A masked value with an eye icon before it. A click fetches and shows the value, and the icon turns to an eye-off icon that hides it again. The URL must return `{"value": "..."}`. Needs the `active_admin_theme/secret_reveal` script.
@@ -417,6 +425,17 @@ end
 ```ruby
 action_item :export, only: :index do
   dropdown_menu_tag "Export", [["CSV", csv_path], ["Purge", purge_path, {method: :delete}]]
+end
+```
+
+### Buttons
+
+Action items and form buttons get the theme button look on their own. Anywhere else, such as a panel or a hand-written form, give a link or a button the `aat-button` class, or ActiveAdmin's own `action-item-button`. The button uses the `--aat-button*` colors. Add `aat-button-secondary` for the plain variant, which uses the surface and input border colors.
+
+```ruby
+panel "Export" do
+  a "Download CSV", href: export_path(format: :csv), class: "aat-button"
+  a "Back", href: collection_path, class: "aat-button aat-button-secondary"
 end
 ```
 

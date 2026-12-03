@@ -53,6 +53,15 @@ class ComponentsTest < Minitest::Test
     assert_equal style(second, "backgroundColor"), style(first, "backgroundColor")
   end
 
+  def test_table_in_a_tab_scrolls_inside_the_tab
+    tab = "#tab-table .aat-tab-panel:not(.hidden)"
+    assert_equal "auto", style(tab, "overflowX")
+    right = ->(sel) { page.evaluate_script("document.querySelector(#{sel.to_json}).getBoundingClientRect().right") }
+    assert page.evaluate_script("(() => { const e = document.querySelector(#{tab.to_json}); return e.scrollWidth > e.clientWidth })()")
+    assert_operator right.(tab), :<=, right.("#tab-table")
+    assert_operator page.evaluate_script("document.documentElement.scrollWidth"), :<=, 1280
+  end
+
   def test_body_uses_the_v3_font_without_antialiasing
     assert_match(/\A"Helvetica Neue", Arial/, style("body", "fontFamily"))
     assert_equal "auto", style("body", "webkitFontSmoothing")

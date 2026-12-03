@@ -33,12 +33,12 @@ const init = () => apply(read())
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init)
 else init()
 
-// A top-menu flyout that would run past the viewport edge opens on the other
-// side of its item instead.
+// A top-menu dropdown or flyout that would run past the viewport edge opens on
+// the other side of its item instead.
 const placeFlyout = (event) => {
-  const item = event.target.closest("[data-aat-submenu]")
+  const item = event.target.closest("[data-aat-submenu], [data-aat-top-item]")
   if (!item || item.contains(event.relatedTarget)) return
-  const flyout = item.querySelector(":scope > .aat-flyout")
+  const flyout = item.querySelector(":scope > .aat-flyout, :scope > .aat-top-dropdown")
   if (!flyout) return
   item.removeAttribute("data-aat-flip")
   const rect = flyout.getBoundingClientRect()
@@ -47,3 +47,11 @@ const placeFlyout = (event) => {
 }
 document.addEventListener("mouseover", placeFlyout)
 document.addEventListener("focusin", placeFlyout)
+
+// The width the page header and footer keep while a wide index table scrolls
+// the page sideways: the viewport without its scrollbar.
+const setViewportWidth = () => {
+  document.documentElement.style.setProperty("--aat-viewport-width", `${document.documentElement.clientWidth}px`)
+}
+setViewportWidth()
+window.addEventListener("resize", setViewportWidth)

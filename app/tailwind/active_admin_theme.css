@@ -141,7 +141,8 @@
 .data-table :where(thead > tr > th > a) {
   gap: 0.375rem;
 }
-/* Sort marks: both arrows on a sortable column, one on the sorted column. */
+/* Sort marks: both arrows on a sortable column, one on the sorted column. They
+ * are muted, so they read apart from the column title. */
 .data-table-sorted-icon {
   display: none;
 }
@@ -150,8 +151,8 @@
   flex: none;
   width: 9px;
   height: 12px;
-  background-color: currentColor;
-  opacity: 0.6;
+  background-color: var(--aat-text-muted);
+  opacity: 0.5;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 12'%3E%3Cpath d='M4.5 0 9 5H0z'/%3E%3Cpath d='M4.5 12 0 7h9z'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 .data-table :where(th[data-sort-direction="asc"] > a)::after {
@@ -175,8 +176,34 @@
 .data-table :where(tbody > tr.selected) > td {
   background-color: var(--aat-selected-row);
 }
-/* A table_for in a panel scrolls sideways instead of widening the page. */
-.panel-body:has(> .data-table) {
+/* A wide index table widens the page, and the window scrolls sideways, as in
+ * v3. The main column takes the table's width, and the bars around the
+ * content stay at the viewport width. layout.js sets --aat-viewport-width,
+ * which leaves out a classic scrollbar. Below 768px the table scrolls in its
+ * wrapper. */
+@media (width >= 48rem) {
+  :has(> [data-aat-page] .index-as-table) {
+    min-width: fit-content;
+  }
+  :has(> [data-aat-page] .index-as-table) > :not([data-aat-page], #main-menu, script) {
+    position: sticky;
+    inset-inline-start: 0;
+    width: var(--aat-viewport-width, 100vw);
+  }
+  [data-aat-page][data-aat-has-sidebar]:not([data-aat-sidebar-collapsed]):has(.index-as-table) {
+    grid-template-columns: 270px minmax(min-content, 1fr);
+  }
+  [data-aat-page]:is(:not([data-aat-has-sidebar]), [data-aat-sidebar-collapsed]):has(.index-as-table) {
+    grid-template-columns: minmax(min-content, 1fr);
+  }
+  [data-aat-page] :is(.index-as-table, .paginated-collection-contents:has(> .index-as-table)) {
+    overflow-x: visible;
+  }
+}
+
+/* A table_for in a panel or a tab scrolls sideways instead of widening the page. */
+.panel-body:has(> .data-table),
+.aat-tab-panel:has(> .data-table) {
   overflow-x: auto;
 }
 /* Opt-in sticky first column. Body cells keep the stripe, hover and selected fills above. */
@@ -289,12 +316,16 @@ table.with-sticky-rows thead th:first-child {
   color: var(--aat-filter-label);
 }
 
-/* Action items are always buttons, the trigger of a confirm_dialog included. */
+/* Action items are always buttons, the trigger of a confirm_dialog included.
+ * Elsewhere, ActiveAdmin's action-item-button class or aat-button gives a link
+ * or a button the same look; aat-button-secondary is the plain variant. */
 #action-items > a,
 #action-items > button,
 #action-items > input[type="submit"],
 #action-items > form > :where(button, input[type="submit"]),
-#action-items .aat-confirm-trigger {
+#action-items .aat-confirm-trigger,
+.action-item-button,
+.aat-button {
   @apply inline-flex items-center rounded no-underline cursor-pointer;
   padding: 0.375rem 0.625rem;
   font-size: var(--aat-font-size);
@@ -308,8 +339,24 @@ table.with-sticky-rows thead th:first-child {
 #action-items > button:hover,
 #action-items > input[type="submit"]:hover,
 #action-items > form > :where(button, input[type="submit"]):hover,
-#action-items .aat-confirm-trigger:hover {
+#action-items .aat-confirm-trigger:hover,
+.action-item-button:hover,
+.aat-button:hover {
   background-color: var(--aat-button-hover);
+  color: var(--aat-button-text);
+}
+.aat-button.aat-button-secondary {
+  color: var(--aat-text);
+  background-color: var(--aat-surface-2);
+  box-shadow: inset 0 0 0 1px var(--aat-input-border);
+}
+.aat-button.aat-button-secondary:hover {
+  color: var(--aat-text);
+  background-color: var(--aat-surface-hover);
+}
+:is(.action-item-button, .aat-button):focus-visible {
+  outline: 2px solid var(--aat-accent);
+  outline-offset: 2px;
 }
 #action-items > form {
   display: inline-flex;
@@ -421,8 +468,9 @@ table.data-table td[data-selected-cell] {
   overflow-x: auto;
 }
 
-/* Login pages: the Devise card follows the theme surface and border. */
-[data-aat-login] > div:not(:has(> div)) {
+/* Login pages: the Devise card, the box that holds the title, follows the
+ * theme surface and border. A host's empty wrapper gets no box. */
+[data-aat-login] > div:has(> h2) {
   background-color: var(--aat-surface);
   border: 1px solid var(--aat-border);
   border-radius: 0.25rem;
@@ -507,7 +555,12 @@ table.data-table td[data-selected-cell] {
   }
 }
 
-/* Index toolbar: scopes, batch actions. */
+/* Index toolbar: scopes, batch actions. ActiveAdmin renders it whenever batch
+ * actions exist, even when display_if hides them all; empty, its margin pushes
+ * the table below the sidebar top. */
+.index-data-table-toolbar:not(:has(*)) {
+  display: none;
+}
 .index-button,
 .batch-actions-dropdown-toggle {
   height: 1.875rem;
@@ -573,8 +626,22 @@ body {
   }
 }
 
-/* A top-menu item keeps its highlight while its dropdown is open, as in v3. */
-[data-aat-main-menu] li:has(> div:not(.hidden)) > a {
+/* A top-menu dropdown opens and closes with the pointer or keyboard focus, with no
+ * delay, as in v3. Its item keeps the highlight while it is open. */
+.aat-top-dropdown {
+  display: none;
+  position: absolute;
+  top: 100%;
+  inset-inline-start: 0;
+}
+[data-aat-top-item]:is(:hover, :has(:focus-visible)) > .aat-top-dropdown {
+  display: block;
+}
+[data-aat-top-item][data-aat-flip] > .aat-top-dropdown {
+  inset-inline-start: auto;
+  inset-inline-end: 0;
+}
+[data-aat-top-item]:is(:hover, :has(:focus-visible)) > a {
   background-color: var(--aat-menu-pill);
   color: var(--aat-menu-hover-text);
 }
@@ -583,9 +650,10 @@ body {
   z-index: 30;
   gap: 0.75rem;
   padding: 0 0.625rem;
+  /* A real border, inside the fixed height, so a hovered menu link stops above it. */
   border: 0;
-  /* An inset shadow, so the fixed header keeps its --aa-header-height. */
-  box-shadow: inset 0 -1px 0 var(--aat-header-border);
+  border-bottom: 1px solid var(--aat-header-border);
+  box-shadow: none;
   backdrop-filter: none;
   background-color: var(--aat-header-bg);
   color: var(--aat-header-text);
@@ -696,7 +764,19 @@ body {
   display: none;
 }
 
-/* v3 drew EMPTY in #bbb in both modes; ActiveAdmin's dark gray-600/50 is barely readable. */
+/* A long preformatted value in an attributes table scrolls inside its cell. A
+ * pre_wrap with its own max_height keeps it. */
+.attributes-table :where(tbody > tr > td) > pre:not(.aat-pre-wrap-capped) {
+  max-height: var(--aat-attributes-pre-max-height, 24rem);
+  overflow: auto;
+}
+
+/* ActiveAdmin's gray-400/50 and dark gray-600/50 are barely readable. These
+ * grays keep about 3:1 on white and 4.6:1 on the dark panel, well under values,
+ * so EMPTY stays readable and reads as a blank. */
+.attributes-table-empty-value {
+  color: #8f969e;
+}
 .dark .attributes-table-empty-value {
-  color: #bbbbbb;
+  color: #8a929c;
 }
