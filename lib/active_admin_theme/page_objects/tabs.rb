@@ -77,4 +77,29 @@ module ActiveAdminTheme
   end
 end
 
+module ActiveAdminTheme
+  module PageObjects
+    # Prepended to ActiveAdminPageObjects::Comments. Comments placed in a tab
+    # are hidden while another tab is selected, so Comments#add selects every
+    # tab around them after it reloads the page. Shown comments need nothing.
+    module CommentsPatch
+      TAB_PANELS_XPATH = "ancestor::*[@role='tabpanel']".freeze
+
+      private
+
+      def reveal_comments(panel)
+        return if panel.visible?
+
+        # Outermost first: a nested tab's button is hidden until its parent tab shows.
+        panel.all(:xpath, TAB_PANELS_XPATH, visible: :all, wait: false).each do |tab_panel|
+          next if tab_panel.visible?
+
+          panel.session.find(:css, "[role='tab'][aria-controls='#{tab_panel[:id]}']").click
+        end
+      end
+    end
+  end
+end
+
 ActiveAdminPageObjects::Tabs.prepend(ActiveAdminTheme::PageObjects::TabsPatch)
+ActiveAdminPageObjects::Comments.prepend(ActiveAdminTheme::PageObjects::CommentsPatch)

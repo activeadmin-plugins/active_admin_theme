@@ -19,3 +19,25 @@ ActiveAdmin.register_page "Tabs" do
     end
   end
 end
+
+# Comments markup in a tab of a nested tab, for the page objects' reveal_comments
+# (test/page_objects_components_test.rb). The dummy has no comments table.
+ActiveAdmin.register_page "Tabbed comments" do
+  menu false
+
+  content do
+    tabs do
+      tab("Details") { para "Details" }
+      tab("History") do
+        tabs do
+          tab("Changes") { para "Changes" }
+          tab("Notes") do
+            div id: "active-admin-comments-form" do
+              para "A comment", class: "tabbed-comment"
+            end
+          end
+        end
+      end
+    end
+  end
+end

@@ -288,6 +288,20 @@ class PageObjectsComponentsTest < PageObjectsTestCase
     assert_equal "Suspend customer", dialogs.confirm_dialog(dialog: "action-confirm").trigger_text
   end
 
+  def test_comments_in_a_nested_tab_are_revealed_and_shown_ones_are_left_alone
+    page_object = Pages::TabbedComments.new
+    page_object.load
+    panel = find("#active-admin-comments-form", visible: :all)
+    refute panel.visible?
+    comments = page_object.comments(visible: :all)
+    comments.send(:reveal_comments, panel)
+    assert_selector "#active-admin-comments-form .tabbed-comment", visible: :visible
+
+    page.execute_script("window.tabClicks = 0; document.addEventListener('click', (e) => { if (e.target.closest('[role=tab]')) window.tabClicks++ })")
+    comments.send(:reveal_comments, find("#active-admin-comments-form"))
+    assert_equal 0, page.evaluate_script("window.tabClicks")
+  end
+
   def test_confirm_dialog_waits_for_its_buttons_to_be_enabled
     dialogs = Pages::ConfirmDialogs.new
     dialogs.load
