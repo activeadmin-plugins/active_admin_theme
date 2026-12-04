@@ -862,6 +862,14 @@ ActiveAdminTheme.site_title_link = "/admin"
 ActiveAdminTheme.site_title_link = -> { admin_root_path }
 ```
 
+ActiveAdmin 4 dropped `config.site_title_image`. To show a logo instead of the title text, set a path or URL, or a Proc that runs in the view. The title becomes the image's alt text, the image keeps ActiveAdmin 3's id `site_title_image`, and `site_title_link` links it as it links the text:
+
+```ruby
+ActiveAdminTheme.site_title_image = "/images/logo.png"
+```
+
+The logo fits the header row, up to 28 pixels high. When the top menu does not fit in one row, it wraps into more rows, as in theme 3, and the header actions stay at the right end of the first row. The page content, the sticky table header and the dropdowns follow the taller header.
+
 ## Footer
 
 By default the footer is ActiveAdmin's "Powered by Active Admin" line. To show your own product, set any of these in an initializer. They replace the default line:

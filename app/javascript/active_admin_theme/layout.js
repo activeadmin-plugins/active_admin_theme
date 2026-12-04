@@ -55,3 +55,15 @@ const setViewportWidth = () => {
 }
 setViewportWidth()
 window.addEventListener("resize", setViewportWidth)
+
+// A long top menu wraps into more rows, so the header can be taller than one
+// row. The content padding, the sticky table header and ActiveAdmin's own
+// layout read --aa-header-height, so it follows the header's height.
+const header = document.getElementById("site-header")
+if (header) {
+  const setHeaderHeight = () => {
+    document.documentElement.style.setProperty("--aa-header-height", `${header.offsetHeight}px`)
+  }
+  setHeaderHeight()
+  new ResizeObserver(setHeaderHeight).observe(header)
+}

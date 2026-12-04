@@ -53,6 +53,11 @@ module ActiveAdminTheme
         active_admin_theme_resolve(ActiveAdminTheme.footer_extra)
       end
 
+      # ActiveAdminTheme.site_title_image as a path or URL, or nil for the text title.
+      def active_admin_theme_site_title_image
+        active_admin_theme_resolve(ActiveAdminTheme.site_title_image).presence
+      end
+
       # ActiveAdminTheme.site_title_link as a path, or nil when the title is not a link.
       def active_admin_theme_site_title_link
         active_admin_theme_resolve(ActiveAdminTheme.site_title_link).presence

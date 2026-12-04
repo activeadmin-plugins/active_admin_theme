@@ -685,7 +685,19 @@ body {
   color: var(--aat-menu-hover-text);
 }
 
+/* ActiveAdminTheme.site_title_image: the logo fits the header row. */
+.aat-site-logo {
+  display: block;
+  width: auto;
+  max-height: 1.75rem;
+}
+
+/* A long top menu wraps into more rows, as in v3. The title and the header
+ * actions stay in the first row, and layout.js sets --aa-header-height to the
+ * header's height. A row is 39px, plus the 1px border. */
 #site-header {
+  height: auto;
+  min-height: 2.5rem;
   z-index: 30;
   gap: 0.75rem;
   padding: 0 0.625rem;
@@ -778,6 +790,37 @@ body {
   #site-header,
   #page-header {
     padding-inline: 1rem;
+  }
+
+  #site-header {
+    align-items: flex-start;
+  }
+  #site-header > :not([data-aat-main-menu]) {
+    flex-shrink: 0;
+  }
+  /* The menu takes the free width; the spacer before the actions only matters below 768px, where the menu hides. */
+  #site-header > .grow {
+    flex-grow: 0;
+  }
+  #site-header > :is(h1, div) {
+    display: flex;
+    align-items: center;
+    min-height: 2.4375rem;
+  }
+  [data-aat-main-menu] {
+    flex: 1 1 0;
+    min-width: 0;
+    align-self: flex-start;
+  }
+  [data-aat-main-menu] > ul {
+    flex-wrap: wrap;
+    height: auto;
+  }
+  [data-aat-main-menu] > ul > li {
+    height: 2.4375rem;
+  }
+  [data-aat-main-menu] > ul > li > a {
+    white-space: nowrap;
   }
 
   #page-header {

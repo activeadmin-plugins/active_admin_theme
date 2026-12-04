@@ -2,4 +2,6 @@
   <svg class="w-5 h-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 17 14"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M1 1h15M1 7h15M1 13h15"/></svg>
 </button>
 
-<h1 data-test-site-title class="text-sm font-semibold whitespace-nowrap"><%= (link = active_admin_theme_site_title_link) ? link_to(title, link) : title %></h1>
+<% logo = active_admin_theme_site_title_image %>
+<% content = logo ? image_tag(logo, alt: title, id: "site_title_image", class: "aat-site-logo") : title %>
+<h1 data-test-site-title class="text-sm font-semibold whitespace-nowrap"><%= (link = active_admin_theme_site_title_link) ? link_to(content, link) : content %></h1>

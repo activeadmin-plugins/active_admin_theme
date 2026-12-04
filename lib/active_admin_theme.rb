@@ -44,9 +44,10 @@ module ActiveAdminTheme
     attr_writer :javascripts, :searchable_select_all, :searchable_select_min_chars, :sticky_table_header,
       :row_click_selects, :column_chooser, :remember_index_state
     # nil keeps ActiveAdmin's "Powered by" footer; any of the three replaces it.
-    # footer_extra and site_title_link are a String, or a Proc run in the view.
-    # site_title_link false or nil leaves the title as plain text.
-    attr_accessor :footer_product_name, :footer_version, :footer_extra, :site_title_link
+    # footer_extra, site_title_link and site_title_image are a String, or a Proc run in the view.
+    # site_title_link false or nil leaves the title as plain text. site_title_image,
+    # a path or URL, shows a logo instead of the title text, which becomes its alt text.
+    attr_accessor :footer_product_name, :footer_version, :footer_extra, :site_title_link, :site_title_image
 
     def javascripts
       @javascripts ||= DEFAULT_JAVASCRIPTS.dup
