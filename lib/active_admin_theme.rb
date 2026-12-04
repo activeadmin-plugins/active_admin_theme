@@ -25,6 +25,7 @@ module ActiveAdminTheme
     active_admin_theme/tabs
     active_admin_theme/dropdown_menu
     active_admin_theme/table_crisscross
+    active_admin_theme/column_chooser
     active_admin_theme/searchable_select
     active_admin_theme/confirm_dialog
     active_admin_theme/panel_toggle
@@ -36,7 +37,7 @@ module ActiveAdminTheme
     attr_accessor :searchable_select_per_page
 
     attr_writer :javascripts, :searchable_select_all, :searchable_select_min_chars, :sticky_table_header,
-      :row_click_selects
+      :row_click_selects, :column_chooser
     # nil keeps ActiveAdmin's "Powered by" footer; any of the three replaces it.
     # footer_extra and site_title_link are a String, or a Proc run in the view.
     # site_title_link false or nil leaves the title as plain text.
@@ -62,6 +63,12 @@ module ActiveAdminTheme
     # ActiveAdmin 4. False keeps the v3 behavior: the click only highlights.
     def row_click_selects
       @row_click_selects.nil? ? true : @row_click_selects
+    end
+
+    # True when every index table gets a "Columns" menu that hides columns.
+    # `index column_chooser:` overrides it for one index.
+    def column_chooser
+      @column_chooser.nil? ? false : @column_chooser
     end
 
     # Characters to type before a searchable select asks its endpoint.

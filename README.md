@@ -132,6 +132,7 @@ ActiveAdmin pages import the modules listed in `ActiveAdminTheme.javascripts`. W
   active_admin_theme/tabs
   active_admin_theme/dropdown_menu
   active_admin_theme/table_crisscross
+  active_admin_theme/column_chooser
   active_admin_theme/searchable_select
   active_admin_theme/confirm_dialog
   active_admin_theme/panel_toggle
@@ -525,6 +526,24 @@ ActiveAdminTheme.row_click_selects = false
 
 The setting needs the `active_admin_theme/table_crisscross` script, which is on by default.
 
+### Columns chooser
+
+A columns button, an icon at the right of the table toolbar, opens a menu that hides index columns, and the browser remembers the choice for each index in `localStorage`. The selection column, the id column and columns without a title always show. It is off by default. To turn it on for every index, set this in an initializer:
+
+```ruby
+ActiveAdminTheme.column_chooser = true
+```
+
+The `column_chooser:` option of `index` turns it on or off for one index:
+
+```ruby
+index column_chooser: true do
+  # columns
+end
+```
+
+The button's tooltip and accessible name, "Columns", come from `active_admin_theme.column_chooser.label` in your locale files.
+
 ### Sticky first column
 
 Add the `with-sticky-rows` class to a wide table, and its first column stays in place while the table scrolls sideways:
@@ -719,6 +738,7 @@ This is the shape of activeadmin-searchable_select and select2, except that acti
 | `active_admin_theme/layout` | on | Collapsible sidebar |
 | `active_admin_theme/server_clock` | on | Header clock |
 | `active_admin_theme/table_crisscross` | on | Row and column highlight on a cell click |
+| `active_admin_theme/column_chooser` | on | The columns menu, where `column_chooser` turns it on |
 | `active_admin_theme/confirm_dialog` | on | Focus and validation for `confirm_dialog` |
 | `active_admin_theme/secret_reveal` | off | `secret_reveal` |
 | `active_admin_theme/lazy_load` | off | `lazy_load` |
