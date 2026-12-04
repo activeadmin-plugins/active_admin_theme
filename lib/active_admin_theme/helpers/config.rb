@@ -29,12 +29,23 @@ module ActiveAdminTheme
       # The "Columns" menu label for an index page with the chooser on, or nil.
       # `index column_chooser:` wins over ActiveAdminTheme.column_chooser.
       def active_admin_theme_column_chooser_label
-        return unless controller.action_name == "index" && active_admin_config.is_a?(ActiveAdmin::Resource)
-
-        option = active_admin_config.get_page_presenter(:index, params[:as])&.options&.[](:column_chooser)
-        return unless option.nil? ? ActiveAdminTheme.column_chooser : option
+        return unless active_admin_theme_index_option(:column_chooser, ActiveAdminTheme.column_chooser)
 
         I18n.t("active_admin_theme.column_chooser.label", default: "Columns")
+      end
+
+      # True on an index page that remembers its state.
+      # `index remember_state:` wins over ActiveAdminTheme.remember_index_state.
+      def active_admin_theme_remember_index_state?
+        active_admin_theme_index_option(:remember_state, ActiveAdminTheme.remember_index_state)
+      end
+
+      # An `index` option of the current index page, else +default+; false off an index page.
+      def active_admin_theme_index_option(name, default)
+        return false unless controller.action_name == "index" && active_admin_config.is_a?(ActiveAdmin::Resource)
+
+        option = active_admin_config.get_page_presenter(:index, params[:as])&.options&.[](name)
+        option.nil? ? default : option
       end
 
       # ActiveAdminTheme.footer_extra: a String, or a Proc run in the view.

@@ -133,6 +133,7 @@ ActiveAdmin pages import the modules listed in `ActiveAdminTheme.javascripts`. W
   active_admin_theme/dropdown_menu
   active_admin_theme/table_crisscross
   active_admin_theme/column_chooser
+  active_admin_theme/index_state
   active_admin_theme/searchable_select
   active_admin_theme/confirm_dialog
   active_admin_theme/panel_toggle
@@ -577,7 +578,7 @@ The setting needs the `active_admin_theme/table_crisscross` script, which is on 
 
 ### Columns chooser
 
-A columns button, an icon at the right of the table toolbar, opens a menu that hides index columns, and the browser remembers the choice for each index in `localStorage`. The selection column, the id column and columns without a title always show. It is off by default. To turn it on for every index, set this in an initializer:
+A columns button, an icon at the right of the table toolbar, opens a menu that hides index columns, and the browser remembers the choice for each index in [browser storage](#browser-storage). The selection column, the id column and columns without a title always show. It is off by default. To turn it on for every index, set this in an initializer:
 
 ```ruby
 ActiveAdminTheme.column_chooser = true
@@ -592,6 +593,31 @@ end
 ```
 
 The button's tooltip and accessible name, "Columns", come from `active_admin_theme.column_chooser.label` in your locale files.
+
+### Remembered index state
+
+An index can remember its filters, sort, scope and page size, and restore them when you come back to its bare path, such as from the menu. It is off by default. To turn it on for every index, set this in an initializer:
+
+```ruby
+ActiveAdminTheme.remember_index_state = true
+```
+
+The `remember_state:` option of `index` turns it on or off for one index. **Clear Filters** also clears the saved filters. A page that shows flash messages, such as the index after a delete, neither restores nor saves, because the restore would reload the page and lose the messages.
+
+### Browser storage
+
+The columns chooser and the remembered index state keep their data in `localStorage`, under keys that start with `aat:`. To keep it elsewhere, such as on the server for each user, set `window.ActiveAdminTheme.storage` before the theme's scripts run: put the script in the page head, or put its module first in `ActiveAdminTheme.javascripts`. The object needs `get(key)`, `set(key, value)` and `remove(key)`. Values are strings, and each method may return a Promise.
+
+```js
+window.ActiveAdminTheme = {
+  ...window.ActiveAdminTheme,
+  storage: {
+    get: (key) => fetch(`/admin/preferences/${encodeURIComponent(key)}`).then((response) => response.ok ? response.text() : null),
+    set: (key, value) => fetch(`/admin/preferences/${encodeURIComponent(key)}`, {method: "PUT", body: value, headers: {"X-CSRF-Token": csrfToken}}),
+    remove: (key) => fetch(`/admin/preferences/${encodeURIComponent(key)}`, {method: "DELETE", headers: {"X-CSRF-Token": csrfToken}})
+  }
+}
+```
 
 ### Sticky first column
 
@@ -804,6 +830,7 @@ This is the shape of activeadmin-searchable_select and select2, except that acti
 | `active_admin_theme/server_clock` | on | Header clock |
 | `active_admin_theme/table_crisscross` | on | Row and column highlight on a cell click |
 | `active_admin_theme/column_chooser` | on | The columns menu, where `column_chooser` turns it on |
+| `active_admin_theme/index_state` | on | Remembered index state, where `remember_index_state` turns it on |
 | `active_admin_theme/confirm_dialog` | on | Focus and validation for `confirm_dialog`, and opening batch action forms |
 | `active_admin_theme/secret_reveal` | off | `secret_reveal` |
 | `active_admin_theme/lazy_load` | off | `lazy_load` |

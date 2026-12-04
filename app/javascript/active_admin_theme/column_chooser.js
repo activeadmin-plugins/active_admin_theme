@@ -1,29 +1,26 @@
+import { storage } from "active_admin_theme/storage"
+
 // Columns chooser for index tables. When the page content has
 // data-aat-column-chooser (ActiveAdminTheme.column_chooser, or
-// `index column_chooser: true`), a "Columns" menu in the table toolbar hides
-// columns, and localStorage remembers them per index. ActiveAdmin 4 puts no
-// column classes on the cells, so a column is its position, named by its
-// header text. The selection, id and unnamed columns always show. The
-// button is an icon; the attribute's value is its tooltip and accessible name.
+// `index column_chooser: true`), a menu in the table toolbar hides columns,
+// and the theme's storage (active_admin_theme/storage) remembers them per
+// index. ActiveAdmin 4 puts no column classes on the cells, so a column is
+// its position, named by its header text. The selection, id and unnamed
+// columns always show. The button is an icon; the attribute's value is its
+// tooltip and accessible name.
 const ICON = '<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1.75" y="2.75" width="12.5" height="10.5" rx="1.5"/><path d="M8 2.75v10.5"/></svg>'
 
 const storageKey = () => `aat:columns:${location.pathname}`
 
-const readHidden = () => {
+const readHidden = async () => {
   try {
-    return new Set(JSON.parse(localStorage.getItem(storageKey())) || [])
+    return new Set(JSON.parse(await storage().get(storageKey())) || [])
   } catch {
     return new Set()
   }
 }
 
-const writeHidden = (hidden) => {
-  try {
-    localStorage.setItem(storageKey(), JSON.stringify([...hidden]))
-  } catch {
-    // Storage can be full or blocked; the choice then lasts for this page only.
-  }
-}
+const writeHidden = (hidden) => storage().set(storageKey(), JSON.stringify([...hidden]))
 
 const fixed = (th) =>
   !th.textContent.trim() ||
@@ -37,9 +34,11 @@ const showColumn = (table, index, show) => {
   }
 }
 
-const build = (page) => {
+const build = async (page) => {
   const table = page.querySelector(".index-as-table > .data-table")
   if (!table || page.querySelector(".aat-columns")) return
+  const hidden = await readHidden()
+  if (page.querySelector(".aat-columns")) return
   const headers = [...table.tHead.rows[0].cells]
   const columns = headers.map((th, index) => ({ index, name: th.textContent.trim() })).filter(({ index }) => !fixed(headers[index]))
   if (!columns.length) return
@@ -62,7 +61,6 @@ const build = (page) => {
   toggle.title = page.dataset.aatColumnChooser
   toggle.setAttribute("aria-label", page.dataset.aatColumnChooser)
 
-  const hidden = readHidden()
   for (const { index, name } of columns) {
     const label = document.createElement("label")
     const box = document.createElement("input")
