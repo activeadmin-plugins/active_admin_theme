@@ -108,6 +108,11 @@ module Pages
   class ColumnsDemo < PO::Page
     set_url "/admin/columns"
   end
+
+  class TabbedComments < PO::Page
+    set_url "/admin/tabbed_comments"
+    section :comments, PO::Comments
+  end
 end
 
 class PageObjectsTestCase < Minitest::Test

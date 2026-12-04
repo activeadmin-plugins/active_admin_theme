@@ -168,6 +168,76 @@ class LayoutTest < Minitest::Test
     assert_operator page.evaluate_script("document.documentElement.scrollWidth"), :<=, 1100
   end
 
+  def test_action_item_dropdown_items_take_clicks_over_the_index_toolbar_and_flashes
+    page.current_window.resize_to(1280, 800)
+    ["/admin/menu_orders", "/admin/menu_orders?flash=1"].each do |path|
+      visit path
+      find("button", text: "New export").click
+      hits = page.evaluate_script(<<~JS)
+        [...document.querySelectorAll("#new-export a, [data-test-action-items] a[href*='to=']")].filter((a) => a.offsetParent).map((a) => {
+          const box = a.getBoundingClientRect()
+          const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)
+          return a.contains(hit) ? a.textContent.trim() : hit.className
+        })
+      JS
+      assert_equal %w[CSV XML JSON PDF], hits, path
+    end
+    assert_selector ".aat-flash", count: 2
+    find("a[href$='to=xml']").click
+    assert_text "xml"
+  end
+
+  def test_a_confirm_dialog_from_an_index_title_bar_takes_clicks
+    page.current_window.resize_to(1280, 800)
+    visit "/admin/menu_orders"
+    find("button", text: "Purge exports").click
+    hits = page.evaluate_script(<<~JS)
+      [...document.querySelectorAll("#purge-exports button")].filter((b) => b.offsetParent).map((b) => {
+        const box = b.getBoundingClientRect()
+        const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)
+        return b.contains(hit) ? b.textContent.trim() : String(hit.className)
+      })
+    JS
+    assert_equal %w[Confirm Cancel], hits
+    within("#purge-exports") { click_button "Cancel" }
+    assert_no_selector "#purge-exports", visible: :visible
+    assert_equal "sticky", page.evaluate_script("getComputedStyle(document.getElementById('page-header')).position")
+  end
+
+  def test_index_table_header_sticks_under_the_top_bar
+    page.current_window.resize_to(1280, 500)
+    visit "/admin/customers"
+    assert_selector "[data-aat-sticky-thead]"
+    th = "document.querySelector('.data-table thead th').getBoundingClientRect().top"
+    page.execute_script("window.scrollTo(0, 600)")
+    assert_in_delta 40, page.evaluate_script(th), 1
+
+    # A panel scrolls on its own, so with-sticky-headers in it does nothing.
+    visit "/admin/wide_table"
+    page.execute_script("const t = document.getElementById('sticky-table-for'); window.scrollTo({top: t.getBoundingClientRect().top + window.scrollY + 200, behavior: 'instant'})")
+    assert_equal "static", page.evaluate_script("getComputedStyle(document.querySelector('#sticky-table-for thead th')).position")
+    assert_equal "auto", page.evaluate_script("getComputedStyle(document.getElementById('sticky-table-for').parentElement).overflowX")
+    assert_equal "static", page.evaluate_script("getComputedStyle(document.querySelector('table.wide-demo thead th')).position")
+
+    visit "/admin/menu_orders"
+    assert_equal "sticky", page.evaluate_script("getComputedStyle(document.querySelector('.index-as-table > .data-table > thead th')).position")
+    assert_equal "static", page.evaluate_script("getComputedStyle(document.querySelector('table.nested-lines thead th')).position")
+
+    page.current_window.resize_to(700, 500)
+    visit "/admin/customers"
+    assert_equal "static", page.evaluate_script("getComputedStyle(document.querySelector('.data-table thead th')).position")
+  end
+
+  def test_index_table_header_can_be_turned_off
+    ActiveAdminTheme.sticky_table_header = false
+    visit "/admin/customers"
+    assert_selector "[data-aat-page]"
+    assert_no_selector "[data-aat-sticky-thead]"
+    assert_equal "static", page.evaluate_script("getComputedStyle(document.querySelector('.data-table thead th')).position")
+  ensure
+    ActiveAdminTheme.sticky_table_header = nil
+  end
+
   def test_wide_index_tables_scroll_inside_their_wrapper_not_the_page
     page.current_window.resize_to(390, 800)
     visit "/admin/customers"
@@ -227,13 +297,57 @@ class LayoutTest < Minitest::Test
     refute_equal "rgba(0, 0, 0, 0)", background
   end
 
-  def test_crisscross_marks_row_and_column
+  def test_crisscross_marks_row_and_column_and_the_row_click_ticks_its_checkbox
     visit "/admin/customers"
     cells = all("table.data-table tbody tr:nth-child(2) td")
     cells[3].click
     assert_selector "table.data-table td[data-selected-cell]", count: 1
     assert_selector "table.data-table tbody td[data-selected]", minimum: 30
-    assert_no_selector "table.data-table tbody tr.selected"
+    assert find("table.data-table tbody tr:nth-child(2) input[type=checkbox]").checked?
+    cells[3].click
+    refute find("table.data-table tbody tr:nth-child(2) input[type=checkbox]").checked?
+  end
+
+  def test_a_row_unchecked_after_select_all_loses_the_selected_class
+    visit "/admin/customers"
+    find(".batch-actions-toggle-all").click
+    assert_selector "table.data-table tbody tr.selected", count: 30
+    all("table.data-table tbody tr:nth-child(2) td")[3].click
+    refute find("table.data-table tbody tr:nth-child(2) input[type=checkbox]").checked?
+    assert_selector "table.data-table tbody tr.selected", count: 29
+    assert_no_selector "table.data-table tbody tr:nth-child(2).selected"
+  end
+
+  def test_a_checked_row_is_highlighted
+    visit "/admin/customers"
+    checkbox = find("table.data-table tbody tr:nth-child(2) input[type=checkbox]")
+    refute_equal selected_row_color, row_color(3)
+    checkbox.click
+    find("[data-test-page-header] h2").hover # a hovered row shows the hover color
+    assert_equal selected_row_color, row_color(3)
+    checkbox.click
+    find("[data-test-page-header] h2").hover
+    refute_equal selected_row_color, row_color(3)
+  end
+
+  def selected_row_color
+    page.evaluate_script("(() => { const d = document.createElement('div'); d.style.color = 'var(--aat-selected-row)'; document.body.append(d); const c = getComputedStyle(d).color; d.remove(); return c })()")
+  end
+
+  # The background of row 2's cell +index+.
+  def row_color(index)
+    page.evaluate_script("getComputedStyle(document.querySelectorAll('table.data-table tbody tr:nth-child(2) td')[#{index}]).backgroundColor")
+  end
+
+  def test_row_click_selects_can_be_turned_off
+    ActiveAdminTheme.row_click_selects = false
+    visit "/admin/customers"
+    assert_selector "[data-aat-page]"
+    all("table.data-table tbody tr:nth-child(2) td")[3].click
+    assert_selector "table.data-table td[data-selected-cell]", count: 1
+    refute find("table.data-table tbody tr:nth-child(2) input[type=checkbox]").checked?
+  ensure
+    ActiveAdminTheme.row_click_selects = nil
   end
 
   def test_tabs_switch_panels
