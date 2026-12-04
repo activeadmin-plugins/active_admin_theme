@@ -182,9 +182,9 @@
  * v3. The main column takes the table's width, and the bars around the
  * content stay at the viewport width. layout.js sets --aat-viewport-width,
  * which leaves out a classic scrollbar. A sticky bar is a stacking context:
- * its z-index keeps the title bar's dropdowns above the page content and its
- * sticky header row, and below #site-header. Below 768px the table scrolls in
- * its wrapper. */
+ * the title bar sits above the flashes, the page content and its sticky
+ * header row, so its dropdowns take clicks over them, and below #site-header.
+ * Below 768px the table scrolls in its wrapper. */
 @media (width >= 48rem) {
   :has(> [data-aat-page] .index-as-table) {
     min-width: fit-content;
@@ -194,6 +194,9 @@
     inset-inline-start: 0;
     z-index: 10;
     width: var(--aat-viewport-width, 100vw);
+  }
+  :has(> [data-aat-page] .index-as-table) > #page-header {
+    z-index: 20;
   }
   [data-aat-page][data-aat-has-sidebar]:not([data-aat-sidebar-collapsed]):has(.index-as-table) {
     grid-template-columns: 270px minmax(min-content, 1fr);
@@ -219,7 +222,7 @@
  * would leave behind. Below 768px the table scrolls in its wrapper, which a
  * sticky header cannot leave. */
 @media (width >= 48rem) {
-  [data-aat-sticky-thead] .index-as-table .data-table:not(.skip-sticky-headers) > thead > tr:first-child > th,
+  [data-aat-sticky-thead] .index-as-table > .data-table:not(.skip-sticky-headers) > thead > tr:first-child > th,
   table.with-sticky-headers:not(:is(.panel-body, .aat-tab-panel) table) > thead > tr:first-child > th {
     position: sticky;
     top: var(--aa-header-height);
@@ -229,7 +232,7 @@
   table.with-sticky-headers:not(:is(.panel-body, .aat-tab-panel) table) > thead > tr:first-child > th {
     background-color: var(--aat-table-header);
   }
-  :is([data-aat-sticky-thead] .index-as-table .data-table:not(.skip-sticky-headers), table.with-sticky-headers:not(:is(.panel-body, .aat-tab-panel) table)).with-sticky-rows > thead > tr:first-child > th:first-child {
+  :is([data-aat-sticky-thead] .index-as-table > .data-table:not(.skip-sticky-headers), table.with-sticky-headers:not(:is(.panel-body, .aat-tab-panel) table)).with-sticky-rows > thead > tr:first-child > th:first-child {
     z-index: 3;
     box-shadow: inset -1px 0 0 var(--aat-border), inset 0 -1px 0 var(--aat-border);
   }

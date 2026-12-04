@@ -36,4 +36,7 @@ document.addEventListener("click", (event) => {
 document.addEventListener("change", (event) => {
   const toggleAll = event.target.closest(".batch-actions-toggle-all")
   if (toggleAll) clear(toggleAll.closest("table"))
+  // ActiveAdmin sets a row's selected class only from the select-all box.
+  const checkbox = event.target.closest(".batch-actions-resource-selection")
+  checkbox?.closest("tr")?.classList.toggle("selected", checkbox.checked)
 })

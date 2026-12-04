@@ -168,18 +168,21 @@ class LayoutTest < Minitest::Test
     assert_operator page.evaluate_script("document.documentElement.scrollWidth"), :<=, 1100
   end
 
-  def test_action_item_dropdown_items_take_clicks_over_the_index_toolbar
+  def test_action_item_dropdown_items_take_clicks_over_the_index_toolbar_and_flashes
     page.current_window.resize_to(1280, 800)
-    visit "/admin/menu_orders"
-    find("button", text: "New export").click
-    hits = page.evaluate_script(<<~JS)
-      [...document.querySelectorAll("#new-export a, [data-test-action-items] a[href*='to=']")].filter((a) => a.offsetParent).map((a) => {
-        const box = a.getBoundingClientRect()
-        const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)
-        return a.contains(hit) ? a.textContent.trim() : hit.className
-      })
-    JS
-    assert_equal %w[CSV XML JSON PDF], hits
+    ["/admin/menu_orders", "/admin/menu_orders?flash=1"].each do |path|
+      visit path
+      find("button", text: "New export").click
+      hits = page.evaluate_script(<<~JS)
+        [...document.querySelectorAll("#new-export a, [data-test-action-items] a[href*='to=']")].filter((a) => a.offsetParent).map((a) => {
+          const box = a.getBoundingClientRect()
+          const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)
+          return a.contains(hit) ? a.textContent.trim() : hit.className
+        })
+      JS
+      assert_equal %w[CSV XML JSON PDF], hits, path
+    end
+    assert_selector ".aat-flash", count: 2
     find("a[href$='to=xml']").click
     assert_text "xml"
   end
@@ -198,6 +201,10 @@ class LayoutTest < Minitest::Test
     assert_equal "static", page.evaluate_script("getComputedStyle(document.querySelector('#sticky-table-for thead th')).position")
     assert_equal "auto", page.evaluate_script("getComputedStyle(document.getElementById('sticky-table-for').parentElement).overflowX")
     assert_equal "static", page.evaluate_script("getComputedStyle(document.querySelector('table.wide-demo thead th')).position")
+
+    visit "/admin/menu_orders"
+    assert_equal "sticky", page.evaluate_script("getComputedStyle(document.querySelector('.index-as-table > .data-table > thead th')).position")
+    assert_equal "static", page.evaluate_script("getComputedStyle(document.querySelector('table.nested-lines thead th')).position")
 
     page.current_window.resize_to(700, 500)
     visit "/admin/customers"
@@ -282,6 +289,16 @@ class LayoutTest < Minitest::Test
     assert find("table.data-table tbody tr:nth-child(2) input[type=checkbox]").checked?
     cells[3].click
     refute find("table.data-table tbody tr:nth-child(2) input[type=checkbox]").checked?
+  end
+
+  def test_a_row_unchecked_after_select_all_loses_the_selected_class
+    visit "/admin/customers"
+    find(".batch-actions-toggle-all").click
+    assert_selector "table.data-table tbody tr.selected", count: 30
+    all("table.data-table tbody tr:nth-child(2) td")[3].click
+    refute find("table.data-table tbody tr:nth-child(2) input[type=checkbox]").checked?
+    assert_selector "table.data-table tbody tr.selected", count: 29
+    assert_no_selector "table.data-table tbody tr:nth-child(2).selected"
   end
 
   def test_a_checked_row_is_highlighted
