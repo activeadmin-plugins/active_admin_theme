@@ -204,6 +204,54 @@ class LayoutTest < Minitest::Test
     assert_equal "sticky", page.evaluate_script("getComputedStyle(document.getElementById('page-header')).position")
   end
 
+  def test_column_chooser_hides_columns_and_remembers_them
+    visit "/admin/menu_orders"
+    page.execute_script("localStorage.clear()")
+    visit "/admin/menu_orders"
+    click_button "Columns"
+    assert_equal %w[Reference Status Lines], all(".aat-columns-menu label").map { |label| label.text.strip }
+    status = "Array.from(document.querySelector('.index-as-table > .data-table').rows).map((row) => row.cells[3].hidden)"
+    assert_equal [false], page.evaluate_script(status).uniq
+    within(".aat-columns-menu") { uncheck "Status" }
+    assert_equal [true], page.evaluate_script(status).uniq
+    visit "/admin/menu_orders"
+    assert_equal [true], page.evaluate_script(status).uniq
+    click_button "Columns"
+    within(".aat-columns-menu") { check "Status" }
+    assert_equal [false], page.evaluate_script(status).uniq
+    find("[data-test-page-header] h2").click
+    assert_no_selector ".aat-columns-menu", visible: :visible
+  end
+
+  def test_column_chooser_is_off_by_default_and_an_index_can_override_it
+    visit "/admin/customers"
+    assert_selector "[data-aat-page]"
+    assert_no_selector ".aat-columns"
+    ActiveAdminTheme.column_chooser = true
+    visit "/admin/customers"
+    assert_selector ".aat-columns button[title='Columns'][aria-label='Columns'] svg"
+    visit "/admin/quiet_orders"
+    assert_selector "[data-aat-page]"
+    assert_no_selector ".aat-columns"
+  ensure
+    ActiveAdminTheme.column_chooser = nil
+  end
+
+  def test_column_chooser_items_take_clicks_on_a_scrolled_index
+    page.current_window.resize_to(1000, 700)
+    visit "/admin/menu_orders?flash=1"
+    page.execute_script("window.scrollTo({left: 100, top: 100, behavior: 'instant'})")
+    click_button "Columns"
+    hits = page.evaluate_script(<<~JS)
+      [...document.querySelectorAll(".aat-columns-menu label")].map((label) => {
+        const box = label.getBoundingClientRect()
+        const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)
+        return label.contains(hit) ? label.textContent.trim() : String(hit.className)
+      })
+    JS
+    assert_equal %w[Reference Status Lines], hits
+  end
+
   def test_index_table_header_sticks_under_the_top_bar
     page.current_window.resize_to(1280, 500)
     visit "/admin/customers"

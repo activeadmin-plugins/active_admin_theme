@@ -51,6 +51,8 @@ const LOADING = "data-searchable-select-loading"
 const LOADING_CHANGE = "searchable-select:loading-change"
 
 const listening = new WeakSet()
+// The values a depends_keep_value select had before its parent changed.
+const keptValues = new WeakMap()
 const fetching = new WeakSet()
 
 const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`)
@@ -70,12 +72,21 @@ const ownSettings = (el) => {
   }
 }
 
+// The theme's own keys: sortable: true drags the items of a multiple select
+// (the form sends them in that order), clear: false drops the remove button,
+// search: false drops the search box.
 const merge = (settings, overrides) => {
   if (!overrides) return settings
-  const { addPlugins, removePlugins, ...rest } = overrides
+  const { addPlugins, removePlugins, sortable, clear, search, ...rest } = overrides
   let plugins = rest.plugins || settings.plugins || []
   if (Array.isArray(addPlugins)) plugins = [...new Set([...plugins, ...addPlugins])]
+  if (sortable === true) plugins = [...new Set([...plugins, "drag_drop"])]
   if (Array.isArray(removePlugins)) plugins = plugins.filter((plugin) => !removePlugins.includes(plugin))
+  if (clear === false) plugins = plugins.filter((plugin) => plugin !== "remove_button")
+  if (search === false) {
+    plugins = plugins.filter((plugin) => plugin !== "dropdown_input")
+    rest.controlInput = null
+  }
   return { ...settings, ...rest, plugins, render: { ...settings.render, ...rest.render } }
 }
 
@@ -96,7 +107,9 @@ function renderNative(data) {
 
 const baseSettings = (el) => {
   const inFilter = Boolean(el.closest(".filters-form-field"))
-  const search = !el.matches(`${PREDICATE}, ${BOOLEAN_FILTER}`)
+  const few = !el.matches(REMOTE) && config.searchMinOptions > 0 &&
+    Array.from(el.options).filter((option) => option.value !== "").length < config.searchMinOptions
+  const search = !el.matches(`${PREDICATE}, ${BOOLEAN_FILTER}`) && !few
   const plugins = []
   if (search && !el.multiple) plugins.push("dropdown_input")
   if (el.multiple || (hasBlank(el) && !el.matches(PREDICATE))) plugins.push("remove_button")
@@ -129,17 +142,17 @@ const specsOf = (el) => {
     }
   }
   const name = el.dataset.searchableSelectParentName
-  return name ? [{ name, param: el.dataset.searchableSelectParentParam }] : []
+  return name ? [{ name, param: el.dataset.searchableSelectParentParam, empty_param: el.dataset.searchableSelectParentEmptyParam }] : []
 }
 
 // A multiple select is named `name[]`, and Rails adds a hidden input beside it
 // and beside a checkbox, so a parent is every field of that name.
 const parentsOf = (el) => {
   const fields = el.form ? Array.from(el.form.elements) : Array.from(document.querySelectorAll("select, input"))
-  return specsOf(el).flatMap(({ name, param }) => {
+  return specsOf(el).flatMap(({ name, param, empty_param: emptyParam }) => {
     const own = fields.filter((field) => field.name === name || field.name === `${name}[]`)
     if (!own.length) console.warn(`searchable_select: parent input ${name} not found`, el)
-    return own.length ? [{ param, fields: own }] : []
+    return own.length ? [{ param, emptyParam, fields: own }] : []
   })
 }
 
@@ -162,7 +175,8 @@ const stateOf = (parents) => JSON.stringify(parents.map(valuesOf))
 
 const optional = (el) => "searchableSelectParentOptional" in el.dataset
 
-const waiting = (el, parents) => !optional(el) && parents.some((parent) => !valuesOf(parent).length)
+// A parent with depends_empty_param never blocks: empty, it sends that param.
+const waiting = (el, parents) => !optional(el) && parents.some((parent) => !parent.emptyParam && !valuesOf(parent).length)
 
 const pageUrl = (el, parents, query, page) => {
   const url = new URL(el.dataset.searchableSelectUrl, window.location.href)
@@ -171,6 +185,7 @@ const pageUrl = (el, parents, query, page) => {
   if (el.dataset.searchableSelectPerPage) url.searchParams.set("per_page", el.dataset.searchableSelectPerPage)
   parents.forEach((parent) => {
     const values = valuesOf(parent)
+    if (!values.length && parent.emptyParam) url.searchParams.set(parent.emptyParam, "true")
     if (!parent.param || !values.length) return
     if (!isMultiple(parent)) {
       url.searchParams.set(parent.param, values[0])
@@ -236,6 +251,13 @@ const loadAllSettings = (el, parents) => {
       fetchAll(1, []).then((results) => {
         if (el.tomselect !== this) return
         callback(results)
+        const kept = keptValues.get(el)
+        keptValues.delete(el)
+        if (kept && !this.items.length) {
+          const ids = new Set(results.map((result) => String(result.id)))
+          const still = kept.filter((value) => ids.has(value))
+          if (still.length) this.setValue(el.multiple ? still : still[0])
+        }
         if ("searchableSelectAutoSelect" in el.dataset && results.length === 1 && !this.items.length) this.setValue(String(results[0].id))
         done()
       }).catch(() => {
@@ -400,6 +422,16 @@ const dropStaleRefresh = (select) => {
   })
 }
 
+// A result's attrs ({name: value}) become attributes of its <option>, where
+// page scripts read them; a value that is not a String is written as JSON.
+const copyAttrs = (el, select, value) => {
+  const attrs = select.options[value]?.attrs
+  if (!attrs || typeof attrs !== "object") return
+  const option = Array.from(el.options).find((item) => item.value === String(value))
+  if (!option) return
+  for (const [name, data] of Object.entries(attrs)) option.setAttribute(name, typeof data === "string" ? data : JSON.stringify(data))
+}
+
 const build = (el, parents) => {
   if (parents.length) el.dataset.searchableSelectParentValue = stateOf(parents)
   const { settings, lazy, preloads } = settingsFor(el, parents)
@@ -410,6 +442,8 @@ const build = (el, parents) => {
   syncLoading(el, parents)
   if (lazy) patchLazy(el, select)
   dropStaleRefresh(select)
+  // Tom Select writes the <option> after item_add, before change.
+  select.on("change", () => select.items.forEach((value) => copyAttrs(el, select, value)))
   // Without a search input nothing shows the placeholder; the CSS prints this.
   if (!select.control_input.isConnected && select.settings.placeholder) select.control.dataset.placeholder = select.settings.placeholder
   if (!el.multiple) closeAfterPick(select)
@@ -417,6 +451,10 @@ const build = (el, parents) => {
 }
 
 const rebuild = (el, parents) => {
+  if ("searchableSelectKeepValue" in el.dataset) {
+    const values = Array.from(el.selectedOptions, (option) => option.value).filter(Boolean)
+    if (values.length) keptValues.set(el, values)
+  }
   if (el.tomselect) el.tomselect.destroy()
   Array.from(el.options).forEach((option) => { if (option.value !== "") option.remove() })
   el.disabled = false

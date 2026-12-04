@@ -1,6 +1,6 @@
 # An index with batch actions on but none shown and no scopes: ActiveAdmin
 # still renders the toolbar, empty (test/form_look_test.rb). The edit form has
-# a sidebar (test/layout_test.rb).
+# a sidebar (test/layout_test.rb). Its index turns the columns chooser off.
 ActiveAdmin.register Order, as: "QuietOrder" do
   menu false
   config.batch_actions = true
@@ -22,7 +22,7 @@ ActiveAdmin.register Order, as: "QuietOrder" do
     f.actions
   end
 
-  index do
+  index column_chooser: false do
     selectable_column
     id_column
     column :reference

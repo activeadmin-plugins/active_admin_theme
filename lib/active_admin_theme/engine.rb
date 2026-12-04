@@ -63,6 +63,10 @@ module ActiveAdminTheme
       require "active_admin_theme/sidebar_title"
     end
 
+    initializer "active_admin_theme.batch_action_form" do
+      require "active_admin_theme/batch_action_form"
+    end
+
     # Before any resource registers its menu item.
     initializer "active_admin_theme.nested_menu" do
       require "active_admin_theme/nested_menu"

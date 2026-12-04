@@ -1,0 +1,80 @@
+module ActiveAdminTheme
+  # ActiveAdmin 3's `batch_action form:` on ActiveAdmin 4, which replaced it
+  # with a partial holding a modal. The fields become a confirm_dialog whose
+  # form carries data-batch-action-form, so ActiveAdmin 4's batch script
+  # submits it and the block gets the values as `inputs`, keyed as in
+  # ActiveAdmin 3. A `confirm:` on the action becomes the dialog message.
+  module BatchActionForm
+    # ActiveAdmin 3 input types and the confirm_dialog field types they map to.
+    FIELD_TYPES = {"text" => :string, "number" => :number, "textarea" => :text, "datepicker" => :date, "checkbox" => :boolean}.freeze
+
+    def confirm
+      form_inputs ? nil : super
+    end
+
+    def partial
+      form_inputs ? Modal.new(self) : super
+    end
+
+    def link_html_options
+      return super unless form_inputs
+
+      # No data-modal-show: active_admin_theme/confirm_dialog opens the dialog
+      # after a cancelable "aat:batch-form:open" event.
+      super.merge("data-modal-target": form_dialog_id, "data-aat-batch-form": form_dialog_id)
+    end
+
+    # The `form:` option: a Hash of name => type, or a Proc run in the view that returns one.
+    def form_inputs
+      @options[:form]
+    end
+
+    # The confirmation text, which the dialog shows as its message.
+    def form_message
+      (@confirm == true) ? ActiveAdmin::BatchAction::DEFAULT_CONFIRM_MESSAGE : @confirm
+    end
+
+    def form_dialog_id
+      "batch-action-form-#{sym.to_s.parameterize}"
+    end
+
+    # Renders the dialog where ActiveAdmin renders a batch action's partial.
+    class Modal
+      def initialize(batch_action)
+        @batch_action = batch_action
+      end
+
+      def render_in(view, &)
+        action = @batch_action
+        title = view.render_or_call_method_or_proc_on(view, action.title)
+        title = I18n.t("active_admin.batch_actions.labels.#{action.sym}", default: title)
+        options = {
+          title: I18n.t("active_admin.batch_actions.action_label", title: title),
+          message: view.render_or_call_method_or_proc_on(view, action.form_message).presence,
+          id: action.form_dialog_id, trigger: false, url: "#", method: :get,
+          form_html: {"data-batch-action-form": ""}, fields: fields(view.render_in_context(view, action.form_inputs))
+        }
+        Arbre::Context.new({}, view) { confirm_dialog(options) }.to_s
+      end
+
+      private
+
+      # ActiveAdmin 3 used each key as the input name and, with its first
+      # letter capitalized, as the label.
+      def fields(inputs)
+        inputs.to_h.map do |name, type|
+          name = name.to_s
+          field = {name: name, label: name.sub(/\A./, &:upcase)}
+          next field.merge(as: :select, collection: type, include_blank: false) if type.is_a?(Array)
+
+          as = FIELD_TYPES.fetch(type.to_s) { raise ArgumentError, "batch_action form: unsupported input type {#{name}: #{type.inspect}}" }
+          # ActiveAdmin 3 sent "on" for a ticked box and nothing for an unticked one.
+          as == :boolean ? field.merge(as: as, checked_value: "on", unchecked_value: nil) : field.merge(as: as)
+        end
+      end
+    end
+  end
+end
+
+# ActiveAdmin defines BatchAction in its own before_load hook, which runs first.
+ActiveAdmin.before_load { ActiveAdmin::BatchAction.prepend(ActiveAdminTheme::BatchActionForm) }
