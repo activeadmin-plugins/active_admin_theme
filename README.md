@@ -367,7 +367,9 @@ The dialog has a title bar. Its buttons sit at the left, the confirm button firs
 Field types are `:string`, `:text`, `:number`, `:date`, `:select`, and `:boolean`. More options:
 
 - `scope:` nests every field name, so `reason` becomes `reject[reason]`, and `meta[source]` becomes `reject[meta][source]`.
-- A select field takes `multiple: true`. It sends `name[]`, and `value:` is an array of the selected values.
+- A select field takes `multiple: true`. It sends `name[]`, and `value:` is an array of the selected values. `include_blank: false` drops the empty first option.
+- A boolean field sends `"1"` when ticked and `"0"` when not. `checked_value:` and `unchecked_value:` change them, and `unchecked_value: nil` sends nothing.
+- `form_html:` adds attributes to the dialog's form.
 - A field takes `input_html:`, attributes for its control, such as `{min: 0, step: "0.01"}` or `{maxlength: 20}`. The attributes the component sets, such as `name` and `id`, win, and `class` is joined.
 - `params:` adds hidden fields. Nested hashes and arrays become Rails' bracketed names.
 - `class:` adds classes to the button, and `trigger_html:` other attributes. Inside the action items the button looks like the other action items.
@@ -394,6 +396,28 @@ document.addEventListener("aat:confirm-dialog:open", ({detail: {dialog, trigger}
   dialog.querySelector("[name=reason]").value = trigger.dataset.reason
 })
 ```
+
+### Batch action forms
+
+ActiveAdmin 4 dropped the `form:` option of `batch_action`, which asked for values in a dialog before the action ran. The theme brings it back in the ActiveAdmin 3 format, so these actions need no change:
+
+```ruby
+batch_action :flag, confirm: "Flag the selected orders?", form: {
+  "Reason" => :text,
+  notes: :textarea,
+  count: :number,
+  due_on: :datepicker,
+  notify: :checkbox,
+  kind: [["Fraud", "fraud"], ["Other", "other"]]
+} do |ids, inputs|
+  # inputs => {"Reason" => "Spam", "notes" => "", "count" => "3", "due_on" => "2026-12-24", "notify" => "on", "kind" => "fraud"}
+end
+
+batch_action :set_status, form: -> { {status: Order::STATUSES} } do |ids, inputs|
+end
+```
+
+The fields open in a `confirm_dialog` titled like the menu item, and `confirm:` becomes its message. The types are `text`, `number`, `textarea`, `datepicker` (a native date input that sends `YYYY-MM-DD`) and `checkbox`, plus an Array for a select with no blank option. As in ActiveAdmin 3, each key is both the input name and the label with its first letter capitalized, a ticked checkbox sends `"on"` and an unticked one sends nothing. A Proc runs in the view. ActiveAdmin 4's own batch script submits the dialog, so `partial:` actions keep working beside these.
 
 ### `lazy_load`
 
@@ -806,6 +830,7 @@ The sections of active_admin_page_objects then work on theme pages. Their README
 - `flashes` also takes `:warning`. The theme renders every flash type, while ActiveAdmin 4 drops all but `notice`, `alert` and `error`. For another type your app sets, call `ActiveAdminTheme::PageObjects.register_flash_type(:info)` in your spec helper; an unregistered type still raises `ArgumentError`.
 - `attributes_table.secret(key)` and `row.secret(key)` return the cell's `SecretReveal`. `has_secret_mask?(key, mask = nil)`, `has_secret_value?(key, value)` and their `has_no_` forms wait as Capybara does.
 - A panel answers `collapsible?` and `expanded?`, and `expand`, `collapse` and `toggle` drive a `collapsible: true` panel. `body` waits for a visible body, so call `expand` first on a collapsed panel.
+- `batch_actions.apply(label, with: {"Reason" => "Spam", "Notify" => true})` runs a batch action with a `form:`: it opens the dialog, fills it by label as `ConfirmDialog#fill` does, and confirms it. `batch_actions.form_dialog(label)` opens the dialog and returns its `ConfirmDialog`.
 - The header has no user menu, so `user_menu_button` is never found. Pages get `current_user`, `logout_link`, `server_clock`, `main_menu_button` and `sidebar_toggle` instead.
 
 ```ruby

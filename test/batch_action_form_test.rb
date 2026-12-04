@@ -1,0 +1,90 @@
+# Browser test (headless Chrome): ActiveAdmin 3's `batch_action form:` opens a
+# confirm dialog that ActiveAdmin 4's batch script submits, through the page objects.
+require_relative "page_objects_helper"
+
+class BatchActionFormTest < PageObjectsTestCase
+  class BatchFormIndex < ActiveAdminPageObjects::Page
+    set_url "/admin/batch_form_orders{?query*}"
+
+    section :table, ActiveAdminPageObjects::Table
+    section :batch_actions, ActiveAdminPageObjects::BatchActions
+  end
+
+  def index
+    @index ||= BatchFormIndex.new.tap(&:load)
+  end
+
+  def select_two
+    boxes = all(".batch-actions-resource-selection", minimum: 2).first(2)
+    boxes.each(&:check)
+    boxes.map(&:value).map(&:to_i).sort.join(",")
+  end
+
+  def test_the_menu_item_opens_a_dialog_instead_of_a_confirm
+    index
+    item = find("[data-action='flag']", visible: :all)
+    assert_nil item[:"data-confirm"]
+    assert_equal "batch-action-form-flag", item[:"data-modal-target"]
+    select_two
+    dialog = index.batch_actions.form_dialog(:flag)
+    assert_equal "Flag Selected", dialog.title
+    assert_equal "Flag the selected orders?", dialog.message
+    assert_equal ["Reason", "Notes", "Items", "Due on", "Notify buyer", "Kind"], dialog.field_labels
+    assert_equal ["Fraud", "Other"], dialog.field("Kind").all("option").map(&:text)
+    assert_equal "fraud", dialog.field("Kind").value
+    assert_equal "date", dialog.field("Due on")[:type]
+    assert_equal "number", dialog.field("Items")[:type]
+  end
+
+  def test_apply_with_fields_sends_the_inputs_keyed_as_in_active_admin_3
+    index
+    ids = select_two
+    index.batch_actions.apply("Flag Selected", with: {"Reason" => "Spam", "Notes" => "Two lines", "Items" => "3",
+                                                     "Due on" => Date.new(2026, 12, 24), "Notify buyer" => true, "Kind" => "Other"})
+    inputs = {"Reason" => "Spam", "notes" => "Two lines", "Items" => "3", "Due on" => "2026-12-24", "Notify buyer" => "on", "kind" => "other"}
+    assert_selector ".aat-flash[data-flash=notice]", exact_text: "flag #{ids} #{inputs.to_json}"
+  end
+
+  def test_an_unticked_checkbox_sends_nothing_and_a_proc_form_runs_in_the_view
+    index
+    ids = select_two
+    index.batch_actions.apply(:set_status, with: {"Status" => "paid"})
+    assert_selector ".aat-flash[data-flash=notice]", exact_text: "set_status #{ids} #{{"status" => "paid"}.to_json}"
+
+    visit "/admin/batch_form_orders"
+    ids = select_two
+    index.batch_actions.apply(:flag, with: {"Reason" => "Spam"})
+    assert_selector ".aat-flash[data-flash=notice]", exact_text: "flag #{ids} #{{"Reason" => "Spam", "notes" => "", "Items" => "", "Due on" => "", "kind" => "fraud"}.to_json}"
+  end
+
+  def test_cancel_submits_nothing
+    index
+    select_two
+    index.batch_actions.form_dialog(:flag).cancel
+    assert_no_selector ".aat-flash"
+    assert_equal 2, all(".batch-actions-resource-selection:checked").size
+  end
+
+  def test_dialog_fields_take_clicks_on_a_scrolled_index
+    page.current_window.resize_to(1000, 600)
+    @index = BatchFormIndex.new.tap { |po| po.load(query: {flash: 1}) }
+    select_two
+    page.execute_script("window.scrollTo({left: 0, top: 150, behavior: 'instant'})")
+    index.batch_actions.form_dialog(:flag)
+    hits = page.evaluate_script(<<~JS)
+      [...document.querySelectorAll("#batch-action-form-flag :is(input:not([type=hidden]), textarea, select, button)")].map((el) => {
+        const box = el.getBoundingClientRect()
+        const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)
+        return el === hit || el.contains(hit) || (el.labels && [...el.labels].some((l) => l.contains(hit))) ? "ok" : `${el.name || el.textContent}: ${hit && hit.className}`
+      })
+    JS
+    assert_equal ["ok"], hits.uniq
+  end
+
+  def test_an_unsupported_type_raises
+    ActiveAdmin.application.load! # defines ActiveAdmin::BatchAction when this test runs first
+    action = ActiveAdmin::BatchAction.new(:bogus, "Bogus", form: {a: :color})
+    error = assert_raises(ArgumentError) { ActiveAdminTheme::BatchActionForm::Modal.new(action).send(:fields, action.form_inputs) }
+    assert_match(/unsupported input type \{a: :color\}/, error.message)
+  end
+end

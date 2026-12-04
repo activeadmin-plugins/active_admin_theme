@@ -16,8 +16,10 @@ module ActiveAdminTheme
     # which ActiveAdmin already loads) holding a real form that submits to `url`
     # with the CSRF token, and `_method` for put/patch/delete. A block adds
     # content after the fields. Fields also take `input_html:` attributes, and
-    # `multiple: true` on a select; `scope: :reject` nests every field name as
-    # reject[name]. The README lists the other options. Do not place it inside another form. Load
+    # `multiple: true` or `include_blank: false` on a select, and
+    # `checked_value:` / `unchecked_value:` on a boolean (nil sends nothing
+    # when unchecked); `scope: :reject` nests every field name as
+    # reject[name]. `form_html:` adds attributes to the form. The README lists the other options. Do not place it inside another form. Load
     # `active_admin_theme/confirm_dialog` (ActiveAdminTheme.javascripts) for focus
     # handling and field validation; texts come from
     # `active_admin_theme.confirm_dialog.*` with English defaults.
@@ -50,7 +52,8 @@ module ActiveAdminTheme
             "aria-hidden": "true", "aria-labelledby": "#{dialog_id}-title",
             "aria-describedby": (options[:message] ? "#{dialog_id}-message" : nil) do
           div class: "aat-confirm-panel" do
-            form action: options.fetch(:url), method: (get ? "get" : "post"), class: "aat-confirm-form", "accept-charset": "UTF-8" do
+            form(**(options[:form_html] || {}).to_h.symbolize_keys, action: options.fetch(:url), method: (get ? "get" : "post"),
+                                                                     class: "aat-confirm-form", "accept-charset": "UTF-8") do
               build_hidden_inputs(options) unless get
               build_params(options[:params]) if options[:params].present?
               h2 options.fetch(:title), id: "#{dialog_id}-title", class: "aat-confirm-title"
@@ -119,8 +122,9 @@ module ActiveAdminTheme
           case type
           when :boolean
             label for: field_id, class: "aat-confirm-check" do
-              input type: "hidden", name: name, value: "0"
-              input(**control_attributes(field, type: "checkbox", id: field_id, name: name, value: "1", required: required,
+              unchecked = field.fetch(:unchecked_value, "0")
+              input type: "hidden", name: name, value: unchecked unless unchecked.nil?
+              input(**control_attributes(field, type: "checkbox", id: field_id, name: name, value: field.fetch(:checked_value, "1"), required: required,
                                                 checked: ("checked" if field[:value].present? && field[:value].to_s != "0")))
               span text
             end
@@ -129,7 +133,7 @@ module ActiveAdminTheme
             multiple = field[:multiple]
             select(**control_attributes(field, id: field_id, name: (multiple ? "#{name}[]" : name), required: required,
                                                multiple: ("multiple" if multiple), class: "aat-confirm-input")) do
-              option "", value: "" unless multiple
+              option "", value: "" unless multiple || field[:include_blank] == false
               Array(field[:collection]).each do |item|
                 item_text, item_value = item.is_a?(Array) ? item : [item, item]
                 chosen = multiple ? Array(field[:value]).map(&:to_s).include?(item_value.to_s) : item_value.to_s == field[:value].to_s
