@@ -6,7 +6,7 @@ module ActiveAdminTheme
     # A <select> holding only the selected record(s); the script loads the rest
     # from a `searchable_select_options` endpoint. The README lists the options.
     module SearchableSelectBehavior
-      OPTION_KEYS = %i[url resource options_name placeholder depends_on depends_param depends_placeholder depends_optional auto_select_single load_all min_chars per_page].freeze
+      OPTION_KEYS = %i[url resource options_name placeholder depends_on depends_param depends_placeholder depends_optional depends_empty_param depends_keep_value auto_select_single load_all min_chars per_page].freeze
 
       def formtastic_options
         super + OPTION_KEYS
@@ -72,12 +72,20 @@ module ActiveAdminTheme
         data[:searchable_select_auto_select] = true if options[:auto_select_single]
         if (parents = options[:depends_on])
           if parents.is_a?(Array)
-            data[:searchable_select_parents] = parents.map { |parent| {name: "#{object_name}[#{parent}]", param: searchable_select_parent_param(parent)} }.to_json
+            data[:searchable_select_parents] = parents.map do |parent|
+              {name: "#{object_name}[#{parent}]", param: searchable_select_parent_param(parent), empty_param: searchable_select_empty_param(parent)}.compact
+            end.to_json
           else
             data[:searchable_select_parent_name] = "#{object_name}[#{parents}]"
             data[:searchable_select_parent_param] = searchable_select_parent_param(parents)
+            data[:searchable_select_parent_empty_param] = searchable_select_empty_param(parents)
           end
           data[:searchable_select_parent_optional] = true if options[:depends_optional]
+          if options[:depends_keep_value]
+            raise ArgumentError, "searchable_select input :#{method} needs load_all: true for depends_keep_value:" unless options[:load_all]
+
+            data[:searchable_select_keep_value] = true
+          end
           data[:searchable_select_parent_placeholder] = options[:depends_placeholder] if options[:depends_placeholder]
         end
         data
@@ -92,6 +100,18 @@ module ActiveAdminTheme
           raise ArgumentError, "searchable_select input :#{method} has several depends_on: parents, so depends_param: must be a Hash of parent => param"
         end
         given || (Ransack::Predicate.detect_from_string(parent.to_s) ? "q[#{parent}]" : "q[#{parent}_eq]")
+      end
+
+      # `depends_empty_param:` names the param sent as `true` while the parent is
+      # empty: a String for one parent, or a Hash of parent => param.
+      def searchable_select_empty_param(parent)
+        given = options[:depends_empty_param]
+        return given.stringify_keys[parent.to_s] if given.is_a?(Hash)
+        if given && Array(options[:depends_on]).size > 1
+          raise ArgumentError, "searchable_select input :#{method} has several depends_on: parents, so depends_empty_param: must be a Hash of parent => param"
+        end
+
+        given
       end
 
       def searchable_select_url

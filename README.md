@@ -645,6 +645,17 @@ f.input :kind, as: :select, include_blank: "None", tom_select: {allowEmptyOption
 f.input :tags, as: :select, multiple: true, tom_select: {addPlugins: ["checkbox_options"], removePlugins: ["remove_button"]}
 ```
 
+The hash also takes three switches of the theme's own:
+
+- `sortable: true` lets you drag the items of a multiple select. The form sends the values in the order of the items, and on page load the items follow the order of the selected options, so list the saved order first. It uses Tom Select's `drag_drop` plugin, which needs no jQuery; touch screens may not drag.
+- `clear: false` drops the remove button of a single select.
+- `search: false` drops the search box.
+
+```ruby
+f.input :codec_ids, as: :select, multiple: true, collection: codecs_in_saved_order, tom_select: {sortable: true}
+f.input :kind, as: :select, collection: kinds, tom_select: {clear: false, search: false}
+```
+
 The option renders the `data-tom-select` attribute, which you can also write yourself: `"false"`, `"true"` or the settings as JSON.
 
 ```ruby
@@ -656,6 +667,7 @@ select_tag :color, options_for_select(colors), data: {tom_select: {create: true}
 ```ruby
 ActiveAdminTheme.searchable_select_all = true # upgrade every select
 ActiveAdminTheme.searchable_select_min_chars = 3 # characters to type before an AJAX select searches
+ActiveAdminTheme.searchable_select_search_min_options = 5 # fewer options show no search box; nil (default) always shows it
 ```
 
 The texts come from I18n, with these defaults:
@@ -703,6 +715,8 @@ By default it searches once three characters are typed, loads the next page as t
 | `depends_param:` | `depends_param: "q[region_id_eq]"` | Query param that carries the parent's value, `q[<depends_on>_eq]` by default. With several parents, a Hash of parent to param: `depends_param: {country_id: "q[country_id_in]", insured: "insured"}`. A String raises `ArgumentError`. |
 | `depends_placeholder:` | `depends_placeholder: "Select a country first"` | Text shown while the parent is empty. |
 | `depends_optional:` | `depends_optional: true` | The select works with an empty parent, which sends nothing, instead of waiting for it. |
+| `depends_empty_param:` | `depends_empty_param: "q[country_id_null]"` | The select works with an empty parent, and sends this param as `true` instead. With several parents, a Hash of parent to param. |
+| `depends_keep_value:` | `depends_keep_value: true` | When the parent changes, the select keeps its value if the new options still have it. Needs `load_all: true`. |
 | `auto_select_single:` | `auto_select_single: true` | With `load_all:`, selects the option when the endpoint offers only one and nothing is selected. |
 | `resource:` | `resource: Account` | Model or ActiveAdmin resource that has the endpoint, when the input is not an association. |
 | `options_name:` | `options_name: :external_id` | Which `searchable_select_options` of the resource to use, `:all` by default. |
@@ -754,6 +768,8 @@ end
 | `per_page:` | `50`, or `ActiveAdminTheme.searchable_select_per_page` when set | `per_page: 25` |
 | `id_search:` | off | `id_search: true` finds `id:123`; `id_search: "#"` finds `#123` |
 | `additional_payload:` | none | `additional_payload: ->(customer) { {email: customer.email} }` |
+
+A payload key `attrs`, a Hash of attribute name to value, becomes attributes of the `<option>` that a pick adds, so page scripts can read them from the selected option. A value that is not a String is written as JSON: `additional_payload: ->(address) { {attrs: {"data-payload" => {kind: address.kind}}} }`.
 
 Lambdas run in the resource controller. An unknown option raises `ArgumentError` that names the known ones. The request's `per_page` overrides the page size up to 500, or up to the declared `per_page:` when that is larger. `ActiveAdminTheme.searchable_select_per_page = 30` sets the page size of endpoints that declare no `per_page:`.
 

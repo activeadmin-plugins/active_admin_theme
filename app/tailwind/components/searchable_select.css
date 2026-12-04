@@ -304,3 +304,14 @@ option:where([data-filter-extensions-option]),
     padding: 0.5rem 0.75rem;
   }
 }
+
+/* tom_select: {sortable: true} (Tom Select's drag_drop plugin). */
+.ts-wrapper.plugin-drag_drop .ts-control > .item {
+  cursor: grab;
+}
+.ts-wrapper.plugin-drag_drop .ts-control > .item.ts-dragging {
+  opacity: 0.4;
+}
+.ts-wrapper.plugin-drag_drop .ts-control > .item.ts-drag-over {
+  outline: 1px dashed var(--aat-accent);
+}

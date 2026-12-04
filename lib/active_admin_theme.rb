@@ -36,6 +36,10 @@ module ActiveAdminTheme
     # Page size of a searchable_select_options endpoint that declares no per_page:. Nil means 50.
     attr_accessor :searchable_select_per_page
 
+    # A select with fewer options than this shows no search box. Nil, the
+    # default, always shows it. Selects that load their options ignore it.
+    attr_accessor :searchable_select_search_min_options
+
     attr_writer :javascripts, :searchable_select_all, :searchable_select_min_chars, :sticky_table_header,
       :row_click_selects, :column_chooser
     # nil keeps ActiveAdmin's "Powered by" footer; any of the three replaces it.
