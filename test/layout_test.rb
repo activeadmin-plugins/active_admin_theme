@@ -187,6 +187,23 @@ class LayoutTest < Minitest::Test
     assert_text "xml"
   end
 
+  def test_a_confirm_dialog_from_an_index_title_bar_takes_clicks
+    page.current_window.resize_to(1280, 800)
+    visit "/admin/menu_orders"
+    find("button", text: "Purge exports").click
+    hits = page.evaluate_script(<<~JS)
+      [...document.querySelectorAll("#purge-exports button")].filter((b) => b.offsetParent).map((b) => {
+        const box = b.getBoundingClientRect()
+        const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)
+        return b.contains(hit) ? b.textContent.trim() : String(hit.className)
+      })
+    JS
+    assert_equal %w[Confirm Cancel], hits
+    within("#purge-exports") { click_button "Cancel" }
+    assert_no_selector "#purge-exports", visible: :visible
+    assert_equal "sticky", page.evaluate_script("getComputedStyle(document.getElementById('page-header')).position")
+  end
+
   def test_index_table_header_sticks_under_the_top_bar
     page.current_window.resize_to(1280, 500)
     visit "/admin/customers"

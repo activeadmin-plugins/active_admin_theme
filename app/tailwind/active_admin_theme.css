@@ -198,6 +198,12 @@
   :has(> [data-aat-page] .index-as-table) > #page-header {
     z-index: 20;
   }
+  /* An open confirm_dialog's backdrop is a child of body at z-index 40, so
+   * the title bar gives up its stacking context while the dialog is open. */
+  :has(> [data-aat-page] .index-as-table) > #page-header:has(.aat-confirm-modal:not(.hidden)) {
+    position: relative;
+    z-index: auto;
+  }
   [data-aat-page][data-aat-has-sidebar]:not([data-aat-sidebar-collapsed]):has(.index-as-table) {
     grid-template-columns: 270px minmax(min-content, 1fr);
   }
