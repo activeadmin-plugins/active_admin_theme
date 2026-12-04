@@ -19,7 +19,9 @@ module ActiveAdminTheme
     def link_html_options
       return super unless form_inputs
 
-      super.merge("data-modal-target": form_dialog_id, "data-modal-show": form_dialog_id)
+      # No data-modal-show: active_admin_theme/confirm_dialog opens the dialog
+      # after a cancelable "aat:batch-form:open" event.
+      super.merge("data-modal-target": form_dialog_id, "data-aat-batch-form": form_dialog_id)
     end
 
     # The `form:` option: a Hash of name => type, or a Proc run in the view that returns one.

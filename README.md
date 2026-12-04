@@ -419,6 +419,31 @@ end
 
 The fields open in a `confirm_dialog` titled like the menu item, and `confirm:` becomes its message. The types are `text`, `number`, `textarea`, `datepicker` (a native date input that sends `YYYY-MM-DD`) and `checkbox`, plus an Array for a select with no blank option. As in ActiveAdmin 3, each key is both the input name and the label with its first letter capitalized, a ticked checkbox sends `"on"` and an unticked one sends nothing. A Proc runs in the view. ActiveAdmin 4's own batch script submits the dialog, so `partial:` actions keep working beside these.
 
+The dialog opens from the `active_admin_theme/confirm_dialog` script, which loads by default. Before it opens, the menu item dispatches a bubbling, cancelable `aat:batch-form:open` event with `detail` `{action, ids, dialog, open}`. To check the selection on the server first, cancel the event and call `open()` once the check passes:
+
+```js
+document.addEventListener("aat:batch-form:open", async (event) => {
+  if (event.detail.action !== "flag") return
+  event.preventDefault()
+  const response = await fetch(`${location.pathname}/flag_validation?selected_ids=${event.detail.ids.join(",")}`)
+  if (response.ok) event.detail.open()
+})
+```
+
+After it opens, the dialog dispatches `aat:confirm-dialog:open` with `detail` `{dialog, trigger}`, where `trigger.dataset.action` names the batch action.
+
+### `ActiveAdmin.ModalDialog`
+
+The opt-in `active_admin_theme/modal_dialog` script brings back ActiveAdmin 3's `ActiveAdmin.ModalDialog(message, inputs, callback)`, which ActiveAdmin 4 dropped with jQuery UI. Add it to `ActiveAdminTheme.javascripts`. It sets `window.ActiveAdmin.ModalDialog` and is also the module's default export.
+
+```js
+ActiveAdmin.ModalDialog("Complete order?", {"Billing Cycles": "number", Period: [["Month", "1m"], ["Year", "1y"]], Refill: "checkbox"}, (inputs) => {
+  // inputs => {"Billing Cycles": "3", "Period": "1y", "Refill": "on"}
+})
+```
+
+The input types are those of [batch action forms](#batch-action-forms), and `{}` asks for confirmation only. The dialog has the `confirm_dialog` look, with **Confirm** and **Cancel** buttons. It is removed when it closes, and the function returns its form. Before and after it opens, the form dispatches bubbling `aat:modal-dialog:before-open` and `aat:modal-dialog:open` events with `detail` `{form, title}`. With jQuery on the page, `body` also gets ActiveAdmin 3's `modal_dialog:before_open` and `modal_dialog:after_open` jQuery events, with the form as their argument.
+
 ### `lazy_load`
 
 `lazy_load url: path` is a placeholder that fetches an HTML fragment when it scrolls into view (a hidden tab loads when opened) and replaces its content with it. Needs the opt-in `active_admin_theme/lazy_load` script.
@@ -763,9 +788,10 @@ This is the shape of activeadmin-searchable_select and select2, except that acti
 | `active_admin_theme/server_clock` | on | Header clock |
 | `active_admin_theme/table_crisscross` | on | Row and column highlight on a cell click |
 | `active_admin_theme/column_chooser` | on | The columns menu, where `column_chooser` turns it on |
-| `active_admin_theme/confirm_dialog` | on | Focus and validation for `confirm_dialog` |
+| `active_admin_theme/confirm_dialog` | on | Focus and validation for `confirm_dialog`, and opening batch action forms |
 | `active_admin_theme/secret_reveal` | off | `secret_reveal` |
 | `active_admin_theme/lazy_load` | off | `lazy_load` |
+| `active_admin_theme/modal_dialog` | off | `ActiveAdmin.ModalDialog` |
 | `active_admin_theme/panel_toggle` | on | `collapsible: true` on `panel` |
 | `active_admin_theme/theme_toggle` | on | The dark mode switch cycles auto, light and dark |
 | `active_admin_theme/tabs` | on | Opens a tab from the URL hash |

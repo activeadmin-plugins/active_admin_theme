@@ -14,6 +14,7 @@ end
 # The optional modules the demo pages use.
 ActiveAdminTheme.javascripts += %w[
   active_admin_theme/secret_reveal
+  active_admin_theme/modal_dialog
 ]
 
 # test/layout_test.rb: the footer and the title link.

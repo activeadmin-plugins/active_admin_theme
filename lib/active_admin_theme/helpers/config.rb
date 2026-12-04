@@ -13,12 +13,15 @@ module ActiveAdminTheme
       }.freeze
 
       # The settings the theme's scripts read, as a JSON element. Texts come
-      # from `active_admin_theme.searchable_select.*` with English defaults.
+      # from `active_admin_theme.searchable_select.*` and
+      # `active_admin_theme.confirm_dialog.*` with English defaults.
       def active_admin_theme_config_tag
         texts = SEARCHABLE_SELECT_TEXTS.to_h do |key, default|
           [key.to_s.camelize(:lower), I18n.t("active_admin_theme.searchable_select.#{key}", default: default)]
         end
-        config = {searchableSelect: {all: ActiveAdminTheme.searchable_select_all, minChars: ActiveAdminTheme.searchable_select_min_chars, texts: texts}}
+        dialog_texts = {confirm: "Confirm", cancel: "Cancel"}.to_h { |key, default| [key, I18n.t("active_admin_theme.confirm_dialog.#{key}", default: default)] }
+        config = {searchableSelect: {all: ActiveAdminTheme.searchable_select_all, minChars: ActiveAdminTheme.searchable_select_min_chars, texts: texts},
+                  confirmDialog: {texts: dialog_texts}}
         content_tag(:script, json_escape(config.to_json).html_safe, type: "application/json", id: "active-admin-theme-config")
       end
 
