@@ -535,6 +535,57 @@ table.data-table td[data-selected-cell] {
   @apply mb-2;
   font-size: 1em;
 }
+/* Form sections are panels, as in v3. Every f.inputs draws a box, also inside a panel, a tab or another section,
+ * and so does each has_many record. A title is a header bar. A section without
+ * fields, the comment form and the login pages get no box. */
+.formtastic :where(fieldset.inputs:has(> ol > *):not(:is([data-aat-login], [id="active-admin-comments-form"]) *)) {
+  min-width: 0;
+  margin-bottom: 0.75rem;
+  padding: 0;
+  border: 1px solid var(--aat-border);
+  border-radius: 0.375rem;
+  background-color: var(--aat-surface);
+}
+/* A legend sits on the fieldset border; floated, it is a normal bar inside it.
+ * `f.inputs "Title", for: ...` renders a legend without the fieldset-title class. */
+.formtastic :where(fieldset.inputs:has(> ol > *):not(:is([data-aat-login], [id="active-admin-comments-form"]) *) > legend) {
+  float: left;
+  width: 100%;
+  margin: 0;
+  padding: 0.375rem 0.9375rem;
+  border: 0;
+  border-bottom: 1px solid var(--aat-border);
+  border-radius: 0.3125rem 0.3125rem 0 0;
+  background-color: var(--aat-page-bg);
+  font-size: 1em;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.formtastic :where(fieldset.inputs:has(> ol > *):not(:is([data-aat-login], [id="active-admin-comments-form"]) *) > ol) {
+  clear: both;
+  padding: 0.5625rem 0.9375rem;
+}
+/* A section nested in another one keeps a distance from the fields around it. */
+.formtastic :where(fieldset.inputs fieldset.inputs) {
+  margin-block: 0.75rem;
+}
+/* One gap between boxes: no margin for an empty section or after the last one in a panel or a tab. */
+.formtastic :where(fieldset.inputs:not(:has(> ol > *)), :is(.panel-body, .aat-tab-panel) > fieldset.inputs:last-child) {
+  margin-bottom: 0;
+}
+.formtastic :where(.has-many-add) {
+  margin-bottom: 0.75rem;
+  padding-block: 0;
+}
+/* A has_many title is muted text above the record boxes. */
+.formtastic :where(.has-many-fields-title) {
+  border: 0;
+  color: var(--aat-text-muted);
+}
+/* Formtastic's `f.action :cancel` has no cancel-link class; it looks like ActiveAdmin's `f.cancel_link`. */
+.formtastic :where(.actions .link_action[id$="_cancel_action"] > a) {
+  @apply font-semibold leading-6 text-gray-900 dark:text-white no-underline;
+}
 /* padding-block and padding-inline-start, not padding: ActiveAdmin reserves the end side for the select arrow. */
 .formtastic :where(input:not([type="checkbox"], [type="radio"], [type="submit"], [type="button"]), select, textarea),
 .filters-form :where(input:not([type="checkbox"], [type="radio"], [type="submit"]), select, textarea) {

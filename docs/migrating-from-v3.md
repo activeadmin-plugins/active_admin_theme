@@ -68,6 +68,7 @@ ActiveAdmin 4 dropped menus deeper than one submenu level, but the theme keeps t
 | `columns` / `column` | Restored by the theme, with a ratio string and a `mobile:` option. `column span: N` still works. |
 | `column min_width:` / `max_width:` | Not supported: they end up as HTML attributes. Two 48% columns and a 100% one wrapped to a second row in v3, and are three equal columns now. Use a second `columns` row instead. |
 | `tabs` / `tab` | Restored by the theme. |
+| `f.inputs` inside a `panel` | Both draw a box, as in v3. Drop the `panel` and give its title to `f.inputs`. |
 | `panel` around `sidebar` and show `attributes_table` | Restored by the theme. |
 | `Panel#header_action` | Removed. |
 | `config.site_title_image` | Removed by ActiveAdmin 4. Set `ActiveAdminTheme.site_title_image` instead. |

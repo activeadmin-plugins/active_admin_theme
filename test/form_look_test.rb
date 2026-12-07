@@ -42,6 +42,45 @@ class FormLookTest < Minitest::Test
     assert_equal "rgba(0, 0, 0, 0)", style("#form-panels .aat-panel-toggle", "backgroundColor")
   end
 
+  def test_every_form_section_with_fields_is_a_box
+    visit "/admin/form_sections"
+    %w[#titled #nested #untitled #with-for .has-many-fields #in-tab #in-panel].each do |section|
+      assert_equal ["1px", "1px", "rgb(255, 255, 255)"], [style(section, "borderTopWidth"), style(section, "borderInlineStartWidth"), style(section, "backgroundColor")], section
+    end
+    assert_equal "0px", style("#empty", "borderTopWidth")
+    assert_equal "0px", style("fieldset.actions", "borderTopWidth")
+  end
+
+  # `f.inputs "Title", for:` renders Formtastic's legend, without ActiveAdmin's fieldset-title class.
+  def test_a_section_title_is_a_bar_across_the_box
+    visit "/admin/form_sections"
+    %w[#titled #nested #with-for #in-tab].each do |section|
+      left, right, top, = rect(section)
+      bar = rect("#{section} > legend")
+      assert_equal [left + 1, right - 1, top + 1], bar.first(3), section
+      assert_equal bar.last, rect("#{section} > ol")[2], section
+      assert_equal ["700", "rgb(247, 249, 251)"], [style("#{section} > legend", "fontWeight"), style("#{section} > legend", "backgroundColor")], section
+    end
+  end
+
+  def test_form_sections_have_one_gap
+    visit "/admin/form_sections"
+    gap = ->(above, below) { (rect(below)[2] - rect(above)[3]).round }
+    assert_equal [12, 12], [gap.call("#titled", "#untitled"), gap.call("#untitled", "#with-for")]
+    assert_equal 0, style("#in-panel", "marginBottom").to_i
+    assert_equal 0, style("#in-tab", "marginBottom").to_i
+  end
+
+  def test_formtastic_cancel_looks_like_the_active_admin_cancel_link
+    visit "/admin/form_sections"
+    look = ->(selector) { %w[color fontWeight textDecorationLine lineHeight].map { |property| style(selector, property) } }
+    %w[remove add].each do |change|
+      page.execute_script("document.documentElement.classList.#{change}('dark')")
+      assert_equal look.call(".cancel-link"), look.call(".link_action > a")
+    end
+    assert_equal "none", style(".link_action > a", "textDecorationLine")
+  end
+
   # Contrast ratio (WCAG 2) of the text of +selector+ against the first
   # opaque background behind it.
   def contrast(selector)
