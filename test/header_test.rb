@@ -48,6 +48,10 @@ class HeaderTest < Minitest::Test
         return {
           rows: rows.size,
           header: header.offsetHeight,
+          centers: ["[data-test-site-title]", ".aat-logout"].map((selector) => {
+            const box = header.querySelector(selector).getBoundingClientRect()
+            return Math.abs(box.y + box.height / 2 - (header.offsetHeight - 1) / 2)
+          }),
           variable: getComputedStyle(document.documentElement).getPropertyValue("--aa-header-height").trim(),
           titleBar: document.getElementById("page-header").getBoundingClientRect().top,
           thead: getComputedStyle(document.querySelector(".index-as-table > .data-table th")).top
@@ -60,6 +64,8 @@ class HeaderTest < Minitest::Test
     visit_with_many_items(width)
     m = metrics
     assert_equal rows, m["rows"]
+    assert_equal rows * 29 + 11, m["header"]
+    assert_operator m["centers"].max, :<=, 1, "the title and the logout link are not centered in the header"
     assert_equal "#{m["header"]}px", m["variable"]
     assert_equal m["header"], m["titleBar"].round
     assert_equal "#{m["header"]}px", m["thead"]
@@ -91,6 +97,29 @@ class HeaderTest < Minitest::Test
     assert_equal 1, m["rows"]
     assert_equal 40, m["header"]
     assert_equal "40px", m["variable"]
+  end
+
+  def test_the_header_follows_a_window_resize
+    visit_with_many_items(1400)
+    assert_equal 69, metrics["header"]
+    page.current_window.resize_to(2400, 700)
+    assert_selector "[data-aat-main-menu]:not([data-aat-wrapped])"
+    m = metrics
+    assert_equal [1, 40, "40px"], m.values_at("rows", "header", "variable")
+    page.current_window.resize_to(1400, 700)
+    assert_selector "[data-aat-main-menu][data-aat-wrapped]"
+    m = metrics
+    assert_equal [2, 69, "69px"], m.values_at("rows", "header", "variable")
+  end
+
+  def test_dark_toolbar_buttons_have_the_panel_colors
+    visit "/admin/customers"
+    page.execute_script("document.documentElement.classList.add('dark')")
+    colors = page.evaluate_script(<<~JS)
+      [".index-button:not(.index-button-selected)", ".index-button-selected", ".batch-actions-dropdown-toggle:disabled", ".batch-actions-dropdown-menu"]
+        .map((selector) => getComputedStyle(document.querySelector(selector)).backgroundColor)
+    JS
+    assert_equal ["rgb(37, 41, 47)", "rgb(63, 69, 77)", "rgb(37, 41, 47)", "rgb(37, 41, 47)"], colors
   end
 
   def test_the_site_title_can_be_a_logo

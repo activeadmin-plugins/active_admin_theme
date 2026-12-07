@@ -605,6 +605,29 @@ table.data-table td[data-selected-cell] {
   height: 1.875rem;
   padding-block: 0;
 }
+/* Dark toolbar buttons are neutral gray like the panels, as in v3, not ActiveAdmin's navy. */
+.dark :is(.index-button, .batch-actions-dropdown-toggle) {
+  background-color: var(--aat-surface);
+  border-color: var(--aat-border);
+  color: var(--aat-text);
+}
+.dark :is(.index-button, .batch-actions-dropdown-toggle):hover {
+  background-color: var(--aat-surface-2);
+}
+.dark .index-button-selected,
+.dark .index-button-selected:hover {
+  background-color: var(--aat-surface-hover);
+}
+.dark .batch-actions-dropdown-toggle:disabled {
+  color: var(--aat-text-muted);
+  opacity: 0.7;
+}
+.dark .batch-actions-dropdown-menu {
+  background-color: var(--aat-surface);
+}
+.dark .batch-actions-dropdown-menu :where(li > a):hover {
+  background-color: var(--aat-surface-hover);
+}
 /* A scope count is a bold, muted number after the name, with no badge. */
 .scopes-count {
   display: inline;
@@ -693,8 +716,9 @@ body {
 }
 
 /* A long top menu wraps into more rows, as in v3. The title and the header
- * actions stay in the first row, and layout.js sets --aa-header-height to the
- * header's height. A row is 39px, plus the 1px border. */
+ * actions are centered beside them, and layout.js sets --aa-header-height to
+ * the header's height. One row is 39px; wrapped rows are 29px with 5px above
+ * and below. The border adds 1px. */
 #site-header {
   height: auto;
   min-height: 2.5rem;
@@ -792,9 +816,6 @@ body {
     padding-inline: 1rem;
   }
 
-  #site-header {
-    align-items: flex-start;
-  }
   #site-header > :not([data-aat-main-menu]) {
     flex-shrink: 0;
   }
@@ -810,7 +831,6 @@ body {
   [data-aat-main-menu] {
     flex: 1 1 0;
     min-width: 0;
-    align-self: flex-start;
   }
   [data-aat-main-menu] > ul {
     flex-wrap: wrap;
@@ -821,6 +841,12 @@ body {
   }
   [data-aat-main-menu] > ul > li > a {
     white-space: nowrap;
+  }
+  [data-aat-main-menu][data-aat-wrapped] > ul {
+    padding-block: 0.3125rem;
+  }
+  [data-aat-main-menu][data-aat-wrapped] > ul > li {
+    height: 1.8125rem;
   }
 
   #page-header {
