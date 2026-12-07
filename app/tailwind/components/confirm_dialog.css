@@ -51,6 +51,11 @@ body.dark:has(.aat-confirm-modal.flex) > div[class*="bg-gray-900/50"] {
   border-bottom: 1px solid var(--aat-border);
   border-radius: calc(0.375rem - 1px) calc(0.375rem - 1px) 0 0;
 }
+/* A data-confirm message keeps its line breaks, as in the browser's dialog. */
+[data-aat-styled-confirm] > .aat-confirm-title {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
 .aat-confirm-message,
 .aat-confirm-body {
   padding-inline: 0.9375rem;

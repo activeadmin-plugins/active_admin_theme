@@ -136,6 +136,7 @@ ActiveAdmin pages import the modules listed in `ActiveAdminTheme.javascripts`. W
   active_admin_theme/index_state
   active_admin_theme/searchable_select
   active_admin_theme/confirm_dialog
+  active_admin_theme/styled_confirm
   active_admin_theme/panel_toggle
   active_admin_theme/theme_toggle
 ]
@@ -434,6 +435,24 @@ document.addEventListener("aat:batch-form:open", async (event) => {
 ```
 
 After it opens, the dialog dispatches `aat:confirm-dialog:open` with `detail` `{dialog, trigger}`, where `trigger.dataset.action` names the batch action.
+
+### Styled confirm
+
+A `data-confirm` on a link, button, form or batch action asks in a dialog with the `confirm_dialog` look instead of the browser's own. **Confirm** has the focus; **Cancel**, Escape and a click outside mean no. The button texts come from `active_admin_theme.confirm_dialog.*`. To keep the browser's dialog:
+
+```ruby
+ActiveAdminTheme.styled_confirm = false
+```
+
+The default script `active_admin_theme/styled_confirm` replaces `Rails.confirm`. rails-ujs needs an answer at once, so a click first gets `false`, and **Confirm** repeats it. A `confirm:complete` listener therefore sees `false` when the dialog opens and `true` after **Confirm**. Code that calls `window.confirm` itself is not affected. If your app sets its own `Rails.confirm`, turn the setting off.
+
+In specs, `accept_confirm` and `dismiss_confirm` need the theme's Capybara support, which answers the dialog. The [page objects](#page-objects) load it. Without them, require it in your spec helper, and existing specs need no change:
+
+```ruby
+require "active_admin_theme/capybara"
+```
+
+For code that calls `window.confirm`, pass `styled: false`: `accept_confirm(styled: false) { click_button "Export" }`.
 
 ### `ActiveAdmin.ModalDialog`
 
@@ -834,6 +853,7 @@ This is the shape of activeadmin-searchable_select and select2, except that acti
 | `active_admin_theme/column_chooser` | on | The columns menu, where `column_chooser` turns it on |
 | `active_admin_theme/index_state` | on | Remembered index state, where `remember_index_state` turns it on |
 | `active_admin_theme/confirm_dialog` | on | Focus and validation for `confirm_dialog`, and opening batch action forms |
+| `active_admin_theme/styled_confirm` | on | `data-confirm` asks in a dialog with the `confirm_dialog` look |
 | `active_admin_theme/secret_reveal` | off | `secret_reveal` |
 | `active_admin_theme/lazy_load` | off | `lazy_load` |
 | `active_admin_theme/modal_dialog` | off | `ActiveAdmin.ModalDialog` |

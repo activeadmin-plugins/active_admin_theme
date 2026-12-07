@@ -29,6 +29,7 @@ module ActiveAdminTheme
     active_admin_theme/index_state
     active_admin_theme/searchable_select
     active_admin_theme/confirm_dialog
+    active_admin_theme/styled_confirm
     active_admin_theme/panel_toggle
     active_admin_theme/theme_toggle
   ].freeze
@@ -42,7 +43,7 @@ module ActiveAdminTheme
     attr_accessor :searchable_select_search_min_options
 
     attr_writer :javascripts, :searchable_select_all, :searchable_select_min_chars, :sticky_table_header,
-      :row_click_selects, :column_chooser, :remember_index_state
+      :row_click_selects, :column_chooser, :remember_index_state, :styled_confirm
     # nil keeps ActiveAdmin's "Powered by" footer; any of the three replaces it.
     # footer_extra, site_title_link and site_title_image are a String, or a Proc run in the view.
     # site_title_link false or nil leaves the title as plain text. site_title_image,
@@ -69,6 +70,12 @@ module ActiveAdminTheme
     # ActiveAdmin 4. False keeps the v3 behavior: the click only highlights.
     def row_click_selects
       @row_click_selects.nil? ? true : @row_click_selects
+    end
+
+    # True when a `data-confirm` asks in a dialog with the confirm_dialog look.
+    # False keeps the browser's own.
+    def styled_confirm
+      @styled_confirm.nil? ? true : @styled_confirm
     end
 
     # True when every index table gets a "Columns" menu that hides columns.

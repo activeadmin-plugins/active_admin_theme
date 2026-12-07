@@ -57,6 +57,10 @@ ActiveAdmin 4 dropped menus deeper than one submenu level, but the theme keeps t
 - The theme loads as ES modules through `ActiveAdmin.importmap`, not through Sprockets. A pin in your own `config/importmap.rb` does not load on ActiveAdmin pages; pin your scripts into `ActiveAdmin.importmap` (README, "JavaScript").
 - `theme_toggle.js` is rewritten as `active_admin_theme/theme_toggle`. The header switch cycles auto, light and dark, and keeps ActiveAdmin 4's `theme` key in `localStorage`, so a choice made in theme 3 is not carried over.
 - `scrollbar_width.js` is gone. The header no longer uses `100vw`, so it is not needed.
+- `data-confirm` asks in a dialog on the page (`active_admin_theme/styled_confirm`), not in the browser's own:
+  - A jsbundling host imports `@activeadmin-plugins/active_admin_theme/styled_confirm`.
+  - Code that calls `window.confirm` itself keeps the browser's dialog. Its specs pass `styled: false` to `accept_confirm`.
+  - A `confirm:complete` listener gets `false` when the dialog opens and `true` after **Confirm**. A listener that expects one call with the final answer breaks.
 - `ActiveAdmin.ModalDialog` is gone with jQuery UI. The opt-in `active_admin_theme/modal_dialog` script brings it back with the same signature. Code that found the dialog through jQuery UI's markup should use the form the function returns, or the `aat:modal-dialog:open` event.
 - `table_crisscross.js` is rewritten without jQuery as `active_admin_theme/table_crisscross`, and loads by default. The `td.selected` marker is now `td[data-selected]`. A cell click now also ticks the row's batch checkbox; `ActiveAdminTheme.row_click_selects = false` restores the v3 behavior.
 - `server_clock.js` is rewritten as `active_admin_theme/server_clock`. It reads `data-servertime-epoch` and `data-servertime-zone` from `[data-server-clock]`; the old `data-servertime` wall-clock format is not supported.
@@ -72,6 +76,7 @@ ActiveAdmin 4 dropped menus deeper than one submenu level, but the theme keeps t
 | `panel` around `sidebar` and show `attributes_table` | Restored by the theme. |
 | `Panel#header_action` | Removed. |
 | `config.site_title_image` | Removed by ActiveAdmin 4. Set `ActiveAdminTheme.site_title_image` instead. |
+| `data-confirm` | Asks in a styled dialog. `ActiveAdminTheme.styled_confirm = false` keeps the browser's own. Specs that use `accept_confirm` need `require "active_admin_theme/capybara"` or the theme's page objects. |
 | `batch_action form:` | Removed by ActiveAdmin 4, restored by the theme in the ActiveAdmin 3 format as a `confirm_dialog`. `confirm:` becomes the dialog message. |
 | `dropdown_menu` in action items | Restored by the theme as `dropdown_menu_tag`, because an `action_item` block returns a string. `dropdown_menu` works in page bodies. |
 | `index_as_blog`, `index_as_block`, `index_as_grid`, `index_column` | Removed by ActiveAdmin 4. |

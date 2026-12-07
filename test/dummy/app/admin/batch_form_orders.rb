@@ -25,6 +25,11 @@ ActiveAdmin.register Order, as: "BatchFormOrder" do
     redirect_to collection_path, notice: "flag #{ids.sort.join(",")} #{inputs.to_json}"
   end
 
+  # A confirmation and no fields (test/styled_confirm_test.rb).
+  batch_action :archive, confirm: "Archive the selected orders?" do |ids|
+    redirect_to collection_path, notice: "archive #{ids.sort.join(",")}"
+  end
+
   # A Proc runs in the view, as in ActiveAdmin 3.
   batch_action :set_status, form: -> { {status: Order::STATUSES} } do |ids, inputs|
     redirect_to collection_path, notice: "set_status #{ids.sort.join(",")} #{inputs.to_json}"

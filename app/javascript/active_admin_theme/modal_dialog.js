@@ -1,3 +1,5 @@
+import { element, openDialog } from "@activeadmin-plugins/active_admin_theme/dialog"
+
 // ActiveAdmin 3's ActiveAdmin.ModalDialog(message, inputs, callback) on
 // ActiveAdmin 4, which dropped it with jQuery UI. Opt-in. The dialog has the
 // confirm_dialog look and opens with Flowbite's Modal.
@@ -14,21 +16,6 @@
 // 3's "modal_dialog:before_open" and "modal_dialog:after_open" jQuery events,
 // with the form as their argument.
 const TYPES = { text: "text", number: "number", datepicker: "date", checkbox: "checkbox" }
-
-const texts = () => {
-  try {
-    return JSON.parse(document.getElementById("active-admin-theme-config")?.textContent || "{}").confirmDialog?.texts || {}
-  } catch {
-    return {}
-  }
-}
-
-const element = (tag, attributes = {}, children = []) => {
-  const node = document.createElement(tag)
-  for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value)
-  node.append(...children)
-  return node
-}
 
 const field = (dialogId, name, type, index) => {
   const id = `${dialogId}-field-${index}`
@@ -68,50 +55,22 @@ const values = (form) => {
 let count = 0
 
 export default function ModalDialog(message, inputs, callback) {
-  const dialogId = `aat-modal-dialog-${++count}`
-  const { confirm = "Confirm", cancel = "Cancel" } = texts()
-  const form = element("form", { class: "aat-confirm-form", "data-aat-modal-dialog": "" }, [
-    element("h2", { id: `${dialogId}-title`, class: "aat-confirm-title" }, [String(message ?? "")]),
-    element("div", { class: "aat-confirm-body" }, Object.entries(inputs || {}).map(([name, type], index) => field(dialogId, name, type, index))),
-    element("div", { class: "aat-confirm-actions" }, [
-      element("button", { type: "submit", class: "aat-confirm-submit" }, [confirm]),
-      element("button", { type: "button", class: "aat-confirm-cancel" }, [cancel])
-    ])
-  ])
-  const dialog = element("div", {
-    id: dialogId, class: "aat-confirm-modal hidden", tabindex: "-1", role: "dialog", "aria-modal": "true",
-    "aria-hidden": "true", "aria-labelledby": `${dialogId}-title`
-  }, [element("div", { class: "aat-confirm-panel" }, [form])])
-  document.body.append(dialog)
-
-  const opener = document.activeElement
-  const modal = new window.Modal(dialog, {
-    backdrop: "dynamic",
-    closable: true,
-    onHide: () => {
-      dialog.remove()
-      window.FlowbiteInstances?.removeInstance("Modal", dialogId)
-      opener?.focus?.()
-    }
-  }, { id: dialogId, override: true })
-  form.addEventListener("submit", (event) => {
-    event.preventDefault()
-    const result = values(form)
-    modal.hide()
-    callback?.(result)
-  })
-  form.querySelector(".aat-confirm-cancel").addEventListener("click", () => modal.hide())
-
-  const announce = (name, legacy) => {
-    form.dispatchEvent(new CustomEvent(name, { bubbles: true, detail: { form, title: String(message ?? "") } }))
+  const id = `aat-modal-dialog-${++count}`
+  const title = String(message ?? "")
+  const announce = (form, name, legacy) => {
+    form.dispatchEvent(new CustomEvent(name, { bubbles: true, detail: { form, title } }))
     window.jQuery?.(document.body).trigger(legacy, [window.jQuery(form)])
   }
-  announce("aat:modal-dialog:before-open", "modal_dialog:before_open")
-  modal.show()
-  announce("aat:modal-dialog:open", "modal_dialog:after_open")
-  const first = form.querySelector(".aat-confirm-body :is(input, select, textarea)") || form.querySelector(".aat-confirm-submit")
-  first.focus()
-  return form
+  return openDialog({
+    id,
+    title,
+    marker: "data-aat-modal-dialog",
+    body: Object.entries(inputs || {}).map(([name, type], index) => field(id, name, type, index)),
+    beforeOpen: (form) => announce(form, "aat:modal-dialog:before-open", "modal_dialog:before_open"),
+    afterOpen: (form) => announce(form, "aat:modal-dialog:open", "modal_dialog:after_open"),
+    result: values,
+    onConfirm: (result) => callback?.(result)
+  })
 }
 
 window.ActiveAdmin = Object.assign(window.ActiveAdmin || {}, { ModalDialog })

@@ -22,7 +22,7 @@ module ActiveAdminTheme
         dialog_texts = {confirm: "Confirm", cancel: "Cancel"}.to_h { |key, default| [key, I18n.t("active_admin_theme.confirm_dialog.#{key}", default: default)] }
         config = {searchableSelect: {all: ActiveAdminTheme.searchable_select_all, minChars: ActiveAdminTheme.searchable_select_min_chars,
                                     searchMinOptions: ActiveAdminTheme.searchable_select_search_min_options, texts: texts},
-                  confirmDialog: {texts: dialog_texts}}
+                  confirmDialog: {styled: ActiveAdminTheme.styled_confirm, texts: dialog_texts}}
         content_tag(:script, json_escape(config.to_json).html_safe, type: "application/json", id: "active-admin-theme-config")
       end
 

@@ -22,6 +22,7 @@ module ActiveAdminTheme
   end
 end
 
+require "active_admin_theme/capybara"
 require "active_admin_theme/page_objects/selectors"
 require "active_admin_theme/page_objects/component"
 require "active_admin_theme/page_objects/main_menu"
