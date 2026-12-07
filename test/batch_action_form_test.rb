@@ -57,6 +57,45 @@ class BatchActionFormTest < PageObjectsTestCase
     assert_selector ".aat-flash[data-flash=notice]", exact_text: "flag #{ids} #{{"Reason" => "Spam", "notes" => "", "Items" => "", "Due on" => "", "kind" => "fraud"}.to_json}"
   end
 
+  def test_a_multiple_select_of_a_partial_dialog_sends_an_array
+    index
+    ids = select_two
+    index.batch_actions.apply("Tag Selected", with: {"Tags" => ["Gift", "Bulk"], "Note" => "Wrap", "Notify" => true})
+    # The boolean's hidden "0" and its "1" share a name, and stay one string.
+    inputs = {"tags[]" => ["gift", "bulk"], "note" => "Wrap", "notify" => "1"}
+    assert_selector ".aat-flash[data-flash=notice]", exact_text: "tag #{ids} #{inputs.to_json}"
+
+    ids = select_two
+    index.batch_actions.apply(:tag, with: {"Tags" => "Rush"})
+    assert_selector ".aat-flash[data-flash=notice]", exact_text: "tag #{ids} #{{"tags[]" => ["rush"], "note" => "", "notify" => "0"}.to_json}"
+  end
+
+  def test_a_form_select_that_a_script_makes_multiple_sends_an_array
+    index
+    ids = select_two
+    page.execute_script("Object.assign(document.querySelector('#batch-action-form-set_status select'), {multiple: true, selectedIndex: -1})")
+    index.batch_actions.apply(:set_status, with: {"Status" => ["paid", "shipped"]})
+    statuses = Order::STATUSES & ["paid", "shipped"]
+    assert_equal 2, statuses.size
+    assert_selector ".aat-flash[data-flash=notice]", exact_text: "set_status #{ids} #{{"status" => statuses}.to_json}"
+  end
+
+  def test_inputs_an_app_script_wrote_are_kept
+    index
+    ids = select_two
+    page.execute_script(<<~JS)
+      document.addEventListener("submit", (event) => {
+        if (!event.target.matches("form[data-batch-action-form]")) return
+        event.preventDefault()
+        event.stopImmediatePropagation()
+        document.getElementById("batch_action_inputs").value = '{"own":["a"]}'
+        document.getElementById("collection_selection").submit()
+      }, true)
+    JS
+    index.batch_actions.apply(:tag, with: {"Tags" => ["Gift", "Bulk"]})
+    assert_selector ".aat-flash[data-flash=notice]", exact_text: "tag #{ids} #{{"own" => ["a"]}.to_json}"
+  end
+
   def test_cancel_submits_nothing
     index
     select_two

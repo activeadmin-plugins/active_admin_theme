@@ -66,6 +66,7 @@ ActiveAdmin 4 dropped menus deeper than one submenu level, but the theme keeps t
 | Theme 3 / ActiveAdmin 3 | Theme 4 |
 | --- | --- |
 | `columns` / `column` | Restored by the theme, with a ratio string and a `mobile:` option. `column span: N` still works. |
+| `column min_width:` / `max_width:` | Not supported: they end up as HTML attributes. Two 48% columns and a 100% one wrapped to a second row in v3, and are three equal columns now. Use a second `columns` row instead. |
 | `tabs` / `tab` | Restored by the theme. |
 | `panel` around `sidebar` and show `attributes_table` | Restored by the theme. |
 | `Panel#header_action` | Removed. |

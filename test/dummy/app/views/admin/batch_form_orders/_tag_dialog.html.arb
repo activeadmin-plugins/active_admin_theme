@@ -1,0 +1,5 @@
+confirm_dialog title: "Tag orders", id: "tag-orders", trigger: false, url: "#", method: :get, form_html: {"data-batch-action-form": ""}, fields: [
+  {name: :tags, as: :select, multiple: true, collection: [["Gift", "gift"], ["Rush", "rush"], ["Bulk", "bulk"]]},
+  {name: :note},
+  {name: :notify, as: :boolean}
+]

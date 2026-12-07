@@ -66,6 +66,27 @@ document.addEventListener("click", (event) => {
   if (item.dispatchEvent(new CustomEvent("aat:batch-form:open", { bubbles: true, cancelable: true, detail }))) open()
 })
 
+// ActiveAdmin's batch script keeps one value per field name. As its submit goes
+// out, the fields that hold several values are sent as arrays instead. Inputs
+// that another script wrote are left alone.
+let batchForm = null
+
+const batchInputs = (form) => {
+  const data = new FormData(form)
+  const multiple = new Set([...form.elements].filter((el) => el.matches("select[multiple]")).map((el) => el.name))
+  return Object.fromEntries([...data].map(([name, value]) => [name, name.endsWith("[]") || multiple.has(name) ? data.getAll(name) : value]))
+}
+
+document.addEventListener("submit", (event) => {
+  if (event.target.matches("form[data-batch-action-form]")) batchForm = event.target
+}, true)
+
+document.addEventListener("formdata", (event) => {
+  if (event.target.id !== "collection_selection" || !batchForm) return
+  const stock = JSON.stringify(Object.fromEntries(new FormData(batchForm)))
+  if (event.formData.get("batch_action_inputs") === stock) event.formData.set("batch_action_inputs", JSON.stringify(batchInputs(batchForm)))
+}, true)
+
 document.addEventListener("keydown", (event) => {
   if (event.key !== "Tab") return
   const dialog = event.target.closest?.(".aat-confirm-modal")

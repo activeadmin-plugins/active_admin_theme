@@ -30,6 +30,12 @@ ActiveAdmin.register Order, as: "BatchFormOrder" do
     redirect_to collection_path, notice: "set_status #{ids.sort.join(",")} #{inputs.to_json}"
   end
 
+  # ActiveAdmin 4's own format: a partial with a data-batch-action-form dialog.
+  batch_action :tag, partial: "admin/batch_form_orders/tag_dialog",
+    link_html_options: {"data-modal-target": "tag-orders", "data-modal-show": "tag-orders"} do |ids, inputs|
+    redirect_to collection_path, notice: "tag #{ids.sort.join(",")} #{inputs.to_json}"
+  end
+
   index do
     selectable_column
     id_column

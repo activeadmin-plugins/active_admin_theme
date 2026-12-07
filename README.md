@@ -420,6 +420,8 @@ end
 
 The fields open in a `confirm_dialog` titled like the menu item, and `confirm:` becomes its message. The types are `text`, `number`, `textarea`, `datepicker` (a native date input that sends `YYYY-MM-DD`) and `checkbox`, plus an Array for a select with no blank option. As in ActiveAdmin 3, each key is both the input name and the label with its first letter capitalized, a ticked checkbox sends `"on"` and an unticked one sends nothing. A Proc runs in the view. ActiveAdmin 4's own batch script submits the dialog, so `partial:` actions keep working beside these.
 
+ActiveAdmin 4 sends one value per field name. With the theme's script, a `multiple` select or a field named `x[]` sends an array, in a `form:` dialog and in a `partial:` one with `data-batch-action-form`. The key is the field name as written, so a `confirm_dialog` field `{name: :tags, as: :select, multiple: true}` arrives as `inputs["tags[]"]`. With nothing selected, the key is missing. In specs, pass an array: `batch_actions.apply("Tag Selected", with: {"Tags" => ["Gift", "Bulk"]})`.
+
 The dialog opens from the `active_admin_theme/confirm_dialog` script, which loads by default. Before it opens, the menu item dispatches a bubbling, cancelable `aat:batch-form:open` event with `detail` `{action, ids, dialog, open}`. To check the selection on the server first, cancel the event and call `open()` once the check passes:
 
 ```js
