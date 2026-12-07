@@ -1,4 +1,4 @@
-import { storage } from "active_admin_theme/storage"
+import { storage } from "@activeadmin-plugins/active_admin_theme/storage"
 
 // Columns chooser for index tables. When the page content has
 // data-aat-column-chooser (ActiveAdminTheme.column_chooser, or

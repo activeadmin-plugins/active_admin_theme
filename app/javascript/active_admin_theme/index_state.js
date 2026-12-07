@@ -1,4 +1,4 @@
-import { storage } from "active_admin_theme/storage"
+import { storage } from "@activeadmin-plugins/active_admin_theme/storage"
 
 // Remembered index state. When the page content has data-aat-remember-state
 // (ActiveAdminTheme.remember_index_state, or `index remember_state: true`),
