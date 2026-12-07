@@ -5,6 +5,7 @@ ActiveAdmin.register_page "Form sections" do
 
   content do
     shipment = Shipment.new(parcels: [Parcel.new])
+    shipment.errors.add(:carrier, "can't be blank")
     active_admin_form_for shipment, url: "#", html: {id: "form-sections"} do |f|
       f.inputs "Titled section", id: "titled" do
         f.input :reference, hint: "A hint under the field"
@@ -32,6 +33,15 @@ ActiveAdmin.register_page "Form sections" do
         f.inputs id: "in-panel" do
           f.input :priority, as: :string
         end
+      end
+      f.inputs "Hints", id: "hints" do
+        f.input :reference, hint: "Text", input_html: {id: "hint_text"}
+        f.input :size, as: :select, collection: Shipment::SIZES, tom_select: false, hint: "Select", input_html: {id: "hint_select"}
+        f.input :priority, as: :select, collection: Shipment::PRIORITIES, hint: "Searchable select", input_html: {id: "hint_searchable"}
+        f.input :tag, as: :text, hint: "Textarea", input_html: {id: "hint_textarea", rows: 2}
+        f.input :insured, hint: "Checkbox", input_html: {id: "hint_checkbox"}
+        f.input :carrier, as: :string, hint: "Text with an error", input_html: {id: "hint_error"}
+        f.input :product_sku, input_html: {id: "hint_none"}
       end
       f.inputs(id: "empty") {}
       f.actions do

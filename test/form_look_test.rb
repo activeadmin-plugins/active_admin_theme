@@ -71,6 +71,19 @@ class FormLookTest < Minitest::Test
     assert_equal 0, style("#in-tab", "marginBottom").to_i
   end
 
+  def test_hints_and_errors_sit_close_to_their_input
+    visit "/admin/form_sections"
+    assert_selector "#hints .ts-wrapper"
+    gaps = page.evaluate_script(<<~JS)
+      [...document.querySelectorAll("#hints :is(.inline-hints, .inline-errors)")].map((note) => {
+        const above = [...note.parentElement.children].filter((el) => el.getBoundingClientRect().height > 2 && el.compareDocumentPosition(note) & 4).pop()
+        return [note.textContent, Math.round(note.getBoundingClientRect().top - above.getBoundingClientRect().bottom)]
+      })
+    JS
+    notes = ["Text", "Select", "Searchable select", "Textarea", "Checkbox", "can't be blank", "Text with an error"]
+    assert_equal notes.to_h { |text| [text, 2] }, gaps.to_h
+  end
+
   def test_formtastic_cancel_looks_like_the_active_admin_cancel_link
     visit "/admin/form_sections"
     look = ->(selector) { %w[color fontWeight textDecorationLine lineHeight].map { |property| style(selector, property) } }

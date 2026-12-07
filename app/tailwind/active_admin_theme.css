@@ -582,6 +582,13 @@ table.data-table td[data-selected-cell] {
   border: 0;
   color: var(--aat-text-muted);
 }
+/* A hint or an error sits close to its input. A textarea is inline, which adds a gap below it. */
+.formtastic :where(.inline-hints, .inline-errors) {
+  margin-top: 0.125rem;
+}
+.formtastic :where(.input > textarea) {
+  vertical-align: top;
+}
 /* Formtastic's `f.action :cancel` has no cancel-link class; it looks like ActiveAdmin's `f.cancel_link`. */
 .formtastic :where(.actions .link_action[id$="_cancel_action"] > a) {
   @apply font-semibold leading-6 text-gray-900 dark:text-white no-underline;
