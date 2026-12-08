@@ -177,7 +177,7 @@ A host partial with the same path overrides the theme's. Copy the partial from t
 - `_header_actions`: the right end of the header. In order: the dark mode switch, the server clock, `_header_links`, the current user, and the logout icon.
 - `_header_links`: empty. Override it to add your own links between the clock and the current user.
 - `_page_heading`, `_breadcrumbs`, `_page_title`: the breadcrumbs and the page title, on one row of the dark title band. A host copy must keep light text there: use `--aat-titlebar-text` and `--aat-titlebar-muted`.
-- `_page_content`: the grid that holds the sidebar and the page, and the tab that collapses the sidebar.
+- `_page_content`: the grid that holds the sidebar and the page, and the tab that collapses the sidebar. Keep `data-aat-index-table` on `[data-aat-page]` too.
 - `_sidebar`.
 - `_flash_messages`: the flash bands under the title band.
 - `_page_banner`: empty. Override it to show a band under the flashes on every logged-in page, such as the environment name. The login pages leave it out.
@@ -188,6 +188,10 @@ The index footer is one line under the table: per page, page links, the count, a
 ActiveAdmin renders these partials from its own layout once it has the layout hooks ([activeadmin/activeadmin#9149](https://github.com/activeadmin/activeadmin/pull/9149) to [#9152](https://github.com/activeadmin/activeadmin/pull/9152)). Until then, the theme also ships copies of the layout, `_site_header`, `_page_header`, and `_html_head` in `app/views_compat` that render the same partials. The engine adds that directory to the view paths only when the installed ActiveAdmin lacks the hooks, so override the small partials above rather than those copies.
 
 A host Arbre component with the same builder method name replaces the theme's, as long as it loads after the theme's. Components in `app/admin_components` (or any file loaded in a `to_prepare` block) do.
+
+### `:has()` in your own CSS
+
+Chrome merges the targets of all `:has()` rules on a page. A rule such as `.box:has(.x) > *`, `> :not(.y)`, `> [class*="z"]` or `> div` therefore restyles many elements each time a script adds one, and a page with many searchable selects loads slowly. End these rules in a class: `.box:has(.x) > .box-title`.
 
 ## Colors
 
@@ -453,7 +457,10 @@ In specs, `accept_confirm` and `dismiss_confirm` need the theme's Capybara suppo
 require "active_admin_theme/capybara"
 ```
 
-For code that calls `window.confirm`, pass `styled: false`: `accept_confirm(styled: false) { click_button "Export" }`.
+For code that calls `window.confirm`, pass `styled: false`: `accept_confirm(styled: false) { click_button "Export" }`. The block may visit the page first. Two limits apply:
+
+- If the session is on a page with the styled dialog and the block visits a page without it, pass `styled: false`.
+- With Cuprite, a block that starts on a page without the styled dialog and ends in one leaves Cuprite's own answer unused until the session resets. A later `window.confirm` outside `accept_confirm` gets that answer, without Cuprite's warning.
 
 ### `ActiveAdmin.ModalDialog`
 
