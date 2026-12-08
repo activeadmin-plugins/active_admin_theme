@@ -3,7 +3,7 @@ module ActiveAdminTheme
   # with a partial holding a modal. The fields become a confirm_dialog whose
   # form carries data-batch-action-form, so ActiveAdmin 4's batch script
   # submits it and the block gets the values as `inputs`, keyed as in
-  # ActiveAdmin 3. A `confirm:` on the action becomes the dialog message.
+  # ActiveAdmin 3. A `confirm:` on the action becomes the dialog title.
   module BatchActionForm
     # ActiveAdmin 3 input types and the confirm_dialog field types they map to.
     FIELD_TYPES = {"text" => :string, "number" => :number, "textarea" => :text, "datepicker" => :date, "checkbox" => :boolean}.freeze
@@ -44,8 +44,8 @@ module ActiveAdminTheme
       @options[:form]
     end
 
-    # The confirmation text, which the dialog shows as its message.
-    def form_message
+    # The confirmation text, which the dialog shows as its title.
+    def form_title
       (@confirm == true) ? ActiveAdmin::BatchAction::DEFAULT_CONFIRM_MESSAGE : @confirm
     end
 
@@ -61,11 +61,8 @@ module ActiveAdminTheme
 
       def render_in(view, &)
         action = @batch_action
-        title = view.render_or_call_method_or_proc_on(view, action.title)
-        title = I18n.t("active_admin.batch_actions.labels.#{action.sym}", default: title)
         options = {
-          title: I18n.t("active_admin.batch_actions.action_label", title: title),
-          message: view.render_or_call_method_or_proc_on(view, action.form_message).presence,
+          title: view.render_or_call_method_or_proc_on(view, action.form_title).presence || menu_label(view, action),
           id: action.form_dialog_id, trigger: false, url: "#", method: :get,
           form_html: {"data-batch-action-form": ""}, fields: fields(view.render_in_context(view, action.form_inputs))
         }
@@ -73,6 +70,11 @@ module ActiveAdminTheme
       end
 
       private
+
+      def menu_label(view, action)
+        title = view.render_or_call_method_or_proc_on(view, action.title)
+        I18n.t("active_admin.batch_actions.action_label", title: I18n.t("active_admin.batch_actions.labels.#{action.sym}", default: title))
+      end
 
       # ActiveAdmin 3 used each key as the input name and, with its first
       # letter capitalized, as the label.

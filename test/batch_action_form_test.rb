@@ -27,8 +27,10 @@ class BatchActionFormTest < PageObjectsTestCase
     assert_equal "batch-action-form-flag", item[:"data-modal-target"]
     select_two
     dialog = index.batch_actions.form_dialog(:flag)
-    assert_equal "Flag Selected", dialog.title
-    assert_equal "Flag the selected orders?", dialog.message
+    # The confirm: text is the only title; without one, the dialog has the item's label.
+    assert_equal "Flag the selected orders?", dialog.title
+    assert_no_selector "#batch-action-form-flag .aat-confirm-message", visible: :all
+    assert_selector "#batch-action-form-set_status .aat-confirm-title", exact_text: "Set Status Selected", visible: :all
     assert_equal ["Reason", "Notes", "Items", "Due on", "Notify buyer", "Kind"], dialog.field_labels
     assert_equal ["Fraud", "Other"], dialog.field("Kind").all("option").map(&:text)
     assert_equal "fraud", dialog.field("Kind").value
