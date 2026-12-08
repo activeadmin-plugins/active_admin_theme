@@ -13,7 +13,9 @@ module ActiveAdminTheme
 
         collection_action source[:action], method: :get do
           authorize! ActiveAdmin::Authorization::READ, active_admin_config.resource_class
-          render json: ActiveAdminTheme::SearchableSelect.page(self, source)
+          page = ActiveAdminTheme::SearchableSelect.page(self, source)
+          ActiveAdminTheme::SearchableSelect.skip_session(request)
+          render json: page
         end
       end
     end
@@ -38,6 +40,14 @@ module ActiveAdminTheme
     ALIASES = %i[display_text text_attribute filter apply_search].freeze
 
     class << self
+      # A reply that comes after a form submit must not put the old session
+      # cookie back. A login or access failure never gets here, and a session
+      # that Warden renews or drops must reach the browser.
+      def skip_session(request)
+        options = request.session_options
+        options[:skip] = true if ActiveAdminTheme.searchable_select_skip_session && !options[:renew] && !options[:drop]
+      end
+
       def source(name, options)
         unknown = options.keys - OPTIONS - ALIASES
         if unknown.any?

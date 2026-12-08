@@ -42,6 +42,15 @@ module ActiveAdminTheme
     # default, always shows it. Selects that load their options ignore it.
     attr_accessor :searchable_select_search_min_options
 
+    # False lets the searchable_select_options endpoints write the session, so a
+    # search extends a session timeout. A reply that comes after a form submit
+    # can then put the old session cookie back and lose the flash.
+    attr_writer :searchable_select_skip_session
+
+    def searchable_select_skip_session
+      @searchable_select_skip_session.nil? ? true : @searchable_select_skip_session
+    end
+
     attr_writer :javascripts, :searchable_select_all, :searchable_select_min_chars, :sticky_table_header,
       :row_click_selects, :column_chooser, :remember_index_state, :styled_confirm
     # nil keeps ActiveAdmin's "Powered by" footer; any of the three replaces it.

@@ -5,6 +5,7 @@ class ApplicationController < ActionController::Base
 
   # Stands in for Devise's current user so the header's user area renders.
   def current_admin_user
+    session[:admin_user_id] # a login reads the session on every request
     DemoUser.new("Demo Admin")
   end
 end
