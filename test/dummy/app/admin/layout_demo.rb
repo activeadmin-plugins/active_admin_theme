@@ -25,3 +25,22 @@ ActiveAdmin.register_page "Columns" do
     end
   end
 end
+
+# Breadcrumb links from a block, and long values in a sidebar (test/layout_test.rb).
+ActiveAdmin.register_page "Long sidebar" do
+  menu false
+  breadcrumb { [link_to("Customers", "/admin/customers"), link_to("Customer 17", "/admin/customers/17", class: "own-link")] }
+
+  sidebar "Details" do
+    customer = Customer.new(name: "Customer 17", email: "a.very.long.mailbox.name.for.invoices@subsidiary.example.com", notes: "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08")
+    attributes_table_for(customer) do
+      row :name
+      row :email
+      row(:token) { customer.notes }
+    end
+  end
+
+  content do
+    attributes_table_for(Customer.new(notes: "9f86d081" * 40)) { row :notes }
+  end
+end

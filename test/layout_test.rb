@@ -123,6 +123,14 @@ class LayoutTest < Minitest::Test
     assert_selector "[data-aat-sidebar]", visible: :visible
   end
 
+  def test_breadcrumb_links_of_a_block_look_like_the_generated_ones
+    style = "[...new Set([...document.querySelectorAll('nav[aria-label=breadcrumb] a')].map((a) => getComputedStyle(a).color + getComputedStyle(a).textDecorationLine))]"
+    visit "/admin/customers/1"
+    generated = page.evaluate_script(style)
+    visit "/admin/long_sidebar"
+    assert_equal generated, page.evaluate_script(style)
+  end
+
   def test_sidebar_tab_sits_against_the_sidebar_with_a_gap_before_the_page
     %w[/admin/customers /admin/customers/1 /admin/quiet_orders/1/edit].each do |path|
       visit path
