@@ -123,6 +123,13 @@ class LayoutTest < Minitest::Test
     assert_selector "[data-aat-sidebar]", visible: :visible
   end
 
+  def test_long_values_wrap_in_the_sidebar_and_scroll_in_the_main_column
+    visit "/admin/long_sidebar"
+    scrolls = ->(scope) { page.evaluate_script("[...document.querySelectorAll('#{scope} .attributes-table td')].some((td) => td.scrollWidth > td.clientWidth)") }
+    refute scrolls.("[data-aat-sidebar]")
+    assert scrolls.("[data-aat-page]")
+  end
+
   def test_breadcrumb_links_of_a_block_look_like_the_generated_ones
     style = "[...new Set([...document.querySelectorAll('nav[aria-label=breadcrumb] a')].map((a) => getComputedStyle(a).color + getComputedStyle(a).textDecorationLine))]"
     visit "/admin/customers/1"

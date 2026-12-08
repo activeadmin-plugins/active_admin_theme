@@ -302,6 +302,10 @@ table.with-sticky-rows thead th:first-child {
   width: 100%;
   overflow-x: auto;
 }
+/* The sidebar is narrow, so a long value wraps there. */
+[data-aat-sidebar] .attributes-table :where(tbody > tr > td) {
+  overflow-wrap: anywhere;
+}
 .attributes-table :where(tbody > tr > th) {
   font-size: 0.9em;
   background-color: transparent;
