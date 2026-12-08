@@ -216,6 +216,36 @@ class StyledConfirmTest < PageObjectsTestCase
     assert_raises(Capybara::ModalNotFound) { accept_confirm(wait: 0.2) { find("#confirm-form input").click } }
   end
 
+  def test_a_visit_in_the_block_reaches_the_styled_dialog
+    %w[about:blank /admin/styled_confirm/echo].each do |start|
+      visit start
+      assert_equal "Delete it?", accept_confirm("Delete") { visit(PAGE) && click_link("Delete it") }, start
+      assert_text "DELETE {}"
+      visit start
+      dismiss_confirm { visit(PAGE) && click_link("Delete it") }
+      assert_no_selector DIALOG, visible: :all
+      assert_current_path PAGE
+    end
+  end
+
+  def test_a_visit_in_the_block_reaches_the_browser_dialog
+    ActiveAdminTheme.styled_confirm = false
+    visit "about:blank"
+    dismiss_confirm("Delete it?") { visit(PAGE) && click_link("Delete it") }
+    assert_current_path PAGE
+    visit "about:blank"
+    accept_confirm("Delete it?") { visit(PAGE) && click_link("Delete it") }
+    assert_text "DELETE {}"
+  end
+
+  def test_a_page_without_the_theme_that_leads_to_one_with_it
+    visit "/admin/styled_confirm/echo"
+    page.execute_script("document.body.innerHTML = `<button onclick=\"if (confirm('Go?')) location = '#{PAGE}'\">Go</button>`")
+    dismiss_confirm("Go?") { click_button "Go" }
+    assert_current_path "/admin/styled_confirm/echo"
+    assert_equal "Go?", accept_confirm { click_button("Go") && assert_current_path(PAGE) }
+  end
+
   def test_window_confirm_stays_native
     visit PAGE
     assert_equal "Own?", accept_confirm(styled: false) { click_button "Own confirm" }
