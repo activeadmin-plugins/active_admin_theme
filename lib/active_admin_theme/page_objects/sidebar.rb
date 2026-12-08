@@ -21,6 +21,8 @@ module ActiveAdminTheme
     #   index.sidebar.titles # => ["Filters"]
     #   show.sidebar.panel("Help").body.text
     class Sidebar < ActiveAdminPageObjects::Section
+      # :active_admin_panel below, because rack_test does not match
+      # :active_admin_sidebar's `[data-aat-sidebar]` ancestor from inside it.
       selector_key :sidebar
 
       # The titles of the sidebar sections in document order.
@@ -32,17 +34,17 @@ module ActiveAdminTheme
       # The sidebar section titled +title+: a String (case-insensitive) or a Regexp.
       # @return [ActiveAdminPageObjects::Panel]
       def panel(title)
-        ActiveAdminPageObjects::Panel.new(self, find(:active_admin_sidebar, title))
+        ActiveAdminPageObjects::Panel.new(self, find(:active_admin_panel, title))
       end
 
       # True when the sidebar has a section titled +title+.
       def has_panel?(title, **options)
-        has_selector?(:active_admin_sidebar, title, **options)
+        has_selector?(:active_admin_panel, title, **options)
       end
 
       # Waits until the sidebar has no section titled +title+.
       def has_no_panel?(title, **options)
-        has_no_selector?(:active_admin_sidebar, title, **options)
+        has_no_selector?(:active_admin_panel, title, **options)
       end
     end
   end
