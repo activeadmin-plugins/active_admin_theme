@@ -318,32 +318,33 @@ table.with-sticky-rows thead th:first-child {
   background-color: transparent;
 }
 /* The label column takes its content's width up to --aat-label-cap; a longer label wraps.
-   A table for several records has col elements and keeps the table layout. */
+   A table for several records has col elements, so its tbody is not the first child, and
+   keeps the table layout. */
 .attributes-table > :where(table:not(:has(col))) {
   display: grid;
   grid-template-columns: fit-content(min(var(--aat-label-cap), 45%)) minmax(0, 1fr);
 }
-.attributes-table > :where(table:not(:has(col))) > :where(tbody),
-.attributes-table > :where(table:not(:has(col))) > :where(tbody) > :where(tr) {
+.attributes-table > :where(table) > :where(tbody:first-child),
+.attributes-table > :where(table) > :where(tbody:first-child) > :where(tr) {
   display: contents;
 }
-.attributes-table > :where(table:not(:has(col))) :where(tbody > tr > th) {
+.attributes-table > :where(table) > :where(tbody:first-child) :where(tbody > tr > th) {
   width: auto;
 }
-.attributes-table > :where(table:not(:has(col))) :where(tbody > tr > td) {
+.attributes-table > :where(table) > :where(tbody:first-child) :where(tbody > tr > td) {
   width: auto;
   max-width: none;
   min-width: 0;
 }
 /* A row with display: contents draws no border, so its cells carry the row line. */
-.attributes-table > :where(table:not(:has(col))) :where(tbody > tr:not(:last-child)) > :where(th, td),
-.panel-body .attributes-table > :where(table:not(:has(col))) :where(tbody > tr) > :where(th, td) {
+.attributes-table > :where(table) > :where(tbody:first-child) :where(tbody > tr:not(:last-child)) > :where(th, td),
+.panel-body .attributes-table > :where(table) > :where(tbody:first-child) :where(tbody > tr) > :where(th, td) {
   border-bottom: 1px solid var(--aat-border);
 }
-.dark .attributes-table > :where(table:not(:has(col))) :where(tbody > tr:not(:last-child)) > :where(th, td) {
+.dark .attributes-table > :where(table) > :where(tbody:first-child) :where(tbody > tr:not(:last-child)) > :where(th, td) {
   border-bottom-color: var(--color-gray-800);
 }
-.dark .panel-body .attributes-table > :where(table:not(:has(col))) :where(tbody > tr) > :where(th, td) {
+.dark .panel-body .attributes-table > :where(table) > :where(tbody:first-child) :where(tbody > tr) > :where(th, td) {
   border-bottom-color: var(--aat-border);
 }
 
@@ -777,7 +778,7 @@ body {
   inset-inline-start: auto;
   inset-inline-end: 0;
 }
-[data-aat-top-item]:is(:hover, :has(:focus-visible)) > a {
+:where([data-aat-top-item]):is(:hover, :has(:focus-visible)) > a.aat-top-link {
   background-color: var(--aat-menu-pill);
   color: var(--aat-menu-hover-text);
 }

@@ -277,7 +277,8 @@ class LayoutTest < Minitest::Test
     group = /(?<group>\((?:[^()]|\g<group>)*\))/
     wide = selectors.select do |selector|
       after = selector.gsub(/:has#{group}/, "HAS").gsub(/:not#{group}/, "")
-      after.match?(/HAS.*[\s>+~](?:\*|:(?!where|is)[\w-]+|\[class[*^$|~]?=[^\]]*\])?\z/m) || after.match?(/HAS.*\[class\*=/m)
+      after.match?(/HAS.*[\s>+~](?:\*|:(?!where|is)[\w-]+|\[class[*^$|~]?=[^\]]*\])?\z/m) || after.match?(/HAS.*\[class\*=/m) ||
+        after.match?(/attributes-table.*HAS.*(?:tr|th|td)\b/m) || after.match?(/HAS[\s\S]*> a\z/)
     end
     assert_empty wide
   end

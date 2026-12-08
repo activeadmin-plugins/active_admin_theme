@@ -172,7 +172,7 @@ end
 A host partial with the same path overrides the theme's. Copy the partial from the gem into your app's `app/views/active_admin/` and edit it. The theme's partials are:
 
 - `_header_leading`: the menu button and the site title.
-- `_header_navigation`: the top menu.
+- `_header_navigation`: the top menu. A copy made before 4.0.0.beta4 needs the `aat-top-link` class on the links that open a submenu, for their highlight.
 - `_main_navigation`: the mobile drawer menu. Keep `data-aat-index-table` on `#main-menu` as the theme's partial sets it: a wide index table needs it.
 - `_header_actions`: the right end of the header. In order: the dark mode switch, the server clock, `_header_links`, the current user, and the logout icon.
 - `_header_links`: empty. Override it to add your own links between the clock and the current user.
