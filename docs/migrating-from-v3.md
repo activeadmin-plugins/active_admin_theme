@@ -77,7 +77,7 @@ ActiveAdmin 4 dropped menus deeper than one submenu level, but the theme keeps t
 | `Panel#header_action` | Removed. |
 | `config.site_title_image` | Removed by ActiveAdmin 4. Set `ActiveAdminTheme.site_title_image` instead. |
 | `data-confirm` | Asks in a styled dialog. `ActiveAdminTheme.styled_confirm = false` keeps the browser's own. Specs that use `accept_confirm` need `require "active_admin_theme/capybara"` or the theme's page objects. |
-| `batch_action form:` | Removed by ActiveAdmin 4, restored by the theme in the ActiveAdmin 3 format as a `confirm_dialog`. `confirm:` becomes the dialog message. |
+| `batch_action form:` | Removed by ActiveAdmin 4, restored by the theme in the ActiveAdmin 3 format as a `confirm_dialog`. `confirm:` becomes the dialog message. As in ActiveAdmin 3, `inputs` drops a field that a script adds to the dialog; read it from `params[:batch_action_inputs]`. |
 | `dropdown_menu` in action items | Restored by the theme as `dropdown_menu_tag`, because an `action_item` block returns a string. `dropdown_menu` works in page bodies. |
 | `index_as_blog`, `index_as_block`, `index_as_grid`, `index_column` | Removed by ActiveAdmin 4. |
 | Sortable has-many forms | Removed by ActiveAdmin 4. |

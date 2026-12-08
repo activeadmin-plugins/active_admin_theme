@@ -96,6 +96,22 @@ class BatchActionFormTest < PageObjectsTestCase
     assert_selector ".aat-flash[data-flash=notice]", exact_text: "tag #{ids} #{{"own" => ["a"]}.to_json}"
   end
 
+  def test_the_block_gets_only_the_keys_of_the_form
+    index
+    ids = select_two
+    page.execute_script("document.querySelector('#batch-action-form-set_status form').insertAdjacentHTML('beforeend', '<input type=hidden name=admin value=1>')")
+    index.batch_actions.apply(:set_status, with: {"Status" => "paid"})
+    assert_selector ".aat-flash[data-flash=notice]", exact_text: "set_status #{ids} #{{"status" => "paid"}.to_json}"
+  end
+
+  def test_a_form_select_that_a_script_renames_to_an_array_name_is_kept
+    index
+    ids = select_two
+    page.execute_script("Object.assign(document.querySelector('#batch-action-form-set_status select'), {multiple: true, name: 'status[]', selectedIndex: -1})")
+    index.batch_actions.apply(:set_status, with: {"Status" => ["paid", "shipped"]})
+    assert_selector ".aat-flash[data-flash=notice]", exact_text: "set_status #{ids} #{{"status[]" => Order::STATUSES & ["paid", "shipped"]}.to_json}"
+  end
+
   def test_cancel_submits_nothing
     index
     select_two

@@ -24,6 +24,21 @@ module ActiveAdminTheme
       super.merge("data-modal-target": form_dialog_id, "data-aat-batch-form": form_dialog_id)
     end
 
+    # As in ActiveAdmin 3, the block gets only the form's own keys, with
+    # indifferent access. A Proc form runs in a view again to name them.
+    def block
+      return super unless form_inputs
+
+      original = super
+      form = form_inputs
+      proc do |selection, inputs|
+        keys = helpers.render_in_context(view_context, form).to_h.keys.map(&:to_s)
+        # A script may have made a field multiple and named it `key[]`.
+        keys += keys.map { |key| "#{key}[]" }
+        instance_exec(selection, inputs.with_indifferent_access.slice(*keys), &original)
+      end
+    end
+
     # The `form:` option: a Hash of name => type, or a Proc run in the view that returns one.
     def form_inputs
       @options[:form]
