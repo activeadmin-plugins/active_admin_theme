@@ -107,7 +107,8 @@ function renderNative(data) {
 
 const baseSettings = (el) => {
   const inFilter = Boolean(el.closest(".filters-form-field"))
-  const few = !el.matches(REMOTE) && config.searchMinOptions > 0 &&
+  // Without its input, a select that takes new values could not get one.
+  const few = !el.matches(REMOTE) && !ownSettings(el)?.create && config.searchMinOptions > 0 &&
     Array.from(el.options).filter((option) => option.value !== "").length < config.searchMinOptions
   const search = !el.matches(`${PREDICATE}, ${BOOLEAN_FILTER}`) && !few
   const plugins = []

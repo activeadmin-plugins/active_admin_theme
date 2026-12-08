@@ -146,4 +146,16 @@ class SearchableSelectSwitchesTest < Minitest::Test
     assert_equal 1, of.(countries[1]).size
     assert_empty of.(countries[0])
   end
+
+  def test_a_short_select_that_creates_options_keeps_its_input
+    ActiveAdminTheme.searchable_select_search_min_options = 5
+    visit "/admin/dependent_lab"
+    find("#lab-create + .ts-wrapper .ts-control > input").send_keys("rush")
+    find("#lab-create + .ts-wrapper .create").click
+    assert_equal ["rush"], ts("lab-create", "ts.items")
+    assert_includes find("#lab-create-one + .ts-wrapper")[:class], "plugin-dropdown_input"
+    assert_no_selector "#lab-multiple + .ts-wrapper .ts-control > input"
+  ensure
+    ActiveAdminTheme.searchable_select_search_min_options = nil
+  end
 end

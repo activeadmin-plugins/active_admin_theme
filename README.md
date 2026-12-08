@@ -715,7 +715,7 @@ select_tag :color, options_for_select(colors), data: {tom_select: {create: true}
 ```ruby
 ActiveAdminTheme.searchable_select_all = true # upgrade every select
 ActiveAdminTheme.searchable_select_min_chars = 3 # characters to type before an AJAX select searches
-ActiveAdminTheme.searchable_select_search_min_options = 5 # fewer options show no search box; nil (default) always shows it
+ActiveAdminTheme.searchable_select_search_min_options = 5 # fewer options show no search box; nil (default) always shows it, and so does create: true
 ```
 
 The texts come from I18n, with these defaults:
