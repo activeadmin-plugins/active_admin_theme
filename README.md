@@ -370,6 +370,7 @@ Field types are `:string`, `:text`, `:number`, `:date`, `:select`, and `:boolean
 
 - `scope:` nests every field name, so `reason` becomes `reject[reason]`, and `meta[source]` becomes `reject[meta][source]`.
 - A select field takes `multiple: true`. It sends `name[]`, and `value:` is an array of the selected values. `include_blank: false` drops the empty first option.
+- A number field takes decimals; `input_html: {step: 1}` limits it to whole numbers.
 - A boolean field sends `"1"` when ticked and `"0"` when not. `checked_value:` and `unchecked_value:` change them, and `unchecked_value: nil` sends nothing.
 - `form_html:` adds attributes to the dialog's form.
 - A field takes `input_html:`, attributes for its control, such as `{min: 0, step: "0.01"}` or `{maxlength: 20}`. The attributes the component sets, such as `name` and `id`, win, and `class` is joined.

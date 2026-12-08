@@ -32,6 +32,17 @@ class ModalDialogTest < Minitest::Test
     assert_selector ".aat-confirm-modal [data-aat-modal-dialog]", visible: :visible
   end
 
+  def test_a_null_option_sends_an_empty_string_and_a_number_takes_decimals
+    visit "/admin/confirm_dialog"
+    open_dialog("Refund?", "amount" => :number, "reason" => [["None", nil], ["Damaged", "damaged"]])
+    within(".aat-confirm-modal:has([data-aat-modal-dialog])") do
+      fill_in "Amount", with: "2.75"
+      click_button "Confirm"
+    end
+    assert_no_selector "[data-aat-modal-dialog]"
+    assert_equal({"amount" => "2.75", "reason" => ""}, page.evaluate_script("window.result"))
+  end
+
   def test_fields_values_and_events_match_active_admin_3
     visit "/admin/confirm_dialog"
     open_dialog("Complete Order?", INPUTS)

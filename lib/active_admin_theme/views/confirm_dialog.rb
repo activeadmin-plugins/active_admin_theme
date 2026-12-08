@@ -137,7 +137,7 @@ module ActiveAdminTheme
               Array(field[:collection]).each do |item|
                 item_text, item_value = item.is_a?(Array) ? item : [item, item]
                 chosen = multiple ? Array(field[:value]).map(&:to_s).include?(item_value.to_s) : item_value.to_s == field[:value].to_s
-                option item_text, value: item_value, selected: ("selected" if chosen)
+                option item_text, value: item_value.to_s, selected: ("selected" if chosen)
               end
             end
           when :text
@@ -146,6 +146,8 @@ module ActiveAdminTheme
                                                                      class: "aat-confirm-input", "data-blank-message": blank_message)
           else
             label text, for: field_id, class: "aat-confirm-label"
+            # Without a step, the browser rejects decimals.
+            field = field.merge(input_html: {step: "any"}.merge((field[:input_html] || {}).to_h.symbolize_keys)) if type == :number
             input(**control_attributes(field, type: ((type == :string) ? "text" : type.to_s), id: field_id, name: name, value: field[:value],
                                                 required: required, class: "aat-confirm-input", autocomplete: "off",
                                                 "data-blank-message": (blank_message if type == :string)))

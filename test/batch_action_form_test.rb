@@ -96,6 +96,13 @@ class BatchActionFormTest < PageObjectsTestCase
     assert_selector ".aat-flash[data-flash=notice]", exact_text: "tag #{ids} #{{"own" => ["a"]}.to_json}"
   end
 
+  def test_decimals_nil_options_and_indifferent_inputs
+    index
+    ids = select_two
+    index.batch_actions.apply(:refund, with: {"Amount" => "2.75"})
+    assert_selector ".aat-flash[data-flash=notice]", exact_text: "refund #{ids} 2.75 #{{"amount" => "2.75", "reason" => ""}.to_json}"
+  end
+
   def test_the_block_gets_only_the_keys_of_the_form
     index
     ids = select_two

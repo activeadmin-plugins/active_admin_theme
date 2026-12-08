@@ -23,7 +23,7 @@ const field = (dialogId, name, type, index) => {
   let control
   if (Array.isArray(type)) {
     control = element("select", { id, name, class: "aat-confirm-input" },
-      type.map((item) => Array.isArray(item) ? element("option", { value: item[1] }, [String(item[0])]) : element("option", {}, [String(item)])))
+      type.map((item) => Array.isArray(item) ? element("option", { value: item[1] ?? "" }, [String(item[0] ?? "")]) : element("option", {}, [String(item)])))
   } else if (type === "textarea") {
     control = element("textarea", { id, name, rows: 3, class: "aat-confirm-input" })
   } else if (type === "checkbox") {
@@ -33,6 +33,8 @@ const field = (dialogId, name, type, index) => {
     ])
   } else if (TYPES[type]) {
     control = element("input", { id, name, type: TYPES[type], class: `aat-confirm-input${type === "datepicker" ? " datepicker" : ""}`, autocomplete: "off" })
+    // Without a step, the browser rejects decimals.
+    if (type === "number") control.step = "any"
   } else {
     throw new Error(`Unsupported input type: {${name}: ${type}}`)
   }
