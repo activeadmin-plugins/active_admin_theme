@@ -395,7 +395,10 @@ const settingsFor = (el, parents) => {
   if (remote) settings = merge(settings, lazy ? lazySettings(el, parents) : loadAllSettings(el, parents))
   settings = merge(settings, ownSettings(el))
   if (waiting(el, parents)) settings.placeholder = el.dataset.searchableSelectParentPlaceholder || config.texts.selectParentFirst
-  return { settings, lazy, preloads: remote && !lazy && settings.preload === true }
+  const preloads = remote && !lazy && settings.preload === true
+  const held = preloads && el.disabled
+  if (held) settings.preload = false
+  return { settings, lazy, held, preloads: preloads && !held }
 }
 
 // Picking an option in a single select hands focus back to the control, and
@@ -434,9 +437,23 @@ const copyAttrs = (el, select, value) => {
 
 const build = (el, parents) => {
   if (parents.length) el.dataset.searchableSelectParentValue = stateOf(parents)
-  const { settings, lazy, preloads } = settingsFor(el, parents)
+  const { settings, lazy, held, preloads } = settingsFor(el, parents)
   // Tom Select starts the preload after its load throttle.
   if (preloads) fetching.add(el)
+// A load_all select that the page opened disabled loads when it is enabled.
+// rebuild() destroys the instance and loads by itself.
+const loadWhenEnabled = (el, parents, select) => {
+  const observer = new MutationObserver(() => {
+    if (el.disabled) return
+    observer.disconnect()
+    fetching.add(el)
+    syncLoading(el, parents)
+    select.preload()
+  })
+  observer.observe(el, { attributes: true, attributeFilter: ["disabled"] })
+  select.on("destroy", () => observer.disconnect())
+}
+
   else fetching.delete(el)
   const select = new TomSelect(el, settings)
   syncLoading(el, parents)
@@ -446,6 +463,7 @@ const build = (el, parents) => {
   // input lets a change listener read the attributes.
   select.copyAttrs = () => select.items.forEach((value) => copyAttrs(el, select, value))
   el.addEventListener("input", select.copyAttrs, true)
+  if (held) loadWhenEnabled(el, parents, select)
   select.on("destroy", () => el.removeEventListener("input", select.copyAttrs, true))
   // Without a search input nothing shows the placeholder; the CSS prints this.
   if (!select.control_input.isConnected && select.settings.placeholder) select.control.dataset.placeholder = select.settings.placeholder

@@ -103,4 +103,47 @@ class SearchableSelectSwitchesTest < Minitest::Test
     ts("keep_city_id", "ts.setValue(#{first.to_json})")
     assert_equal "C#{first}", page.evaluate_script("window.code")
   end
+
+  def requests(path)
+    page.evaluate_script("performance.getEntriesByType('resource').map((entry) => entry.name)").select { |url| url.include?(path) }
+  end
+
+  # The throttle of a load is 300ms; a second load would show after it.
+  def settled_requests(path)
+    sleep 0.8
+    requests(path)
+  end
+
+  def test_a_disabled_load_all_select_loads_once_it_is_enabled
+    visit "/admin/dependent_lab"
+    assert_selector "#held_street_id + .ts-wrapper.disabled"
+    assert_selector "#keep_city_id#{READY}", visible: :all
+    page.execute_script("performance.clearResourceTimings()")
+    assert_equal 0, ts("held_street_id", "Object.keys(ts.options).length")
+    ts("held_street_id", "ts.enable()")
+    assert_selector "#held_street_id#{READY}", visible: :all
+    assert_equal 1, settled_requests("/with_attrs_options").size
+    assert_equal 5, ts("held_street_id", "Object.keys(ts.options).length")
+    ts("held_street_id", "(ts.disable(), ts.enable())")
+    assert_equal 1, settled_requests("/with_attrs_options").size
+  end
+
+  def test_a_disabled_child_loads_once_with_the_value_of_its_parent
+    visit "/admin/dependent_lab"
+    countries = Country.order(:id).first(2).map(&:id)
+    of = ->(id) { settled_requests("/admin/cities/all_options").select { |url| url.include?("q%5Bcountry_id_eq%5D=#{id}&") || url.end_with?("q%5Bcountry_id_eq%5D=#{id}") } }
+    assert_selector "#held_city_id + .ts-wrapper.disabled"
+    assert_empty of.(countries[0])
+    ts("held_city_id", "ts.enable()")
+    assert_equal 1, of.(countries[0]).size
+    assert_equal City.where(country_id: countries[0]).count, ts("held_city_id", "Object.keys(ts.options).length")
+
+    # A parent that changes first enables the child, and the load still runs once.
+    visit "/admin/dependent_lab"
+    assert_selector "#held_city_id + .ts-wrapper.disabled"
+    ts("held_country_id", "(ts.addOption({id: #{countries[1]}, text: 'Second'}), ts.setValue('#{countries[1]}'))")
+    assert_selector "#held_city_id#{READY}", visible: :all
+    assert_equal 1, of.(countries[1]).size
+    assert_empty of.(countries[0])
+  end
 end

@@ -756,7 +756,7 @@ By default it searches once three characters are typed, loads the next page as t
 | Option | Example | Meaning |
 | --- | --- | --- |
 | `min_chars:` | `min_chars: 0` | Characters to type before searching. With 0 the first page loads when the select gets focus. |
-| `load_all:` | `load_all: true` | Fetch every page up front and filter in the browser. For small collections. |
+| `load_all:` | `load_all: true` | Fetch every page up front and filter in the browser. For small collections. A select that the page opens disabled fetches when it is enabled. |
 | `per_page:` | `per_page: 20` | Page size to ask the endpoint for. |
 | `placeholder:` | `placeholder: "Search customers"` | Text shown while nothing is selected. |
 | `depends_on:` | `depends_on: :country_id` | The input this select depends on: `:country_id` in a form, `:country_id_eq` in a filter. An array names several parents: `depends_on: %i[country_id insured]`. |

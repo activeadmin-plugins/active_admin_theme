@@ -138,6 +138,21 @@ ActiveAdmin.register_page "Dependent lab" do
       text_node helpers.select_tag("kind", kinds, include_blank: true, id: "lab-no-clear", data: {tom_select: {clear: false, search: false}})
     end
 
+    # load_all selects that the page opens disabled, and a short select that takes new values.
+    panel "Disabled, and create" do
+      shipment = Shipment.new(country: Country.order(:id).first)
+      active_admin_form_for shipment, as: :held, url: "#", html: {id: "lab-held"} do |f|
+        f.inputs do
+          f.input :country, as: :searchable_select, min_chars: 0
+          f.input :city, as: :searchable_select, depends_on: :country_id, load_all: true, input_html: {disabled: true}
+          f.input :street, as: :searchable_select, load_all: true, url: "/admin/cities/with_attrs_options", input_html: {disabled: true}
+        end
+      end
+      text_node helpers.select_tag("tags", helpers.options_for_select(%w[gift bulk]), multiple: true, id: "lab-create", data: {tom_select: {create: true}})
+      text_node helpers.select_tag("tag", helpers.options_for_select(%w[gift bulk]), include_blank: true, id: "lab-create-one", data: {tom_select: {create: true}})
+      text_node helpers.select_tag("plain", helpers.options_for_select(%w[gift bulk]), multiple: true, id: "lab-multiple", data: {tom_select: true})
+    end
+
     # Options as active_admin_filter_extensions renders its None and Present choices.
     panel "Option classes" do
       choices = [
