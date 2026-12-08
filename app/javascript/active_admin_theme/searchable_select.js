@@ -442,8 +442,11 @@ const build = (el, parents) => {
   syncLoading(el, parents)
   if (lazy) patchLazy(el, select)
   dropStaleRefresh(select)
-  // Tom Select writes the <option> after item_add, before change.
-  select.on("change", () => select.items.forEach((value) => copyAttrs(el, select, value)))
+  // Tom Select writes the <option>, then sends input and change. Copying on
+  // input lets a change listener read the attributes.
+  select.copyAttrs = () => select.items.forEach((value) => copyAttrs(el, select, value))
+  el.addEventListener("input", select.copyAttrs, true)
+  select.on("destroy", () => el.removeEventListener("input", select.copyAttrs, true))
   // Without a search input nothing shows the placeholder; the CSS prints this.
   if (!select.control_input.isConnected && select.settings.placeholder) select.control.dataset.placeholder = select.settings.placeholder
   if (!el.multiple) closeAfterPick(select)

@@ -94,4 +94,13 @@ class SearchableSelectSwitchesTest < Minitest::Test
   ensure
     ActiveAdminTheme.searchable_select_search_min_options = nil
   end
+
+  def test_a_change_listener_reads_the_attrs_of_the_picked_option
+    visit "/admin/dependent_lab"
+    assert_selector "#keep_city_id#{READY}[data-searchable-select-url]", visible: :all
+    page.execute_script("document.addEventListener('change', (event) => { if (event.target.id === 'keep_city_id') window.code = event.target.selectedOptions[0].dataset.code ?? 'none' }, true)")
+    first = ts("keep_city_id", "Object.keys(ts.options)[1]")
+    ts("keep_city_id", "ts.setValue(#{first.to_json})")
+    assert_equal "C#{first}", page.evaluate_script("window.code")
+  end
 end
