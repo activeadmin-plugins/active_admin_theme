@@ -3,6 +3,7 @@ module ActiveAdminTheme
     module Config
       SEARCHABLE_SELECT_TEXTS = {
         any: "Any",
+        form_placeholder: "",
         no_results: "No results matched",
         type_to_search: "Type %{count} chars to search...",
         loading: "Loading...",

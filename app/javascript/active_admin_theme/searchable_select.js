@@ -9,6 +9,7 @@ const config = {
   minChars: 3,
   texts: {
     any: "Any",
+    formPlaceholder: "",
     noResults: "No results matched",
     typeToSearch: "Type %{count} chars to search...",
     loading: "Loading...",
@@ -128,7 +129,10 @@ const baseSettings = (el) => {
   }
   if (!search) settings.controlInput = null
   const blank = Array.from(el.options).find((option) => option.value === "")
-  if (!el.dataset.placeholder && !(blank && blank.textContent.trim()) && inFilter) settings.placeholder = config.texts.any
+  if (!el.dataset.placeholder && !(blank && blank.textContent.trim())) {
+    if (inFilter) settings.placeholder = config.texts.any
+    else if (config.texts.formPlaceholder && !el.getAttribute("placeholder") && el.closest("form.formtastic")) settings.placeholder = config.texts.formPlaceholder
+  }
   return settings
 }
 
@@ -436,11 +440,6 @@ const copyAttrs = (el, select, value) => {
   for (const [name, data] of Object.entries(attrs)) option.setAttribute(name, typeof data === "string" ? data : JSON.stringify(data))
 }
 
-const build = (el, parents) => {
-  if (parents.length) el.dataset.searchableSelectParentValue = stateOf(parents)
-  const { settings, lazy, held, preloads } = settingsFor(el, parents)
-  // Tom Select starts the preload after its load throttle.
-  if (preloads) fetching.add(el)
 // A load_all select that the page opened disabled loads when it is enabled.
 // rebuild() destroys the instance and loads by itself.
 const loadWhenEnabled = (el, parents, select) => {
@@ -455,16 +454,21 @@ const loadWhenEnabled = (el, parents, select) => {
   select.on("destroy", () => observer.disconnect())
 }
 
+const build = (el, parents) => {
+  if (parents.length) el.dataset.searchableSelectParentValue = stateOf(parents)
+  const { settings, lazy, held, preloads } = settingsFor(el, parents)
+  // Tom Select starts the preload after its load throttle.
+  if (preloads) fetching.add(el)
   else fetching.delete(el)
   const select = new TomSelect(el, settings)
   syncLoading(el, parents)
   if (lazy) patchLazy(el, select)
+  if (held) loadWhenEnabled(el, parents, select)
   dropStaleRefresh(select)
   // Tom Select writes the <option>, then sends input and change. Copying on
   // input lets a change listener read the attributes.
   select.copyAttrs = () => select.items.forEach((value) => copyAttrs(el, select, value))
   el.addEventListener("input", select.copyAttrs, true)
-  if (held) loadWhenEnabled(el, parents, select)
   select.on("destroy", () => el.removeEventListener("input", select.copyAttrs, true))
   // Without a search input nothing shows the placeholder; the CSS prints this.
   if (!select.control_input.isConnected && select.settings.placeholder) select.control.dataset.placeholder = select.settings.placeholder

@@ -158,4 +158,20 @@ class SearchableSelectSwitchesTest < Minitest::Test
   ensure
     ActiveAdminTheme.searchable_select_search_min_options = nil
   end
+
+  def test_the_form_placeholder_text_is_opt_in
+    placeholder = ->(id) { ts(id, "ts.settings.placeholder || ''") }
+    visit "/admin/orders/new"
+    assert_equal "", placeholder.("order_country_id")
+    I18n.backend.store_translations(:en, active_admin_theme: {searchable_select: {form_placeholder: "Choose"}})
+    visit "/admin/orders/new"
+    assert_equal "Choose", placeholder.("order_country_id")
+    assert_equal "Choose", placeholder.("order_status")
+    assert_equal "Search customers", placeholder.("order_customer_id")
+    assert_equal "Select a country first", placeholder.("order_city_id")
+    visit "/admin/orders"
+    assert_equal "Any", placeholder.("q_status")
+  ensure
+    I18n.backend.store_translations(:en, active_admin_theme: {searchable_select: {form_placeholder: ""}})
+  end
 end

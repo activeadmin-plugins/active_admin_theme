@@ -725,6 +725,7 @@ en:
   active_admin_theme:
     searchable_select:
       any: "Any"
+      form_placeholder: "" # shown in empty form selects that have no placeholder of their own
       no_results: "No results matched"
       type_to_search: "Type %{count} chars to search..."
       loading: "Loading..."
@@ -819,13 +820,13 @@ end
 
 A payload key `attrs`, a Hash of attribute name to value, becomes attributes of the `<option>` that a pick adds, so page scripts can read them from the selected option. A value that is not a String is written as JSON: `additional_payload: ->(address) { {attrs: {"data-payload" => {kind: address.kind}}} }`.
 
-Lambdas run in the resource controller. An unknown option raises `ArgumentError` that names the known ones. The request's `per_page` overrides the page size up to 500, or up to the declared `per_page:` when that is larger. `ActiveAdminTheme.searchable_select_per_page = 30` sets the page size of endpoints that declare no `per_page:`.
 The endpoint does not write the session, so a reply that comes after a form submit cannot put the old session cookie back and lose the flash. As a side effect, searching does not extend a session timeout such as Devise's `:timeoutable`; a page load or a submit still does. Session changes made in your own callbacks during an options request are lost too. To write the session again:
 
 ```ruby
 ActiveAdminTheme.searchable_select_skip_session = false
 ```
 
+Lambdas run in the resource controller. An unknown option raises `ArgumentError` that names the known ones. The request's `per_page` overrides the page size up to 500, or up to the declared `per_page:` when that is larger. `ActiveAdminTheme.searchable_select_per_page = 30` sets the page size of endpoints that declare no `per_page:`.
 
 With `id_search:`, a term of the form `id:123` finds the record with that id, or with that `value:` attribute when it is a column. The text search is skipped, and the read scope and `q[...]` filters still apply. For an integer id, a term that is not a number, such as `id:abc`, is a text search.
 
