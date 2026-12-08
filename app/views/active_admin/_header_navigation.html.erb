@@ -1,6 +1,6 @@
 <nav data-aat-main-menu class="hidden md:flex items-center self-stretch" aria-label="<%= t('active_admin.toggle_main_navigation_menu') %>">
   <ul role="list" class="flex items-stretch h-full text-[13px]">
-    <% current_menu.items(self).each do |item| %>
+    <% active_admin_theme_menu_items.each do |item| %>
       <% children = item.items(self).presence %>
       <% url = item.url(self) %>
       <% current = current_menu_item?(item) %>

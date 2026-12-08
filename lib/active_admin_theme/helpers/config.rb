@@ -41,6 +41,12 @@ module ActiveAdminTheme
         active_admin_theme_index_option(:remember_state, ActiveAdminTheme.remember_index_state)
       end
 
+      # The top level of the current menu, with each item's answers kept for this view.
+      def active_admin_theme_menu_items
+        MenuCache.start(self)
+        current_menu.items(self)
+      end
+
       # True when the page content, rendered before the layout, has an index table.
       def active_admin_theme_index_table?
         content_for(:layout).to_s.include?("index-as-table")

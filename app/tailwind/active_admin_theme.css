@@ -846,6 +846,32 @@ body {
   position: relative;
 }
 
+/* The menus repeat these for every item, so they are classes here, not utilities in the HTML.
+ * They stay in the layer of those utilities. */
+@layer utilities {
+  .aat-flyout-link {
+    @apply px-3 py-1.5 leading-snug no-underline text-(--aat-menu-text) hover:bg-(--aat-menu-item-hover) hover:text-(--aat-menu-hover-text);
+  }
+  .aat-flyout-link.selected {
+    @apply bg-(--aat-menu-item-hover);
+  }
+  .aat-drawer-list {
+    @apply mt-1 space-y-1 ms-1 ps-2 border-s-2 border-gray-100 dark:border-white/5;
+  }
+  .aat-drawer-link {
+    @apply p-2 rounded-md text-sm no-underline text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white;
+  }
+  .aat-drawer-list .aat-drawer-link {
+    @apply py-1.5;
+  }
+  .aat-drawer-link.selected {
+    @apply bg-gray-100 dark:bg-white/5 text-gray-900 dark:text-white;
+  }
+  .aat-drawer-toggle {
+    @apply p-2 text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white;
+  }
+}
+
 .aat-flyout {
   display: none;
   position: absolute;

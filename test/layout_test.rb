@@ -219,6 +219,36 @@ class LayoutTest < Minitest::Test
     assert_equal "sticky", page.evaluate_script("getComputedStyle(document.getElementById('page-header')).position")
   end
 
+  def test_the_menus_ask_each_item_once_per_request
+    calls = Hash.new(0)
+    menu = ActiveAdmin.application.namespace(:admin).fetch_menu(:default)
+    shown = true
+    menu.add(id: "counted", label: "Counted", priority: 99) do |top|
+      top.add(id: "counted_group", label: "Group") do |group|
+        %w[a b c].each do |name|
+          group.add(id: "counted_#{name}", label: -> { calls["label #{name}"] += 1; "Counted #{name}" },
+                    url: -> { calls["url #{name}"] += 1; "/admin/customers?#{name}" }, if: -> { calls["if #{name}"] += 1; shown })
+        end
+      end
+    end
+    partials = Hash.new(0)
+    count = ->(event) { partials[File.basename(event.payload[:identifier])] += 1 }
+    visit "/admin/customers"
+    calls.clear
+    ActiveSupport::Notifications.subscribed(count, "render_partial.action_view") { visit "/admin/customers" }
+    assert_selector "[data-item-id='counted_a']", count: 2, visible: :all
+    assert_equal [1], calls.values.uniq
+    assert_equal 9, calls.size
+    assert_equal 1, partials["_menu_drawer.html.erb"]
+    assert_equal all("[data-aat-top-item]", visible: :all).size, partials["_menu_flyout.html.erb"]
+    # The answers last for one request.
+    shown = false
+    visit "/admin/customers"
+    assert_no_selector "[data-item-id='counted']", visible: :all
+  ensure
+    menu&.children&.delete("counted")
+  end
+
   def test_only_a_page_with_an_index_table_pins_the_bars
     page.current_window.resize_to(1280, 800)
     positions = "['#page-header', '[data-aat-footer]'].map((bar) => getComputedStyle(document.querySelector(bar)).position)"
