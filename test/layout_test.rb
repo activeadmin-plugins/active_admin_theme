@@ -219,6 +219,39 @@ class LayoutTest < Minitest::Test
     assert_equal "sticky", page.evaluate_script("getComputedStyle(document.getElementById('page-header')).position")
   end
 
+  def test_only_a_page_with_an_index_table_pins_the_bars
+    page.current_window.resize_to(1280, 800)
+    positions = "['#page-header', '[data-aat-footer]'].map((bar) => getComputedStyle(document.querySelector(bar)).position)"
+    {"/admin/customers" => "sticky", "/admin/customers/1" => "static"}.each do |path, position|
+      visit path
+      assert_equal [position] * 2, page.evaluate_script(positions), path
+    end
+  end
+
+  # Chrome merges the subjects of all rules with :has(), so one wide subject
+  # makes every added element restyle the page: 25ms per searchable select.
+  def test_no_rule_with_has_ends_in_a_wide_subject
+    visit "/admin/customers"
+    selectors = page.evaluate_script(<<~JS)
+      (() => {
+        const found = []
+        const walk = (rules) => [...rules].forEach((rule) => {
+          if (rule.selectorText?.includes(":has(")) found.push(rule.selectorText)
+          if (rule.cssRules) walk(rule.cssRules)
+        })
+        ;[...document.styleSheets].forEach((sheet) => walk(sheet.cssRules))
+        return found
+      })()
+    JS
+    refute_empty selectors
+    group = /(?<group>\((?:[^()]|\g<group>)*\))/
+    wide = selectors.select do |selector|
+      after = selector.gsub(/:has#{group}/, "HAS").gsub(/:not#{group}/, "")
+      after.match?(/HAS.*[\s>+~](?:\*|:(?!where|is)[\w-]+|\[class[*^$|~]?=[^\]]*\])?\z/m) || after.match?(/HAS.*\[class\*=/m)
+    end
+    assert_empty wide
+  end
+
   def test_column_chooser_hides_columns_and_remembers_them
     visit "/admin/menu_orders"
     page.execute_script("localStorage.clear()")

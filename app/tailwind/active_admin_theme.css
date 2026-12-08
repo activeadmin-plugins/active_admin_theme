@@ -185,33 +185,40 @@
  * which leaves out a classic scrollbar. A sticky bar is a stacking context:
  * the title bar sits above the flashes, the page content and its sticky
  * header row, so its dropdowns take clicks over them, and below #site-header.
- * Below 768px the table scrolls in its wrapper. */
+ * Below 768px the table scrolls in its wrapper.
+ *
+ * The server sets data-aat-index-table on #main-menu, which is a sibling of
+ * #page-header or of its parent, and on [data-aat-page]. Keep wide subjects
+ * such as `> *` or `[class*=]` out of rules with :has(): Chrome merges the
+ * subjects of all of them, and one wide subject restyles the page each time
+ * a script adds an element. */
 @media (width >= 48rem) {
-  :has(> [data-aat-page] .index-as-table) {
+  body > :has(> [data-aat-page][data-aat-index-table]) {
     min-width: fit-content;
   }
-  :has(> [data-aat-page] .index-as-table) > :not([data-aat-page], #main-menu, script) {
+  #page-header:is([data-aat-index-table] ~ *, [data-aat-index-table] ~ div > *),
+  #page-header:is([data-aat-index-table] ~ *, [data-aat-index-table] ~ div > *) ~ :not([data-aat-page], script) {
     position: sticky;
     inset-inline-start: 0;
     z-index: 10;
     width: var(--aat-viewport-width, 100vw);
   }
-  :has(> [data-aat-page] .index-as-table) > #page-header {
+  #page-header:is([data-aat-index-table] ~ *, [data-aat-index-table] ~ div > *) {
     z-index: 20;
   }
   /* An open confirm_dialog's backdrop is a child of body at z-index 40, so
    * the title bar gives up its stacking context while the dialog is open. */
-  :has(> [data-aat-page] .index-as-table) > #page-header:has(.aat-confirm-modal:not(.hidden)) {
+  #page-header:is([data-aat-index-table] ~ *, [data-aat-index-table] ~ div > *):has(.aat-confirm-modal:not(.hidden)) {
     position: relative;
     z-index: auto;
   }
-  [data-aat-page][data-aat-has-sidebar]:not([data-aat-sidebar-collapsed]):has(.index-as-table) {
+  [data-aat-page][data-aat-index-table][data-aat-has-sidebar]:not([data-aat-sidebar-collapsed]) {
     grid-template-columns: 270px minmax(min-content, 1fr);
   }
-  [data-aat-page]:is(:not([data-aat-has-sidebar]), [data-aat-sidebar-collapsed]):has(.index-as-table) {
+  [data-aat-page][data-aat-index-table]:is(:not([data-aat-has-sidebar]), [data-aat-sidebar-collapsed]) {
     grid-template-columns: minmax(min-content, 1fr);
   }
-  [data-aat-page] :is(.index-as-table, .paginated-collection-contents:has(> .index-as-table)) {
+  [data-aat-page]:where([data-aat-index-table]) :is(.index-as-table, .paginated-collection-contents:has(> .index-as-table)) {
     overflow-x: visible;
   }
 }
@@ -229,7 +236,7 @@
  * would leave behind. Below 768px the table scrolls in its wrapper, which a
  * sticky header cannot leave. */
 @media (width >= 48rem) {
-  [data-aat-sticky-thead] .index-as-table > .data-table:not(.skip-sticky-headers) > thead > tr:first-child > th,
+  [data-aat-sticky-thead]:where([data-aat-index-table]) .index-as-table > .data-table:not(.skip-sticky-headers) > thead > tr:first-child > th,
   table.with-sticky-headers:not(:is(.panel-body, .aat-tab-panel) table) > thead > tr:first-child > th {
     position: sticky;
     top: var(--aa-header-height);
@@ -239,7 +246,7 @@
   table.with-sticky-headers:not(:is(.panel-body, .aat-tab-panel) table) > thead > tr:first-child > th {
     background-color: var(--aat-table-header);
   }
-  :is([data-aat-sticky-thead] .index-as-table > .data-table:not(.skip-sticky-headers), table.with-sticky-headers:not(:is(.panel-body, .aat-tab-panel) table)).with-sticky-rows > thead > tr:first-child > th:first-child {
+  :is([data-aat-sticky-thead]:where([data-aat-index-table]) .index-as-table > .data-table:not(.skip-sticky-headers), table.with-sticky-headers:not(:is(.panel-body, .aat-tab-panel) table)).with-sticky-rows > thead > tr:first-child > th:first-child {
     z-index: 3;
     box-shadow: inset -1px 0 0 var(--aat-border), inset 0 -1px 0 var(--aat-border);
   }
@@ -431,7 +438,7 @@ table.data-table td[data-selected-cell] {
   min-width: 0;
   flex: 1 1 100%;
 }
-.aat-columns:has(> .aat-column) > .aat-column > :last-child {
+.aat-columns.aat-columns > .aat-column > :last-child {
   margin-bottom: 0;
 }
 @media (width >= 48rem) {

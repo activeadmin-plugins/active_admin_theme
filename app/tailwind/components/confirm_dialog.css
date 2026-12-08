@@ -18,14 +18,14 @@
 }
 
 /* The backdrop is built by Flowbite with utility classes the host's Tailwind build may not emit. */
-body:has(.aat-confirm-modal.flex) > div[class*="bg-gray-900/50"] {
+body:has(.aat-confirm-modal.flex) > .bg-gray-900\/50 {
   position: fixed;
   inset: 0;
   z-index: 40;
   background-color: rgb(0 0 0 / 0.5);
 }
-.dark body:has(.aat-confirm-modal.flex) > div[class*="bg-gray-900/50"],
-body.dark:has(.aat-confirm-modal.flex) > div[class*="bg-gray-900/50"] {
+.dark body:has(.aat-confirm-modal.flex) > .bg-gray-900\/50,
+body.dark:has(.aat-confirm-modal.flex) > .bg-gray-900\/50 {
   background-color: rgb(0 0 0 / 0.7);
 }
 

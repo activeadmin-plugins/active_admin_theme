@@ -173,7 +173,7 @@ A host partial with the same path overrides the theme's. Copy the partial from t
 
 - `_header_leading`: the menu button and the site title.
 - `_header_navigation`: the top menu.
-- `_main_navigation`: the mobile drawer menu.
+- `_main_navigation`: the mobile drawer menu. Keep `data-aat-index-table` on `#main-menu` as the theme's partial sets it: a wide index table needs it.
 - `_header_actions`: the right end of the header. In order: the dark mode switch, the server clock, `_header_links`, the current user, and the logout icon.
 - `_header_links`: empty. Override it to add your own links between the clock and the current user.
 - `_page_heading`, `_breadcrumbs`, `_page_title`: the breadcrumbs and the page title, on one row of the dark title band. A host copy must keep light text there: use `--aat-titlebar-text` and `--aat-titlebar-muted`.

@@ -1,7 +1,7 @@
 <%= active_admin_theme_config_tag %>
 <% has_sidebar = !(skip_sidebar? || sidebar_sections_for_action.blank?) %>
 <% column_chooser = active_admin_theme_column_chooser_label %>
-<div data-test-page-content data-aat-page <%= "data-aat-has-sidebar" if has_sidebar %> <%= "data-aat-sticky-thead" if ActiveAdminTheme.sticky_table_header %> <%= "data-aat-row-click-selects" if ActiveAdminTheme.row_click_selects %> <%= tag.attributes("data-aat-column-chooser": column_chooser) if column_chooser %> <%= "data-aat-remember-state" if active_admin_theme_remember_index_state? %> class="px-2.5 md:px-4 grid grid-cols-1 gap-3 md:gap-4 md:data-aat-has-sidebar:grid-cols-[270px_minmax(0,1fr)] md:data-aat-sidebar-collapsed:grid-cols-1">
+<div data-test-page-content data-aat-page <%= "data-aat-index-table" if active_admin_theme_index_table? %> <%= "data-aat-has-sidebar" if has_sidebar %> <%= "data-aat-sticky-thead" if ActiveAdminTheme.sticky_table_header %> <%= "data-aat-row-click-selects" if ActiveAdminTheme.row_click_selects %> <%= tag.attributes("data-aat-column-chooser": column_chooser) if column_chooser %> <%= "data-aat-remember-state" if active_admin_theme_remember_index_state? %> class="px-2.5 md:px-4 grid grid-cols-1 gap-3 md:gap-4 md:data-aat-has-sidebar:grid-cols-[270px_minmax(0,1fr)] md:data-aat-sidebar-collapsed:grid-cols-1">
   <%= render "active_admin/sidebar" %>
   <div class="relative min-w-0">
     <% if has_sidebar %>

@@ -41,6 +41,11 @@ module ActiveAdminTheme
         active_admin_theme_index_option(:remember_state, ActiveAdminTheme.remember_index_state)
       end
 
+      # True when the page content, rendered before the layout, has an index table.
+      def active_admin_theme_index_table?
+        content_for(:layout).to_s.include?("index-as-table")
+      end
+
       # An `index` option of the current index page, else +default+; false off an index page.
       def active_admin_theme_index_option(name, default)
         return false unless controller.action_name == "index" && active_admin_config.is_a?(ActiveAdmin::Resource)
