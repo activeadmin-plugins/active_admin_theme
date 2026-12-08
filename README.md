@@ -811,7 +811,7 @@ end
 | `search:` | The model's `search(term)` class method or scope when it has one, else `<label column>_cont` | `search: :name_or_email_cont` or `search: ->(scope, term) { scope.search_by_name(term) }` |
 | `allow_empty_search:` | `true` | `allow_empty_search: false`: a blank term returns nothing |
 | `value:` | `:id` | `value: :external_id`, or a lambda taking the record. An input cannot show the selected record of a lambda. |
-| `order:` | Primary key, descending | `order: :name` or `order: ->(scope) { scope.order(:position) }` |
+| `order:` | The order of `scope:`, else primary key, descending | `order: :name` or `order: ->(scope) { scope.order(:position) }` |
 | `per_page:` | `50`, or `ActiveAdminTheme.searchable_select_per_page` when set | `per_page: 25` |
 | `id_search:` | off | `id_search: true` finds `id:123`; `id_search: "#"` finds `#123` |
 | `additional_payload:` | none | `additional_payload: ->(customer) { {email: customer.email} }` |

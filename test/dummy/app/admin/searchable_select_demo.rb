@@ -21,6 +21,8 @@ ActiveAdmin.register City do
   searchable_select_options order: :name, per_page: 20
   # One city a country, so a dependent select fills with a single option.
   searchable_select_options :capitals, scope: -> { City.where(id: City.group(:country_id).select("MIN(cities.id)")) }, order: :name
+  # No order: of its own, so the scope's order counts.
+  searchable_select_options :by_country, scope: -> { City.order(country_id: :desc) }, per_page: 4
   # Five cities whose results carry attrs for their <option>.
   searchable_select_options :with_attrs, scope: -> { City.where(id: City.order(:id).limit(5).select(:id)) }, order: :id,
                                          additional_payload: ->(city) { {attrs: {"data-code" => "C#{city.id}", "data-payload" => {country_id: city.country_id}}} }

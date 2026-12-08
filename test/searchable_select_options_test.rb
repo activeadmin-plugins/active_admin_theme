@@ -72,6 +72,12 @@ class SearchableSelectOptionsTest < Minitest::Test
     assert_equal ["Country 05 City 1", "Country 05 City 2", "Country 05 City 3"], reply["results"].map { |result| result["text"] }
   end
 
+  def test_the_order_of_the_scope_is_kept_and_the_key_breaks_ties
+    ids = City.order(country_id: :desc, id: :desc).limit(8).pluck(:id)
+    pages = [1, 2].flat_map { |page| get("/admin/cities/by_country_options", page: page)["results"] }
+    assert_equal ids, pages.map { |result| result["id"] }
+  end
+
   def test_unknown_options_raise
     error = assert_raises(ArgumentError) { ActiveAdminTheme::SearchableSelect.source(:all, item_title: :name) }
     assert_match(/unknown option :item_title, known options are :scope, :label/, error.message)

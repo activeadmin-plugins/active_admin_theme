@@ -91,6 +91,7 @@ module ActiveAdminTheme
         scope = base_scope(controller, source, params)
         scope = authorization.scope_collection(scope, ActiveAdmin::Authorization::READ)
         scope = scope.all
+        ordered = source[:scope] && scope.order_values.any?
         klass = scope.klass
         filters = params[:q].respond_to?(:to_unsafe_h) ? params[:q] : {}
         scope = scope.ransack(none_option_filters(filters), auth_object: authorization).result
@@ -99,7 +100,7 @@ module ActiveAdminTheme
           id = id_term(klass, source, term)
           scope = id ? scope.where(id_column(klass, source) => id) : apply_search(controller, scope, klass, source, term, authorization)
         end
-        scope = apply_order(controller, scope, klass, source)
+        scope = apply_order(controller, scope, klass, source, ordered)
 
         per_page = per_page(source, params)
         page = [params[:page].to_i, 1].max
@@ -219,12 +220,14 @@ module ActiveAdminTheme
         scope.ransack({search => term}, auth_object: authorization).result
       end
 
-      def apply_order(controller, scope, klass, source)
+      def apply_order(controller, scope, klass, source, ordered)
         order = source[:order]
         return controller.instance_exec(scope, &order) if order.respond_to?(:call)
 
         # A composite primary key is an Array of columns.
-        scope.reorder(order || Array(klass.primary_key).to_h { |column| [column, :desc] })
+        newest = Array(klass.primary_key).to_h { |column| [column, :desc] }
+        # The key breaks ties in the scope's own order, so pages do not overlap.
+        (ordered && !order) ? scope.order(newest) : scope.reorder(order || newest)
       end
     end
   end
