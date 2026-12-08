@@ -691,6 +691,11 @@ table.data-table td[data-selected-cell] {
   color: var(--aat-text-muted);
   opacity: 0.7;
 }
+/* As wide as its longest item, as in v3, not as its button. */
+.batch-actions-dropdown-menu {
+  width: max-content;
+  max-width: calc(100vw - 1.25rem);
+}
 .dark .batch-actions-dropdown-menu {
   background-color: var(--aat-surface);
 }

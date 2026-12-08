@@ -36,6 +36,32 @@ class BatchActionFormTest < PageObjectsTestCase
     assert_equal "number", dialog.field("Items")[:type]
   end
 
+  # Scopes beside the button shrink the menu's parent to the button.
+  def test_the_menu_is_as_wide_as_its_items_and_stays_in_the_viewport
+    {[1280, "Send Payment Reminder Selected"] => 1, [375, "Send Payment Reminder Selected"] => 1,
+     [375, "Send a very long reminder text to the buyers of all the selected orders"] => 2}.each do |(width, label), lines|
+      page.current_window.resize_to(width, 600)
+      visit "/admin/customers"
+      select_two
+      page.execute_script("document.querySelector('[data-batch-action-item]').textContent = arguments[0]; window.scrollTo({left: 0, top: 60, behavior: 'instant'})", label)
+      find(".batch-actions-dropdown-toggle").click
+      assert_selector ".batch-actions-dropdown-menu", visible: :visible
+      menu = page.evaluate_script(<<~JS)
+        (() => {
+          const box = document.querySelector(".batch-actions-dropdown-menu").getBoundingClientRect()
+          const link = document.querySelector("[data-batch-action-item]"), b = link.getBoundingClientRect()
+          const range = document.createRange()
+          range.selectNodeContents(link)
+          return [box.left >= 0 && box.right <= document.documentElement.clientWidth, range.getClientRects().length,
+            document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2) === link]
+        })()
+      JS
+      assert_equal [true, lines, true], menu, "#{width} #{label}"
+    end
+  ensure
+    page.current_window.resize_to(1280, 800)
+  end
+
   def test_apply_with_fields_sends_the_inputs_keyed_as_in_active_admin_3
     index
     ids = select_two
