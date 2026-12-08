@@ -23,7 +23,7 @@ const field = (dialogId, name, type, index) => {
   let control
   if (Array.isArray(type)) {
     control = element("select", { id, name, class: "aat-confirm-input" },
-      type.map((item) => Array.isArray(item) ? element("option", { value: item[1] ?? "" }, [String(item[0] ?? "")]) : element("option", {}, [String(item)])))
+      type.map((item) => Array.isArray(item) ? item : [item, item]).map(([text, value]) => element("option", { value: value ?? "" }, [String(text ?? "")])))
   } else if (type === "textarea") {
     control = element("textarea", { id, name, rows: 3, class: "aat-confirm-input" })
   } else if (type === "checkbox") {

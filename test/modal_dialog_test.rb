@@ -43,6 +43,15 @@ class ModalDialogTest < Minitest::Test
     assert_equal({"amount" => "2.75", "reason" => ""}, page.evaluate_script("window.result"))
   end
 
+  def test_a_bare_null_option_is_blank
+    visit "/admin/confirm_dialog"
+    open_dialog("Refund?", "reason" => [nil, "damaged"])
+    assert_equal [["", ""], %w[damaged damaged]], all("[data-aat-modal-dialog] option").map { |option| [option.text, option.value] }
+    click_button "Confirm"
+    assert_no_selector "[data-aat-modal-dialog]"
+    assert_equal({"reason" => ""}, page.evaluate_script("window.result"))
+  end
+
   def test_fields_values_and_events_match_active_admin_3
     visit "/admin/confirm_dialog"
     open_dialog("Complete Order?", INPUTS)
