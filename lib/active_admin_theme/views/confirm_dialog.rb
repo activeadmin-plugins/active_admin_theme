@@ -125,7 +125,7 @@ module ActiveAdminTheme
               unchecked = field.fetch(:unchecked_value, "0")
               input type: "hidden", name: name, value: unchecked unless unchecked.nil?
               input(**control_attributes(field, type: "checkbox", id: field_id, name: name, value: field.fetch(:checked_value, "1"), required: required,
-                                                checked: ("checked" if field[:value].present? && field[:value].to_s != "0")))
+                                                checked: ("checked" if field[:value].present? && !["0", unchecked.to_s].include?(field[:value].to_s))))
               span text
             end
           when :select

@@ -59,6 +59,9 @@ document.addEventListener("click", (event) => {
   if (!dialog) return
   const ids = [...document.querySelectorAll(".batch-actions-resource-selection:checked")].map((box) => box.value)
   const open = () => {
+    // A later open() must submit to its own action, not the one clicked since.
+    const field = document.getElementById("batch_action")
+    if (field) field.value = item.dataset.action
     window.FlowbiteInstances.getInstance("Modal", dialog.id).show()
     opened(dialog, item)
   }

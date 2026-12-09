@@ -1,9 +1,9 @@
 /* Columns chooser (column_chooser.js): a toolbar button with a list of column checkboxes. */
-.aat-columns {
+.aat-column-chooser {
   position: relative;
   margin-inline-start: auto;
 }
-.aat-columns-toggle {
+.aat-column-chooser-toggle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -11,14 +11,14 @@
   height: 1.875rem;
   padding: 0;
 }
-.aat-columns-toggle > svg {
+.aat-column-chooser-toggle > svg {
   width: 1rem;
   height: 1rem;
 }
-.aat-columns-toggle[aria-expanded="true"] {
+.aat-column-chooser-toggle[aria-expanded="true"] {
   background-color: var(--aat-surface-hover);
 }
-.aat-columns-menu {
+.aat-column-chooser-menu {
   position: absolute;
   top: calc(100% + 0.3125rem);
   inset-inline-end: 0;
@@ -35,10 +35,10 @@
   border-radius: 0.375rem;
   box-shadow: 0 6px 18px rgb(0 0 0 / 0.18);
 }
-.aat-columns-menu[hidden] {
+.aat-column-chooser-menu[hidden] {
   display: none;
 }
-.aat-columns-menu > label {
+.aat-column-chooser-menu > label {
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -46,6 +46,6 @@
   white-space: nowrap;
   cursor: pointer;
 }
-.aat-columns-menu > label:hover {
+.aat-column-chooser-menu > label:hover {
   background-color: var(--aat-surface-hover);
 }

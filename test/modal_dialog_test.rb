@@ -135,4 +135,29 @@ class ModalDialogTest < Minitest::Test
     assert_selector "#batch-action-form-flag", visible: :visible
     assert_equal "Reason", page.evaluate_script("document.activeElement.labels[0].textContent")
   end
+
+  def test_a_late_open_submits_to_its_own_action
+    visit "/admin/batch_form_orders"
+    all(".batch-actions-resource-selection", minimum: 2).first(2).each(&:check)
+    ids = all(".batch-actions-resource-selection:checked").map(&:value)
+    page.execute_script(<<~JS)
+      document.addEventListener("aat:batch-form:open", (event) => {
+        if (event.detail.action !== "flag") return
+        event.preventDefault()
+        window.pending = event.detail
+      })
+    JS
+    find(".batch-actions-dropdown-toggle").click
+    find("[data-action='flag']").click
+    find(".batch-actions-dropdown-toggle").click unless has_selector?("[data-action='set_status']", wait: 0.5)
+    find("[data-action='set_status']").click
+    within("#batch-action-form-set_status") { click_button "Cancel" }
+    assert_selector "#batch-action-form-set_status", visible: :hidden
+    page.execute_script("window.pending.open()")
+    within("#batch-action-form-flag") do
+      fill_in "Reason", with: "Late"
+      find(".aat-confirm-submit").click
+    end
+    assert_selector ".aat-flash[data-flash=notice]", text: "flag #{ids.sort.join(",")} {\"Reason\":\"Late\""
+  end
 end

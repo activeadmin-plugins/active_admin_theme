@@ -67,6 +67,30 @@ class IndexStateTest < Minitest::Test
     assert_equal STATE, query
   end
 
+  def test_clear_filters_waits_for_a_slow_app_storage
+    page.driver.browser.page.command("Page.addScriptToEvaluateOnNewDocument", source: <<~JS)
+      window.ActiveAdminTheme = { storage: {
+        get: async (key) => sessionStorage.getItem(`app:${key}`),
+        set: (key, value) => new Promise((done) => setTimeout(() => { sessionStorage.setItem(`app:${key}`, value); done() }, 300)),
+        remove: (key) => new Promise((done) => setTimeout(() => { sessionStorage.removeItem(`app:${key}`); done() }, 300))
+      } }
+    JS
+    saved = -> { page.evaluate_script("sessionStorage.getItem('app:aat:index:#{INDEX}')") }
+    wait_for = lambda do |value|
+      deadline = Time.now + 3
+      sleep 0.1 until saved.call == value || Time.now > deadline
+    end
+    visit_index("q%5Bstatus_eq%5D=paid")
+    wait_for.call("q%5Bstatus_eq%5D=paid")
+    assert_equal "q%5Bstatus_eq%5D=paid", saved.call
+    click_link "Clear Filters"
+    # Without the wait, the reload drops the pending write and the bare index restores the filter.
+    wait_for.call(nil)
+    assert_nil saved.call
+    assert_selector "[data-aat-remember-state]"
+    assert_equal "", query
+  end
+
   def test_an_app_storage_replaces_local_storage
     page.driver.browser.page.command("Page.addScriptToEvaluateOnNewDocument", source: <<~JS)
       const log = (entry) => sessionStorage.setItem("log", JSON.stringify([...JSON.parse(sessionStorage.getItem("log") || "[]"), entry]))

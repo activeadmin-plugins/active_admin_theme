@@ -36,11 +36,23 @@ const init = async () => {
 }
 
 // Runs before ActiveAdmin's own handler, which reloads without the filters.
-document.addEventListener("click", (event) => {
+// A storage whose write returns a Promise gets that reload only after the
+// write, so the bare index can't restore the old filters.
+document.addEventListener("click", async (event) => {
   if (!page() || !event.target.closest(".filters-form-clear")) return
   const params = tracked(location.search)
   for (const name of [...params.keys()]) if (name.startsWith("q[")) params.delete(name)
-  save(params)
+  const saved = save(params)
+  if (typeof saved?.then !== "function") return
+  event.preventDefault()
+  event.stopImmediatePropagation()
+  try {
+    await saved
+  } finally {
+    const search = new URLSearchParams(location.search)
+    for (const name of [...search.keys()]) if (/^(q\[|page|utf8|commit)/.test(name)) search.delete(name)
+    location.search = search.toString()
+  }
 }, true)
 
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init)

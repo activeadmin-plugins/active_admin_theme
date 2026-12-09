@@ -63,6 +63,10 @@ module ActiveAdminTheme
       require "active_admin_theme/sidebar_title"
     end
 
+    initializer "active_admin_theme.id_column" do
+      require "active_admin_theme/id_column"
+    end
+
     initializer "active_admin_theme.batch_action_form" do
       require "active_admin_theme/batch_action_form"
     end

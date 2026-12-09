@@ -288,32 +288,51 @@ class LayoutTest < Minitest::Test
     page.execute_script("localStorage.clear()")
     visit "/admin/menu_orders"
     click_button "Columns"
-    assert_equal %w[Reference Status Lines], all(".aat-columns-menu label").map { |label| label.text.strip }
+    assert_equal %w[Reference Status Lines], all(".aat-column-chooser-menu label").map { |label| label.text.strip }
     status = "Array.from(document.querySelector('.index-as-table > .data-table').rows).map((row) => row.cells[3].hidden)"
     assert_equal [false], page.evaluate_script(status).uniq
-    within(".aat-columns-menu") { uncheck "Status" }
+    within(".aat-column-chooser-menu") { uncheck "Status" }
     assert_equal [true], page.evaluate_script(status).uniq
     visit "/admin/menu_orders"
     assert_equal [true], page.evaluate_script(status).uniq
     click_button "Columns"
-    within(".aat-columns-menu") { check "Status" }
+    within(".aat-column-chooser-menu") { check "Status" }
     assert_equal [false], page.evaluate_script(status).uniq
     find("[data-test-page-header] h2").click
-    assert_no_selector ".aat-columns-menu", visible: :visible
+    assert_no_selector ".aat-column-chooser-menu", visible: :visible
   end
 
   def test_column_chooser_is_off_by_default_and_an_index_can_override_it
     visit "/admin/customers"
     assert_selector "[data-aat-page]"
-    assert_no_selector ".aat-columns"
+    assert_no_selector ".aat-column-chooser"
     ActiveAdminTheme.column_chooser = true
     visit "/admin/customers"
-    assert_selector ".aat-columns button[title='Columns'][aria-label='Columns'] svg"
+    assert_selector ".aat-column-chooser button[title='Columns'][aria-label='Columns'] svg"
     visit "/admin/quiet_orders"
     assert_selector "[data-aat-page]"
-    assert_no_selector ".aat-columns"
+    assert_no_selector ".aat-column-chooser"
   ensure
     ActiveAdminTheme.column_chooser = nil
+  end
+
+  def test_column_chooser_keeps_an_unsortable_id_and_tells_same_titles_apart
+    visit "/admin/chooser_orders"
+    page.execute_script("localStorage.clear()")
+    visit "/admin/chooser_orders"
+    assert_selector ".aat-columns .aat-column", count: 2
+    click_button "Columns"
+    assert_equal %w[Status Status Reference], all(".aat-column-chooser-menu label").map { |label| label.text.strip }
+    hidden = "Array.from(document.querySelector('.index-as-table > .data-table').rows[0].cells).map((cell) => cell.hidden)"
+    all(".aat-column-chooser-menu input")[1].uncheck
+    assert_equal [false, false, true, false], page.evaluate_script(hidden)
+    visit "/admin/chooser_orders"
+    assert_equal [false, false, true, false], page.evaluate_script(hidden)
+    click_button "Columns"
+    all(".aat-column-chooser-menu input")[0].uncheck
+    all(".aat-column-chooser-menu input")[1].check
+    visit "/admin/chooser_orders"
+    assert_equal [false, true, false, false], page.evaluate_script(hidden)
   end
 
   def test_column_chooser_items_take_clicks_on_a_scrolled_index
@@ -322,7 +341,7 @@ class LayoutTest < Minitest::Test
     page.execute_script("window.scrollTo({left: 100, top: 100, behavior: 'instant'})")
     click_button "Columns"
     hits = page.evaluate_script(<<~JS)
-      [...document.querySelectorAll(".aat-columns-menu label")].map((label) => {
+      [...document.querySelectorAll(".aat-column-chooser-menu label")].map((label) => {
         const box = label.getBoundingClientRect()
         const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)
         return label.contains(hit) ? label.textContent.trim() : String(hit.className)

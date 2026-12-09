@@ -210,6 +210,17 @@ class ConfirmDialogTest < Minitest::Test
     assert_equal "", find("#fields-confirm-reason").value
   end
 
+  def test_a_boolean_starts_unchecked_at_its_own_unchecked_value
+    checked = lambda do |value|
+      view = ActionView::Base.empty
+      view.define_singleton_method(:form_authenticity_token) { |*| "token" }
+      options = {title: "Notify?", id: "notify", url: "/x", trigger: false, fields: [{name: :notify, as: :boolean, checked_value: "yes", unchecked_value: "no", value: value}]}
+      html = Arbre::Context.new({}, view) { confirm_dialog(options) }.to_s
+      html[/<input[^>]*type="checkbox"[^>]*>/].include?("checked")
+    end
+    assert_equal [false, true, false, false], ["no", "yes", "0", nil].map(&checked)
+  end
+
   def render_dialog(**options)
     view = ActionView::Base.empty
     Arbre::Context.new({}, view) { confirm_dialog(options) }.to_s
