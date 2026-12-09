@@ -1,6 +1,6 @@
 <nav data-aat-main-menu class="hidden md:flex items-center self-stretch" aria-label="<%= t('active_admin.toggle_main_navigation_menu') %>">
   <ul role="list" class="flex items-stretch h-full text-[13px]">
-    <% current_menu.items(self).each do |item| %>
+    <% active_admin_theme_menu_items.each do |item| %>
       <% children = item.items(self).presence %>
       <% url = item.url(self) %>
       <% current = current_menu_item?(item) %>
@@ -8,7 +8,7 @@
       <li class="relative" data-item-id="<%= item.id %>" <%= "data-aat-top-item" if children %>>
         <% if children %>
           <% menu_id = "top-menu-#{item.id}" %>
-          <%= link_to url.presence || "#", item.html_options.merge(class: "#{classes} gap-1", "aria-haspopup": "true", "aria-controls": menu_id) do %>
+          <%= link_to url.presence || "#", item.html_options.merge(class: "aat-top-link #{classes} gap-1", "aria-haspopup": "true", "aria-controls": menu_id) do %>
             <%= item.label(self) %>
             <svg class="size-3.5 shrink-0 opacity-70" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" /></svg>
           <% end %>

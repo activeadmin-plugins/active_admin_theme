@@ -1,6 +1,6 @@
 # An index with an action-item dropdown whose items hang over the table
-# toolbar, which the batch actions render, a confirm dialog, and a table in a cell
-# (test/layout_test.rb).
+# toolbar, which the batch actions render, a confirm dialog, a table in a cell
+# and the columns chooser (test/layout_test.rb).
 ActiveAdmin.register Order, as: "MenuOrder" do
   menu false
   config.batch_actions = true
@@ -29,7 +29,7 @@ ActiveAdmin.register Order, as: "MenuOrder" do
                                         class: "action-item-button"
   end
 
-  index do
+  index column_chooser: true do
     selectable_column
     id_column
     column :reference

@@ -6,6 +6,7 @@ ENV["RAILS_ENV"] ||= "test"
 require_relative "dummy/config/environment"
 require "capybara"
 require "capybara/cuprite"
+require "active_admin_theme/capybara"
 
 Capybara.app = Dummy::Application
 Capybara.server = :puma, { Silent: true }

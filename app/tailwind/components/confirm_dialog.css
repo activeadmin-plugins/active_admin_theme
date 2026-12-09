@@ -18,14 +18,14 @@
 }
 
 /* The backdrop is built by Flowbite with utility classes the host's Tailwind build may not emit. */
-body:has(.aat-confirm-modal.flex) > div[class*="bg-gray-900/50"] {
+body:has(.aat-confirm-modal.flex) > .bg-gray-900\/50 {
   position: fixed;
   inset: 0;
   z-index: 40;
   background-color: rgb(0 0 0 / 0.5);
 }
-.dark body:has(.aat-confirm-modal.flex) > div[class*="bg-gray-900/50"],
-body.dark:has(.aat-confirm-modal.flex) > div[class*="bg-gray-900/50"] {
+.dark body:has(.aat-confirm-modal.flex) > .bg-gray-900\/50,
+body.dark:has(.aat-confirm-modal.flex) > .bg-gray-900\/50 {
   background-color: rgb(0 0 0 / 0.7);
 }
 
@@ -50,6 +50,11 @@ body.dark:has(.aat-confirm-modal.flex) > div[class*="bg-gray-900/50"] {
   background-color: var(--aat-page-bg);
   border-bottom: 1px solid var(--aat-border);
   border-radius: calc(0.375rem - 1px) calc(0.375rem - 1px) 0 0;
+}
+/* A data-confirm or `confirm:` text keeps its line breaks, as in the browser's dialog. */
+:is([data-aat-styled-confirm], [data-batch-action-form]) > .aat-confirm-title {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
 }
 .aat-confirm-message,
 .aat-confirm-body {

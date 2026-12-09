@@ -9,11 +9,27 @@ ActiveAdmin.setup do |config|
 
   # No ActiveRecord-backed comments, so the app needs no schema.
   config.comments = false
+
+  # With the many_menu cookie, 12 more top-level items, the last with children,
+  # so the top menu wraps (test/header_test.rb).
+  many = -> { cookies[:many_menu].present? }
+  config.namespace :admin do |admin|
+    admin.build_menu do |menu|
+      %w[Accounts Billing Invoices Payments Numbers Trunks Routing Reports Porting Compliance Support].each_with_index do |label, index|
+        menu.add label: label, url: "/admin?menu=#{label.downcase}", priority: 50 + index, if: many
+      end
+      menu.add label: "Settings", priority: 70, if: many do |settings|
+        settings.add label: "Users", url: "/admin?menu=users", if: many
+        settings.add label: "Roles", url: "/admin?menu=roles", if: many
+      end
+    end
+  end
 end
 
 # The optional modules the demo pages use.
 ActiveAdminTheme.javascripts += %w[
   active_admin_theme/secret_reveal
+  active_admin_theme/modal_dialog
 ]
 
 # test/layout_test.rb: the footer and the title link.

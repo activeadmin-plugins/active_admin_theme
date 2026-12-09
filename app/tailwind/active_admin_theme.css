@@ -7,6 +7,7 @@
 
 @import "./components/confirm_dialog.css";
 @import "./components/dropdown_menu.css";
+@import "./components/column_chooser.css";
 @import "./components/status_tag.css";
 @import "./components/truncate_text.css";
 @import "./components/secret_reveal.css";
@@ -184,33 +185,40 @@
  * which leaves out a classic scrollbar. A sticky bar is a stacking context:
  * the title bar sits above the flashes, the page content and its sticky
  * header row, so its dropdowns take clicks over them, and below #site-header.
- * Below 768px the table scrolls in its wrapper. */
+ * Below 768px the table scrolls in its wrapper.
+ *
+ * The server sets data-aat-index-table on #main-menu, which is a sibling of
+ * #page-header or of its parent, and on [data-aat-page]. Keep wide subjects
+ * such as `> *` or `[class*=]` out of rules with :has(): Chrome merges the
+ * subjects of all of them, and one wide subject restyles the page each time
+ * a script adds an element. */
 @media (width >= 48rem) {
-  :has(> [data-aat-page] .index-as-table) {
+  body > :has(> [data-aat-page][data-aat-index-table]) {
     min-width: fit-content;
   }
-  :has(> [data-aat-page] .index-as-table) > :not([data-aat-page], #main-menu, script) {
+  #page-header:is([data-aat-index-table] ~ *, [data-aat-index-table] ~ div > *),
+  #page-header:is([data-aat-index-table] ~ *, [data-aat-index-table] ~ div > *) ~ :not([data-aat-page], script) {
     position: sticky;
     inset-inline-start: 0;
     z-index: 10;
     width: var(--aat-viewport-width, 100vw);
   }
-  :has(> [data-aat-page] .index-as-table) > #page-header {
+  #page-header:is([data-aat-index-table] ~ *, [data-aat-index-table] ~ div > *) {
     z-index: 20;
   }
   /* An open confirm_dialog's backdrop is a child of body at z-index 40, so
    * the title bar gives up its stacking context while the dialog is open. */
-  :has(> [data-aat-page] .index-as-table) > #page-header:has(.aat-confirm-modal:not(.hidden)) {
+  #page-header:is([data-aat-index-table] ~ *, [data-aat-index-table] ~ div > *):has(.aat-confirm-modal:not(.hidden)) {
     position: relative;
     z-index: auto;
   }
-  [data-aat-page][data-aat-has-sidebar]:not([data-aat-sidebar-collapsed]):has(.index-as-table) {
+  [data-aat-page][data-aat-index-table][data-aat-has-sidebar]:not([data-aat-sidebar-collapsed]) {
     grid-template-columns: 270px minmax(min-content, 1fr);
   }
-  [data-aat-page]:is(:not([data-aat-has-sidebar]), [data-aat-sidebar-collapsed]):has(.index-as-table) {
+  [data-aat-page][data-aat-index-table]:is(:not([data-aat-has-sidebar]), [data-aat-sidebar-collapsed]) {
     grid-template-columns: minmax(min-content, 1fr);
   }
-  [data-aat-page] :is(.index-as-table, .paginated-collection-contents:has(> .index-as-table)) {
+  [data-aat-page]:where([data-aat-index-table]) :is(.index-as-table, .paginated-collection-contents:has(> .index-as-table)) {
     overflow-x: visible;
   }
 }
@@ -228,7 +236,7 @@
  * would leave behind. Below 768px the table scrolls in its wrapper, which a
  * sticky header cannot leave. */
 @media (width >= 48rem) {
-  [data-aat-sticky-thead] .index-as-table > .data-table:not(.skip-sticky-headers) > thead > tr:first-child > th,
+  [data-aat-sticky-thead]:where([data-aat-index-table]) .index-as-table > .data-table:not(.skip-sticky-headers) > thead > tr:first-child > th,
   table.with-sticky-headers:not(:is(.panel-body, .aat-tab-panel) table) > thead > tr:first-child > th {
     position: sticky;
     top: var(--aa-header-height);
@@ -238,7 +246,7 @@
   table.with-sticky-headers:not(:is(.panel-body, .aat-tab-panel) table) > thead > tr:first-child > th {
     background-color: var(--aat-table-header);
   }
-  :is([data-aat-sticky-thead] .index-as-table > .data-table:not(.skip-sticky-headers), table.with-sticky-headers:not(:is(.panel-body, .aat-tab-panel) table)).with-sticky-rows > thead > tr:first-child > th:first-child {
+  :is([data-aat-sticky-thead]:where([data-aat-index-table]) .index-as-table > .data-table:not(.skip-sticky-headers), table.with-sticky-headers:not(:is(.panel-body, .aat-tab-panel) table)).with-sticky-rows > thead > tr:first-child > th:first-child {
     z-index: 3;
     box-shadow: inset -1px 0 0 var(--aat-border), inset 0 -1px 0 var(--aat-border);
   }
@@ -301,37 +309,42 @@ table.with-sticky-rows thead th:first-child {
   width: 100%;
   overflow-x: auto;
 }
+/* The sidebar is narrow, so a long value wraps there. */
+[data-aat-sidebar] .attributes-table :where(tbody > tr > td) {
+  overflow-wrap: anywhere;
+}
 .attributes-table :where(tbody > tr > th) {
   font-size: 0.9em;
   background-color: transparent;
 }
 /* The label column takes its content's width up to --aat-label-cap; a longer label wraps.
-   A table for several records has col elements and keeps the table layout. */
+   A table for several records has col elements, so its tbody is not the first child, and
+   keeps the table layout. */
 .attributes-table > :where(table:not(:has(col))) {
   display: grid;
   grid-template-columns: fit-content(min(var(--aat-label-cap), 45%)) minmax(0, 1fr);
 }
-.attributes-table > :where(table:not(:has(col))) > :where(tbody),
-.attributes-table > :where(table:not(:has(col))) > :where(tbody) > :where(tr) {
+.attributes-table > :where(table) > :where(tbody:first-child),
+.attributes-table > :where(table) > :where(tbody:first-child) > :where(tr) {
   display: contents;
 }
-.attributes-table > :where(table:not(:has(col))) :where(tbody > tr > th) {
+.attributes-table > :where(table) > :where(tbody:first-child) :where(tbody > tr > th) {
   width: auto;
 }
-.attributes-table > :where(table:not(:has(col))) :where(tbody > tr > td) {
+.attributes-table > :where(table) > :where(tbody:first-child) :where(tbody > tr > td) {
   width: auto;
   max-width: none;
   min-width: 0;
 }
 /* A row with display: contents draws no border, so its cells carry the row line. */
-.attributes-table > :where(table:not(:has(col))) :where(tbody > tr:not(:last-child)) > :where(th, td),
-.panel-body .attributes-table > :where(table:not(:has(col))) :where(tbody > tr) > :where(th, td) {
+.attributes-table > :where(table) > :where(tbody:first-child) :where(tbody > tr:not(:last-child)) > :where(th, td),
+.panel-body .attributes-table > :where(table) > :where(tbody:first-child) :where(tbody > tr) > :where(th, td) {
   border-bottom: 1px solid var(--aat-border);
 }
-.dark .attributes-table > :where(table:not(:has(col))) :where(tbody > tr:not(:last-child)) > :where(th, td) {
+.dark .attributes-table > :where(table) > :where(tbody:first-child) :where(tbody > tr:not(:last-child)) > :where(th, td) {
   border-bottom-color: var(--color-gray-800);
 }
-.dark .panel-body .attributes-table > :where(table:not(:has(col))) :where(tbody > tr) > :where(th, td) {
+.dark .panel-body .attributes-table > :where(table) > :where(tbody:first-child) :where(tbody > tr) > :where(th, td) {
   border-bottom-color: var(--aat-border);
 }
 
@@ -426,7 +439,7 @@ table.data-table td[data-selected-cell] {
   min-width: 0;
   flex: 1 1 100%;
 }
-.aat-columns:has(> .aat-column) > .aat-column > :last-child {
+.aat-columns.aat-columns > .aat-column > :last-child {
   margin-bottom: 0;
 }
 @media (width >= 48rem) {
@@ -534,6 +547,64 @@ table.data-table td[data-selected-cell] {
   @apply mb-2;
   font-size: 1em;
 }
+/* Form sections are panels, as in v3. Every f.inputs draws a box, also inside a panel, a tab or another section,
+ * and so does each has_many record. A title is a header bar. A section without
+ * fields, the comment form and the login pages get no box. */
+.formtastic :where(fieldset.inputs:has(> ol > *):not(:is([data-aat-login], [id="active-admin-comments-form"]) *)) {
+  min-width: 0;
+  margin-bottom: 0.75rem;
+  padding: 0;
+  border: 1px solid var(--aat-border);
+  border-radius: 0.375rem;
+  background-color: var(--aat-surface);
+}
+/* A legend sits on the fieldset border; floated, it is a normal bar inside it.
+ * `f.inputs "Title", for: ...` renders a legend without the fieldset-title class. */
+.formtastic :where(fieldset.inputs:has(> ol > *):not(:is([data-aat-login], [id="active-admin-comments-form"]) *) > legend) {
+  float: left;
+  width: 100%;
+  margin: 0;
+  padding: 0.375rem 0.9375rem;
+  border: 0;
+  border-bottom: 1px solid var(--aat-border);
+  border-radius: 0.3125rem 0.3125rem 0 0;
+  background-color: var(--aat-page-bg);
+  font-size: 1em;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.formtastic :where(fieldset.inputs:has(> ol > *):not(:is([data-aat-login], [id="active-admin-comments-form"]) *) > ol) {
+  clear: both;
+  padding: 0.5625rem 0.9375rem;
+}
+/* A section nested in another one keeps a distance from the fields around it. */
+.formtastic :where(fieldset.inputs fieldset.inputs) {
+  margin-block: 0.75rem;
+}
+/* One gap between boxes: no margin for an empty section or after the last one in a panel or a tab. */
+.formtastic :where(fieldset.inputs:not(:has(> ol > *)), :is(.panel-body, .aat-tab-panel) > fieldset.inputs:last-child) {
+  margin-bottom: 0;
+}
+.formtastic :where(.has-many-add) {
+  margin-bottom: 0.75rem;
+  padding-block: 0;
+}
+/* A has_many title is muted text above the record boxes. */
+.formtastic :where(.has-many-fields-title) {
+  border: 0;
+  color: var(--aat-text-muted);
+}
+/* A hint or an error sits close to its input. A textarea is inline, which adds a gap below it. */
+.formtastic :where(.inline-hints, .inline-errors) {
+  margin-top: 0.125rem;
+}
+.formtastic :where(.input > textarea) {
+  vertical-align: top;
+}
+/* Formtastic's `f.action :cancel` has no cancel-link class; it looks like ActiveAdmin's `f.cancel_link`. */
+.formtastic :where(.actions .link_action[id$="_cancel_action"] > a) {
+  @apply font-semibold leading-6 text-gray-900 dark:text-white no-underline;
+}
 /* padding-block and padding-inline-start, not padding: ActiveAdmin reserves the end side for the select arrow. */
 .formtastic :where(input:not([type="checkbox"], [type="radio"], [type="submit"], [type="button"]), select, textarea),
 .filters-form :where(input:not([type="checkbox"], [type="radio"], [type="submit"]), select, textarea) {
@@ -603,6 +674,34 @@ table.data-table td[data-selected-cell] {
 .batch-actions-dropdown-toggle {
   height: 1.875rem;
   padding-block: 0;
+}
+/* Dark toolbar buttons are neutral gray like the panels, as in v3, not ActiveAdmin's navy. */
+.dark :is(.index-button, .batch-actions-dropdown-toggle) {
+  background-color: var(--aat-surface);
+  border-color: var(--aat-border);
+  color: var(--aat-text);
+}
+.dark :is(.index-button, .batch-actions-dropdown-toggle):hover {
+  background-color: var(--aat-surface-2);
+}
+.dark .index-button-selected,
+.dark .index-button-selected:hover {
+  background-color: var(--aat-surface-hover);
+}
+.dark .batch-actions-dropdown-toggle:disabled {
+  color: var(--aat-text-muted);
+  opacity: 0.7;
+}
+/* As wide as its longest item, as in v3, not as its button. */
+.batch-actions-dropdown-menu {
+  width: max-content;
+  max-width: calc(100vw - 1.25rem);
+}
+.dark .batch-actions-dropdown-menu {
+  background-color: var(--aat-surface);
+}
+.dark .batch-actions-dropdown-menu :where(li > a):hover {
+  background-color: var(--aat-surface-hover);
 }
 /* A scope count is a bold, muted number after the name, with no badge. */
 .scopes-count {
@@ -679,12 +778,25 @@ body {
   inset-inline-start: auto;
   inset-inline-end: 0;
 }
-[data-aat-top-item]:is(:hover, :has(:focus-visible)) > a {
+:where([data-aat-top-item]):is(:hover, :has(:focus-visible)) > a.aat-top-link {
   background-color: var(--aat-menu-pill);
   color: var(--aat-menu-hover-text);
 }
 
+/* ActiveAdminTheme.site_title_image: the logo fits the header row. */
+.aat-site-logo {
+  display: block;
+  width: auto;
+  max-height: 1.75rem;
+}
+
+/* A long top menu wraps into more rows, as in v3. The title and the header
+ * actions are centered beside them, and layout.js sets --aa-header-height to
+ * the header's height. One row is 39px; wrapped rows are 29px with 5px above
+ * and below. The border adds 1px. */
 #site-header {
+  height: auto;
+  min-height: 2.5rem;
   z-index: 30;
   gap: 0.75rem;
   padding: 0 0.625rem;
@@ -740,6 +852,32 @@ body {
   position: relative;
 }
 
+/* The menus repeat these for every item, so they are classes here, not utilities in the HTML.
+ * They stay in the layer of those utilities. */
+@layer utilities {
+  .aat-flyout-link {
+    @apply px-3 py-1.5 leading-snug no-underline text-(--aat-menu-text) hover:bg-(--aat-menu-item-hover) hover:text-(--aat-menu-hover-text);
+  }
+  .aat-flyout-link.selected {
+    @apply bg-(--aat-menu-item-hover);
+  }
+  .aat-drawer-list {
+    @apply mt-1 space-y-1 ms-1 ps-2 border-s-2 border-gray-100 dark:border-white/5;
+  }
+  .aat-drawer-link {
+    @apply p-2 rounded-md text-sm no-underline text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white;
+  }
+  .aat-drawer-list .aat-drawer-link {
+    @apply py-1.5;
+  }
+  .aat-drawer-link.selected {
+    @apply bg-gray-100 dark:bg-white/5 text-gray-900 dark:text-white;
+  }
+  .aat-drawer-toggle {
+    @apply p-2 text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white;
+  }
+}
+
 .aat-flyout {
   display: none;
   position: absolute;
@@ -777,6 +915,39 @@ body {
   #site-header,
   #page-header {
     padding-inline: 1rem;
+  }
+
+  #site-header > :not([data-aat-main-menu]) {
+    flex-shrink: 0;
+  }
+  /* The menu takes the free width; the spacer before the actions only matters below 768px, where the menu hides. */
+  #site-header > .grow {
+    flex-grow: 0;
+  }
+  #site-header > :is(h1, div) {
+    display: flex;
+    align-items: center;
+    min-height: 2.4375rem;
+  }
+  [data-aat-main-menu] {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  [data-aat-main-menu] > ul {
+    flex-wrap: wrap;
+    height: auto;
+  }
+  [data-aat-main-menu] > ul > li {
+    height: 2.4375rem;
+  }
+  [data-aat-main-menu] > ul > li > a {
+    white-space: nowrap;
+  }
+  [data-aat-main-menu][data-aat-wrapped] > ul {
+    padding-block: 0.3125rem;
+  }
+  [data-aat-main-menu][data-aat-wrapped] > ul > li {
+    height: 1.8125rem;
   }
 
   #page-header {

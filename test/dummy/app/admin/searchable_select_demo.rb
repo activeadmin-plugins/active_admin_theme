@@ -21,6 +21,11 @@ ActiveAdmin.register City do
   searchable_select_options order: :name, per_page: 20
   # One city a country, so a dependent select fills with a single option.
   searchable_select_options :capitals, scope: -> { City.where(id: City.group(:country_id).select("MIN(cities.id)")) }, order: :name
+  # No order: of its own, so the scope's order counts.
+  searchable_select_options :by_country, scope: -> { City.order(country_id: :desc) }, per_page: 4
+  # Five cities whose results carry attrs for their <option>.
+  searchable_select_options :with_attrs, scope: -> { City.where(id: City.order(:id).limit(5).select(:id)) }, order: :id,
+                                         additional_payload: ->(city) { {attrs: {"data-code" => "C#{city.id}", "data-payload" => {country_id: city.country_id}}} }
 end
 
 # Searches the country filter inside an OR grouping, as a filter plugin's
@@ -108,6 +113,44 @@ ActiveAdmin.register_page "Dependent lab" do
           f.input :customer, as: :searchable_select, url: "/admin/dependent_lab/bare_customers", min_chars: 0
         end
       end
+    end
+
+    # depends_keep_value, depends_empty_param, result attrs and the tom_select switches
+    # (test/searchable_select_switches_test.rb).
+    panel "Switches" do
+      active_admin_form_for Shipment.new, as: :keep, url: "#", html: {id: "lab-keep"} do |f|
+        f.inputs do
+          f.input :insured
+          f.input :city, as: :searchable_select, options_name: :with_attrs, depends_on: :insured, depends_param: "insured",
+                         load_all: true, depends_keep_value: true
+        end
+      end
+      active_admin_form_for Shipment.new, as: :empty, url: "#", html: {id: "lab-empty"} do |f|
+        f.inputs do
+          f.input :country, as: :searchable_select, min_chars: 0
+          f.input :city, as: :searchable_select, depends_on: :country_id, depends_empty_param: "q[country_id_null]", load_all: true
+        end
+      end
+      # The server lists the selected codecs first, in their saved order.
+      codecs = helpers.options_for_select([["Opus", 3], ["G711", 1], ["G729", 2], ["AMR", 4]], [3, 1])
+      text_node helpers.select_tag("codec_ids", codecs, multiple: true, id: "lab-sortable", data: {tom_select: {sortable: true}})
+      kinds = helpers.options_for_select([["Fraud", "fraud"], ["Other", "other"]], "other")
+      text_node helpers.select_tag("kind", kinds, include_blank: true, id: "lab-no-clear", data: {tom_select: {clear: false, search: false}})
+    end
+
+    # load_all selects that the page opens disabled, and a short select that takes new values.
+    panel "Disabled, and create" do
+      shipment = Shipment.new(country: Country.order(:id).first)
+      active_admin_form_for shipment, as: :held, url: "#", html: {id: "lab-held"} do |f|
+        f.inputs do
+          f.input :country, as: :searchable_select, min_chars: 0
+          f.input :city, as: :searchable_select, depends_on: :country_id, load_all: true, input_html: {disabled: true}
+          f.input :street, as: :searchable_select, load_all: true, url: "/admin/cities/with_attrs_options", input_html: {disabled: true}
+        end
+      end
+      text_node helpers.select_tag("tags", helpers.options_for_select(%w[gift bulk]), multiple: true, id: "lab-create", data: {tom_select: {create: true}})
+      text_node helpers.select_tag("tag", helpers.options_for_select(%w[gift bulk]), include_blank: true, id: "lab-create-one", data: {tom_select: {create: true}})
+      text_node helpers.select_tag("plain", helpers.options_for_select(%w[gift bulk]), multiple: true, id: "lab-multiple", data: {tom_select: true})
     end
 
     # Options as active_admin_filter_extensions renders its None and Present choices.

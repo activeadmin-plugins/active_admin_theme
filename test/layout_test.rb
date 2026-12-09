@@ -123,6 +123,21 @@ class LayoutTest < Minitest::Test
     assert_selector "[data-aat-sidebar]", visible: :visible
   end
 
+  def test_long_values_wrap_in_the_sidebar_and_scroll_in_the_main_column
+    visit "/admin/long_sidebar"
+    scrolls = ->(scope) { page.evaluate_script("[...document.querySelectorAll('#{scope} .attributes-table td')].some((td) => td.scrollWidth > td.clientWidth)") }
+    refute scrolls.("[data-aat-sidebar]")
+    assert scrolls.("[data-aat-page]")
+  end
+
+  def test_breadcrumb_links_of_a_block_look_like_the_generated_ones
+    style = "[...new Set([...document.querySelectorAll('nav[aria-label=breadcrumb] a')].map((a) => getComputedStyle(a).color + getComputedStyle(a).textDecorationLine))]"
+    visit "/admin/customers/1"
+    generated = page.evaluate_script(style)
+    visit "/admin/long_sidebar"
+    assert_equal generated, page.evaluate_script(style)
+  end
+
   def test_sidebar_tab_sits_against_the_sidebar_with_a_gap_before_the_page
     %w[/admin/customers /admin/customers/1 /admin/quiet_orders/1/edit].each do |path|
       visit path
@@ -202,6 +217,137 @@ class LayoutTest < Minitest::Test
     within("#purge-exports") { click_button "Cancel" }
     assert_no_selector "#purge-exports", visible: :visible
     assert_equal "sticky", page.evaluate_script("getComputedStyle(document.getElementById('page-header')).position")
+  end
+
+  def test_the_menus_ask_each_item_once_per_request
+    calls = Hash.new(0)
+    menu = ActiveAdmin.application.namespace(:admin).fetch_menu(:default)
+    shown = true
+    menu.add(id: "counted", label: "Counted", priority: 99) do |top|
+      top.add(id: "counted_group", label: "Group") do |group|
+        %w[a b c].each do |name|
+          group.add(id: "counted_#{name}", label: -> { calls["label #{name}"] += 1; "Counted #{name}" },
+                    url: -> { calls["url #{name}"] += 1; "/admin/customers?#{name}" }, if: -> { calls["if #{name}"] += 1; shown })
+        end
+      end
+    end
+    partials = Hash.new(0)
+    count = ->(event) { partials[File.basename(event.payload[:identifier])] += 1 }
+    visit "/admin/customers"
+    calls.clear
+    ActiveSupport::Notifications.subscribed(count, "render_partial.action_view") { visit "/admin/customers" }
+    assert_selector "[data-item-id='counted_a']", count: 2, visible: :all
+    assert_equal [1], calls.values.uniq
+    assert_equal 9, calls.size
+    assert_equal 1, partials["_menu_drawer.html.erb"]
+    assert_equal all("[data-aat-top-item]", visible: :all).size, partials["_menu_flyout.html.erb"]
+    # The answers last for one request.
+    shown = false
+    visit "/admin/customers"
+    assert_no_selector "[data-item-id='counted']", visible: :all
+  ensure
+    menu&.children&.delete("counted")
+  end
+
+  def test_only_a_page_with_an_index_table_pins_the_bars
+    page.current_window.resize_to(1280, 800)
+    positions = "['#page-header', '[data-aat-footer]'].map((bar) => getComputedStyle(document.querySelector(bar)).position)"
+    {"/admin/customers" => "sticky", "/admin/customers/1" => "static"}.each do |path, position|
+      visit path
+      assert_equal [position] * 2, page.evaluate_script(positions), path
+    end
+  end
+
+  # Chrome merges the subjects of all rules with :has(), so one wide subject
+  # makes every added element restyle the page: 25ms per searchable select.
+  def test_no_rule_with_has_ends_in_a_wide_subject
+    visit "/admin/customers"
+    selectors = page.evaluate_script(<<~JS)
+      (() => {
+        const found = []
+        const walk = (rules) => [...rules].forEach((rule) => {
+          if (rule.selectorText?.includes(":has(")) found.push(rule.selectorText)
+          if (rule.cssRules) walk(rule.cssRules)
+        })
+        ;[...document.styleSheets].forEach((sheet) => walk(sheet.cssRules))
+        return found
+      })()
+    JS
+    refute_empty selectors
+    group = /(?<group>\((?:[^()]|\g<group>)*\))/
+    wide = selectors.select do |selector|
+      after = selector.gsub(/:has#{group}/, "HAS").gsub(/:not#{group}/, "")
+      after.match?(/HAS.*[\s>+~](?:\*|:(?!where|is)[\w-]+|\[class[*^$|~]?=[^\]]*\])?\z/m) || after.match?(/HAS.*\[class\*=/m) ||
+        after.match?(/attributes-table.*HAS.*(?:tr|th|td)\b/m) || after.match?(/HAS[\s\S]*> a\z/)
+    end
+    assert_empty wide
+  end
+
+  def test_column_chooser_hides_columns_and_remembers_them
+    visit "/admin/menu_orders"
+    page.execute_script("localStorage.clear()")
+    visit "/admin/menu_orders"
+    click_button "Columns"
+    assert_equal %w[Reference Status Lines], all(".aat-column-chooser-menu label").map { |label| label.text.strip }
+    status = "Array.from(document.querySelector('.index-as-table > .data-table').rows).map((row) => row.cells[3].hidden)"
+    assert_equal [false], page.evaluate_script(status).uniq
+    within(".aat-column-chooser-menu") { uncheck "Status" }
+    assert_equal [true], page.evaluate_script(status).uniq
+    visit "/admin/menu_orders"
+    assert_equal [true], page.evaluate_script(status).uniq
+    click_button "Columns"
+    within(".aat-column-chooser-menu") { check "Status" }
+    assert_equal [false], page.evaluate_script(status).uniq
+    find("[data-test-page-header] h2").click
+    assert_no_selector ".aat-column-chooser-menu", visible: :visible
+  end
+
+  def test_column_chooser_is_off_by_default_and_an_index_can_override_it
+    visit "/admin/customers"
+    assert_selector "[data-aat-page]"
+    assert_no_selector ".aat-column-chooser"
+    ActiveAdminTheme.column_chooser = true
+    visit "/admin/customers"
+    assert_selector ".aat-column-chooser button[title='Columns'][aria-label='Columns'] svg"
+    visit "/admin/quiet_orders"
+    assert_selector "[data-aat-page]"
+    assert_no_selector ".aat-column-chooser"
+  ensure
+    ActiveAdminTheme.column_chooser = nil
+  end
+
+  def test_column_chooser_keeps_an_unsortable_id_and_tells_same_titles_apart
+    visit "/admin/chooser_orders"
+    page.execute_script("localStorage.clear()")
+    visit "/admin/chooser_orders"
+    assert_selector ".aat-columns .aat-column", count: 2
+    click_button "Columns"
+    assert_equal %w[Status Status Reference], all(".aat-column-chooser-menu label").map { |label| label.text.strip }
+    hidden = "Array.from(document.querySelector('.index-as-table > .data-table').rows[0].cells).map((cell) => cell.hidden)"
+    all(".aat-column-chooser-menu input")[1].uncheck
+    assert_equal [false, false, true, false], page.evaluate_script(hidden)
+    visit "/admin/chooser_orders"
+    assert_equal [false, false, true, false], page.evaluate_script(hidden)
+    click_button "Columns"
+    all(".aat-column-chooser-menu input")[0].uncheck
+    all(".aat-column-chooser-menu input")[1].check
+    visit "/admin/chooser_orders"
+    assert_equal [false, true, false, false], page.evaluate_script(hidden)
+  end
+
+  def test_column_chooser_items_take_clicks_on_a_scrolled_index
+    page.current_window.resize_to(1000, 700)
+    visit "/admin/menu_orders?flash=1"
+    page.execute_script("window.scrollTo({left: 100, top: 100, behavior: 'instant'})")
+    click_button "Columns"
+    hits = page.evaluate_script(<<~JS)
+      [...document.querySelectorAll(".aat-column-chooser-menu label")].map((label) => {
+        const box = label.getBoundingClientRect()
+        const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)
+        return label.contains(hit) ? label.textContent.trim() : String(hit.className)
+      })
+    JS
+    assert_equal %w[Reference Status Lines], hits
   end
 
   def test_index_table_header_sticks_under_the_top_bar

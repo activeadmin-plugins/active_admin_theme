@@ -22,6 +22,7 @@ module ActiveAdminTheme
   end
 end
 
+require "active_admin_theme/capybara"
 require "active_admin_theme/page_objects/selectors"
 require "active_admin_theme/page_objects/component"
 require "active_admin_theme/page_objects/main_menu"
@@ -29,6 +30,7 @@ require "active_admin_theme/page_objects/tabs"
 require "active_admin_theme/page_objects/sidebar"
 require "active_admin_theme/page_objects/searchable_select"
 require "active_admin_theme/page_objects/confirm_dialog"
+require "active_admin_theme/page_objects/batch_actions"
 require "active_admin_theme/page_objects/dropdown_menu"
 require "active_admin_theme/page_objects/secret_reveal"
 require "active_admin_theme/page_objects/lazy_load"

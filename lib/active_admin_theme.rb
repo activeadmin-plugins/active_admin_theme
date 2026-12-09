@@ -25,8 +25,11 @@ module ActiveAdminTheme
     active_admin_theme/tabs
     active_admin_theme/dropdown_menu
     active_admin_theme/table_crisscross
+    active_admin_theme/column_chooser
+    active_admin_theme/index_state
     active_admin_theme/searchable_select
     active_admin_theme/confirm_dialog
+    active_admin_theme/styled_confirm
     active_admin_theme/panel_toggle
     active_admin_theme/theme_toggle
   ].freeze
@@ -35,12 +38,26 @@ module ActiveAdminTheme
     # Page size of a searchable_select_options endpoint that declares no per_page:. Nil means 50.
     attr_accessor :searchable_select_per_page
 
+    # A select with fewer options than this shows no search box. Nil, the
+    # default, always shows it. Selects that load their options ignore it.
+    attr_accessor :searchable_select_search_min_options
+
+    # False lets the searchable_select_options endpoints write the session, so a
+    # search extends a session timeout. A reply that comes after a form submit
+    # can then put the old session cookie back and lose the flash.
+    attr_writer :searchable_select_skip_session
+
+    def searchable_select_skip_session
+      @searchable_select_skip_session.nil? ? true : @searchable_select_skip_session
+    end
+
     attr_writer :javascripts, :searchable_select_all, :searchable_select_min_chars, :sticky_table_header,
-      :row_click_selects
+      :row_click_selects, :column_chooser, :remember_index_state, :styled_confirm
     # nil keeps ActiveAdmin's "Powered by" footer; any of the three replaces it.
-    # footer_extra and site_title_link are a String, or a Proc run in the view.
-    # site_title_link false or nil leaves the title as plain text.
-    attr_accessor :footer_product_name, :footer_version, :footer_extra, :site_title_link
+    # footer_extra, site_title_link and site_title_image are a String, or a Proc run in the view.
+    # site_title_link false or nil leaves the title as plain text. site_title_image,
+    # a path or URL, shows a logo instead of the title text, which becomes its alt text.
+    attr_accessor :footer_product_name, :footer_version, :footer_extra, :site_title_link, :site_title_image
 
     def javascripts
       @javascripts ||= DEFAULT_JAVASCRIPTS.dup
@@ -62,6 +79,25 @@ module ActiveAdminTheme
     # ActiveAdmin 4. False keeps the v3 behavior: the click only highlights.
     def row_click_selects
       @row_click_selects.nil? ? true : @row_click_selects
+    end
+
+    # True when a `data-confirm` asks in a dialog with the confirm_dialog look.
+    # False keeps the browser's own.
+    def styled_confirm
+      @styled_confirm.nil? ? true : @styled_confirm
+    end
+
+    # True when every index table gets a "Columns" menu that hides columns.
+    # `index column_chooser:` overrides it for one index.
+    def column_chooser
+      @column_chooser.nil? ? false : @column_chooser
+    end
+
+    # True when an index remembers its filters, sort, scope and page size, and
+    # restores them on a visit to its bare path. `index remember_state:`
+    # overrides it for one index.
+    def remember_index_state
+      @remember_index_state.nil? ? false : @remember_index_state
     end
 
     # Characters to type before a searchable select asks its endpoint.

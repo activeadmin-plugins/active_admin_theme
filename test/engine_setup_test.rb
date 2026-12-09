@@ -4,6 +4,7 @@
 ENV["RAILS_ENV"] ||= "test"
 require_relative "dummy/config/environment"
 require "minitest/autorun"
+require "open3"
 require "tmpdir"
 require "rake"
 
@@ -29,6 +30,35 @@ class EngineSetupTest < Minitest::Test
 
   def test_propshaft_hosts_get_no_precompile_entries
     refute_includes Rails.application.config.assets.precompile, "active_admin_theme/layout.js"
+  end
+
+  # A bundler resolves the package name and an importmap needs a pin, so every import must satisfy both.
+  def test_modules_import_by_npm_name_with_a_pin
+    package = JSON.parse(File.read(ActiveAdminTheme::Engine.root.join("package.json"))).fetch("name")
+    imports = Dir[ActiveAdminTheme::Engine.root.join("app/javascript/**/*.js")].flat_map { |file| File.read(file).scan(/^import (?:.+ from )?"([^"]+)"/).flatten }.uniq
+    assert_includes imports, "#{package}/storage"
+    assert_empty imports.grep(%r{\A(?:\.|active_admin_theme/)})
+    imports.each { |name| assert ActiveAdmin.importmap.packages.key?(name), "#{name} has no pin" }
+    own = imports.select { |name| name.start_with?(package) }
+    own.each { |name| assert_equal "#{name.sub(package, "active_admin_theme")}.js", ActiveAdmin.importmap.packages.fetch(name).path }
+  end
+
+  # A jsbundling host imports the npm package, where importmap names do not resolve.
+  def test_esbuild_bundles_every_module_of_the_npm_package
+    root = ActiveAdminTheme::Engine.root
+    package = JSON.parse(File.read(root.join("package.json"))).fetch("name")
+    node_modules = root.join("test/dummy/node_modules")
+    names = Dir[root.join("app/javascript/active_admin_theme/*.js")].map { |file| File.basename(file, ".js") }
+    Dir.mktmpdir do |dir|
+      copy = File.join(dir, "node_modules", package)
+      FileUtils.mkdir_p(File.join(copy, "app"))
+      FileUtils.cp(root.join("package.json"), copy)
+      FileUtils.cp_r(root.join("app/javascript"), File.join(copy, "app"))
+      File.write(File.join(dir, "entry.js"), names.map { |name| %(import "#{package}/#{name}"\n) }.join)
+      output, status = Open3.capture2e({"NODE_PATH" => node_modules.to_s}, node_modules.join(".bin/esbuild").to_s,
+        "entry.js", "--bundle", "--outfile=out.js", chdir: dir)
+      assert status.success?, output
+    end
   end
 
   def test_confirm_dialog_loads_by_default

@@ -189,6 +189,18 @@ class PageObjectsTest < PageObjectsTestCase
     assert Pages::Dashboard.new.tap(&:load).has_no_sidebar?
   end
 
+  # rack_test does not match a selector's ancestors outside the scope.
+  def test_sidebar_panels_under_rack_test
+    Capybara.using_driver(:rack_test) do
+      show = Pages::CustomerShow.new
+      show.load(id: Customer.first.id)
+      assert_equal "Sidebar content shows inside a panel.", show.sidebar.panel("Help").body.text
+      assert show.sidebar.has_panel?("Help")
+      refute show.sidebar.has_no_panel?("Help", wait: 0)
+      assert show.sidebar.has_no_panel?("Filters")
+    end
+  end
+
   def test_sidebar_collapses_and_expands
     index = Pages::CustomerIndex.new
     index.load

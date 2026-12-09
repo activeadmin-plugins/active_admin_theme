@@ -13,7 +13,7 @@ Theme 4 needs ActiveAdmin 4 (`>= 4.0.0.beta23`) and Ruby 3.3 or newer. To upgrad
 
 | ActiveAdmin | Theme | Install | Docs |
 | --- | --- | --- | --- |
-| 4 | 4.0.0.beta3 | `gem "active_admin_theme", github: "activeadmin-plugins/active_admin_theme", tag: "v4.0.0.beta3"` | this README |
+| 4 | 4.0.0.beta4 | `gem "active_admin_theme", github: "activeadmin-plugins/active_admin_theme", tag: "v4.0.0.beta4"` | this README |
 | 3 | 3.3.0, maintained on the [`3.x`](https://github.com/activeadmin-plugins/active_admin_theme/tree/3.x) branch | `gem "active_admin_theme", "~> 3.3"` (RubyGems) | [v3.3.0 README](https://github.com/activeadmin-plugins/active_admin_theme/blob/v3.3.0/README.md) |
 
 ## Screenshots
@@ -41,7 +41,7 @@ Pages of the demo app in `test/dummy`. `bundle exec rake screenshots` regenerate
 Theme 4 is in beta and not on RubyGems yet, so install it from its GitHub tag:
 
 ```ruby
-gem "active_admin_theme", github: "activeadmin-plugins/active_admin_theme", tag: "v4.0.0.beta3"
+gem "active_admin_theme", github: "activeadmin-plugins/active_admin_theme", tag: "v4.0.0.beta4"
 ```
 
 The gem requires `active_admin` first, so its views and partials win over ActiveAdmin's own. Do not reorder that.
@@ -132,8 +132,11 @@ ActiveAdmin pages import the modules listed in `ActiveAdminTheme.javascripts`. W
   active_admin_theme/tabs
   active_admin_theme/dropdown_menu
   active_admin_theme/table_crisscross
+  active_admin_theme/column_chooser
+  active_admin_theme/index_state
   active_admin_theme/searchable_select
   active_admin_theme/confirm_dialog
+  active_admin_theme/styled_confirm
   active_admin_theme/panel_toggle
   active_admin_theme/theme_toggle
 ]
@@ -169,12 +172,12 @@ end
 A host partial with the same path overrides the theme's. Copy the partial from the gem into your app's `app/views/active_admin/` and edit it. The theme's partials are:
 
 - `_header_leading`: the menu button and the site title.
-- `_header_navigation`: the top menu.
-- `_main_navigation`: the mobile drawer menu.
+- `_header_navigation`: the top menu. A copy made before 4.0.0.beta4 needs the `aat-top-link` class on the links that open a submenu, for their highlight.
+- `_main_navigation`: the mobile drawer menu. Keep `data-aat-index-table` on `#main-menu` as the theme's partial sets it: a wide index table needs it.
 - `_header_actions`: the right end of the header. In order: the dark mode switch, the server clock, `_header_links`, the current user, and the logout icon.
 - `_header_links`: empty. Override it to add your own links between the clock and the current user.
 - `_page_heading`, `_breadcrumbs`, `_page_title`: the breadcrumbs and the page title, on one row of the dark title band. A host copy must keep light text there: use `--aat-titlebar-text` and `--aat-titlebar-muted`.
-- `_page_content`: the grid that holds the sidebar and the page, and the tab that collapses the sidebar.
+- `_page_content`: the grid that holds the sidebar and the page, and the tab that collapses the sidebar. Keep `data-aat-index-table` on `[data-aat-page]` too.
 - `_sidebar`.
 - `_flash_messages`: the flash bands under the title band.
 - `_page_banner`: empty. Override it to show a band under the flashes on every logged-in page, such as the environment name. The login pages leave it out.
@@ -185,6 +188,10 @@ The index footer is one line under the table: per page, page links, the count, a
 ActiveAdmin renders these partials from its own layout once it has the layout hooks ([activeadmin/activeadmin#9149](https://github.com/activeadmin/activeadmin/pull/9149) to [#9152](https://github.com/activeadmin/activeadmin/pull/9152)). Until then, the theme also ships copies of the layout, `_site_header`, `_page_header`, and `_html_head` in `app/views_compat` that render the same partials. The engine adds that directory to the view paths only when the installed ActiveAdmin lacks the hooks, so override the small partials above rather than those copies.
 
 A host Arbre component with the same builder method name replaces the theme's, as long as it loads after the theme's. Components in `app/admin_components` (or any file loaded in a `to_prepare` block) do.
+
+### `:has()` in your own CSS
+
+Chrome merges the targets of all `:has()` rules on a page. A rule such as `.box:has(.x) > *`, `> :not(.y)`, `> [class*="z"]` or `> div` therefore restyles many elements each time a script adds one, and a page with many searchable selects loads slowly. End these rules in a class: `.box:has(.x) > .box-title`.
 
 ## Colors
 
@@ -366,7 +373,10 @@ The dialog has a title bar. Its buttons sit at the left, the confirm button firs
 Field types are `:string`, `:text`, `:number`, `:date`, `:select`, and `:boolean`. More options:
 
 - `scope:` nests every field name, so `reason` becomes `reject[reason]`, and `meta[source]` becomes `reject[meta][source]`.
-- A select field takes `multiple: true`. It sends `name[]`, and `value:` is an array of the selected values.
+- A select field takes `multiple: true`. It sends `name[]`, and `value:` is an array of the selected values. `include_blank: false` drops the empty first option.
+- A number field takes decimals; `input_html: {step: 1}` limits it to whole numbers.
+- A boolean field sends `"1"` when ticked and `"0"` when not. `checked_value:` and `unchecked_value:` change them, and `unchecked_value: nil` sends nothing.
+- `form_html:` adds attributes to the dialog's form.
 - A field takes `input_html:`, attributes for its control, such as `{min: 0, step: "0.01"}` or `{maxlength: 20}`. The attributes the component sets, such as `name` and `id`, win, and `class` is joined.
 - `params:` adds hidden fields. Nested hashes and arrays become Rails' bracketed names.
 - `class:` adds classes to the button, and `trigger_html:` other attributes. Inside the action items the button looks like the other action items.
@@ -393,6 +403,76 @@ document.addEventListener("aat:confirm-dialog:open", ({detail: {dialog, trigger}
   dialog.querySelector("[name=reason]").value = trigger.dataset.reason
 })
 ```
+
+### Batch action forms
+
+ActiveAdmin 4 dropped the `form:` option of `batch_action`, which asked for values in a dialog before the action ran. The theme brings it back in the ActiveAdmin 3 format, so these actions need no change:
+
+```ruby
+batch_action :flag, confirm: "Flag the selected orders?", form: {
+  "Reason" => :text,
+  notes: :textarea,
+  count: :number,
+  due_on: :datepicker,
+  notify: :checkbox,
+  kind: [["Fraud", "fraud"], ["Other", "other"]]
+} do |ids, inputs|
+  # inputs => {"Reason" => "Spam", "notes" => "", "count" => "3", "due_on" => "2026-12-24", "notify" => "on", "kind" => "fraud"}
+end
+
+batch_action :set_status, form: -> { {status: Order::STATUSES} } do |ids, inputs|
+end
+```
+
+The fields open in a `confirm_dialog`. Its title is the `confirm:` text, as in ActiveAdmin 3, or the menu item's label without one. The types are `text`, `number`, `textarea`, `datepicker` (a native date input that sends `YYYY-MM-DD`) and `checkbox`, plus an Array for a select with no blank option. As in ActiveAdmin 3, each key is both the input name and the label with its first letter capitalized, a ticked checkbox sends `"on"` and an unticked one sends nothing. `inputs` has indifferent access and holds only the keys of `form:`, so a field that a script adds to the dialog is dropped. A declared field that a script renames to `key[]` is kept under that name, and `params[:batch_action_inputs]` has the unfiltered JSON. A Proc runs in the view, and again after the submit to name the keys. ActiveAdmin 4's own batch script submits the dialog, so `partial:` actions keep working beside these.
+
+ActiveAdmin 4 sends one value per field name. With the theme's script, a `multiple` select or a field named `x[]` sends an array, in a `form:` dialog and in a `partial:` one with `data-batch-action-form`. The key is the field name as written, so a `confirm_dialog` field `{name: :tags, as: :select, multiple: true}` arrives as `inputs["tags[]"]`. With nothing selected, the key is missing. In specs, pass an array: `batch_actions.apply("Tag Selected", with: {"Tags" => ["Gift", "Bulk"]})`.
+
+The dialog opens from the `active_admin_theme/confirm_dialog` script, which loads by default. Before it opens, the menu item dispatches a bubbling, cancelable `aat:batch-form:open` event with `detail` `{action, ids, dialog, open}`. To check the selection on the server first, cancel the event and call `open()` once the check passes:
+
+```js
+document.addEventListener("aat:batch-form:open", async (event) => {
+  if (event.detail.action !== "flag") return
+  event.preventDefault()
+  const response = await fetch(`${location.pathname}/flag_validation?selected_ids=${event.detail.ids.join(",")}`)
+  if (response.ok) event.detail.open()
+})
+```
+
+After it opens, the dialog dispatches `aat:confirm-dialog:open` with `detail` `{dialog, trigger}`, where `trigger.dataset.action` names the batch action.
+
+### Styled confirm
+
+A `data-confirm` on a link, button, form or batch action asks in a dialog with the `confirm_dialog` look instead of the browser's own. **Confirm** has the focus; **Cancel**, Escape and a click outside mean no. The button texts come from `active_admin_theme.confirm_dialog.*`. To keep the browser's dialog:
+
+```ruby
+ActiveAdminTheme.styled_confirm = false
+```
+
+The default script `active_admin_theme/styled_confirm` replaces `Rails.confirm`. rails-ujs needs an answer at once, so a click first gets `false`, and **Confirm** repeats it. A `confirm:complete` listener therefore sees `false` when the dialog opens and `true` after **Confirm**. Code that calls `window.confirm` itself is not affected. If your app sets its own `Rails.confirm`, turn the setting off.
+
+In specs, `accept_confirm` and `dismiss_confirm` need the theme's Capybara support, which answers the dialog. The [page objects](#page-objects) load it. Without them, require it in your spec helper, and existing specs need no change:
+
+```ruby
+require "active_admin_theme/capybara"
+```
+
+For code that calls `window.confirm`, pass `styled: false`: `accept_confirm(styled: false) { click_button "Export" }`. The block may visit the page first. Two limits apply:
+
+- If the session is on a page with the styled dialog and the block visits a page without it, pass `styled: false`.
+- With Cuprite, a block that starts on a page without the styled dialog and ends in one leaves Cuprite's own answer unused until the session resets. A later `window.confirm` outside `accept_confirm` gets that answer, without Cuprite's warning.
+
+### `ActiveAdmin.ModalDialog`
+
+The opt-in `active_admin_theme/modal_dialog` script brings back ActiveAdmin 3's `ActiveAdmin.ModalDialog(message, inputs, callback)`, which ActiveAdmin 4 dropped with jQuery UI. Add it to `ActiveAdminTheme.javascripts`. It sets `window.ActiveAdmin.ModalDialog` and is also the module's default export.
+
+```js
+ActiveAdmin.ModalDialog("Complete order?", {"Billing Cycles": "number", Period: [["Month", "1m"], ["Year", "1y"]], Refill: "checkbox"}, (inputs) => {
+  // inputs => {"Billing Cycles": "3", "Period": "1y", "Refill": "on"}
+})
+```
+
+The input types are those of [batch action forms](#batch-action-forms), and `{}` asks for confirmation only. The dialog has the `confirm_dialog` look, with **Confirm** and **Cancel** buttons. It is removed when it closes, and the function returns its form. Before and after it opens, the form dispatches bubbling `aat:modal-dialog:before-open` and `aat:modal-dialog:open` events with `detail` `{form, title}`. With jQuery on the page, `body` also gets ActiveAdmin 3's `modal_dialog:before_open` and `modal_dialog:after_open` jQuery events, with the form as their argument.
 
 ### `lazy_load`
 
@@ -525,6 +605,49 @@ ActiveAdminTheme.row_click_selects = false
 
 The setting needs the `active_admin_theme/table_crisscross` script, which is on by default.
 
+### Columns chooser
+
+A columns button, an icon at the right of the table toolbar, opens a menu that hides index columns, and the browser remembers the choice for each index in [browser storage](#browser-storage). The selection column, the id column and columns without a title always show. It is off by default. To turn it on for every index, set this in an initializer:
+
+```ruby
+ActiveAdminTheme.column_chooser = true
+```
+
+The `column_chooser:` option of `index` turns it on or off for one index:
+
+```ruby
+index column_chooser: true do
+  # columns
+end
+```
+
+The button's tooltip and accessible name, "Columns", come from `active_admin_theme.column_chooser.label` in your locale files.
+
+### Remembered index state
+
+An index can remember its filters, sort, scope and page size, and restore them when you come back to its bare path, such as from the menu. It is off by default. To turn it on for every index, set this in an initializer:
+
+```ruby
+ActiveAdminTheme.remember_index_state = true
+```
+
+The `remember_state:` option of `index` turns it on or off for one index. **Clear Filters** also clears the saved filters. A page that shows flash messages, such as the index after a delete, neither restores nor saves, because the restore would reload the page and lose the messages.
+
+### Browser storage
+
+The columns chooser and the remembered index state keep their data in `localStorage`, under keys that start with `aat:`. To keep it elsewhere, such as on the server for each user, set `window.ActiveAdminTheme.storage` before the theme's scripts run: put the script in the page head, or put its module first in `ActiveAdminTheme.javascripts`. The object needs `get(key)`, `set(key, value)` and `remove(key)`. Values are strings, and each method may return a Promise.
+
+```js
+window.ActiveAdminTheme = {
+  ...window.ActiveAdminTheme,
+  storage: {
+    get: (key) => fetch(`/admin/preferences/${encodeURIComponent(key)}`).then((response) => response.ok ? response.text() : null),
+    set: (key, value) => fetch(`/admin/preferences/${encodeURIComponent(key)}`, {method: "PUT", body: value, headers: {"X-CSRF-Token": csrfToken}}),
+    remove: (key) => fetch(`/admin/preferences/${encodeURIComponent(key)}`, {method: "DELETE", headers: {"X-CSRF-Token": csrfToken}})
+  }
+}
+```
+
 ### Sticky first column
 
 Add the `with-sticky-rows` class to a wide table, and its first column stays in place while the table scrolls sideways:
@@ -577,6 +700,17 @@ f.input :kind, as: :select, include_blank: "None", tom_select: {allowEmptyOption
 f.input :tags, as: :select, multiple: true, tom_select: {addPlugins: ["checkbox_options"], removePlugins: ["remove_button"]}
 ```
 
+The hash also takes three switches of the theme's own:
+
+- `sortable: true` lets you drag the items of a multiple select. The form sends the values in the order of the items, and on page load the items follow the order of the selected options, so list the saved order first. It uses Tom Select's `drag_drop` plugin, which needs no jQuery; touch screens may not drag.
+- `clear: false` drops the remove button of a single select.
+- `search: false` drops the search box.
+
+```ruby
+f.input :codec_ids, as: :select, multiple: true, collection: codecs_in_saved_order, tom_select: {sortable: true}
+f.input :kind, as: :select, collection: kinds, tom_select: {clear: false, search: false}
+```
+
 The option renders the `data-tom-select` attribute, which you can also write yourself: `"false"`, `"true"` or the settings as JSON.
 
 ```ruby
@@ -588,6 +722,7 @@ select_tag :color, options_for_select(colors), data: {tom_select: {create: true}
 ```ruby
 ActiveAdminTheme.searchable_select_all = true # upgrade every select
 ActiveAdminTheme.searchable_select_min_chars = 3 # characters to type before an AJAX select searches
+ActiveAdminTheme.searchable_select_search_min_options = 5 # fewer options show no search box; nil (default) always shows it, and so does create: true
 ```
 
 The texts come from I18n, with these defaults:
@@ -597,6 +732,7 @@ en:
   active_admin_theme:
     searchable_select:
       any: "Any"
+      form_placeholder: "" # shown in empty form selects that have no placeholder of their own
       no_results: "No results matched"
       type_to_search: "Type %{count} chars to search..."
       loading: "Loading..."
@@ -628,13 +764,15 @@ By default it searches once three characters are typed, loads the next page as t
 | Option | Example | Meaning |
 | --- | --- | --- |
 | `min_chars:` | `min_chars: 0` | Characters to type before searching. With 0 the first page loads when the select gets focus. |
-| `load_all:` | `load_all: true` | Fetch every page up front and filter in the browser. For small collections. |
+| `load_all:` | `load_all: true` | Fetch every page up front and filter in the browser. For small collections. A select that the page opens disabled fetches when it is enabled. |
 | `per_page:` | `per_page: 20` | Page size to ask the endpoint for. |
 | `placeholder:` | `placeholder: "Search customers"` | Text shown while nothing is selected. |
 | `depends_on:` | `depends_on: :country_id` | The input this select depends on: `:country_id` in a form, `:country_id_eq` in a filter. An array names several parents: `depends_on: %i[country_id insured]`. |
 | `depends_param:` | `depends_param: "q[region_id_eq]"` | Query param that carries the parent's value, `q[<depends_on>_eq]` by default. With several parents, a Hash of parent to param: `depends_param: {country_id: "q[country_id_in]", insured: "insured"}`. A String raises `ArgumentError`. |
 | `depends_placeholder:` | `depends_placeholder: "Select a country first"` | Text shown while the parent is empty. |
 | `depends_optional:` | `depends_optional: true` | The select works with an empty parent, which sends nothing, instead of waiting for it. |
+| `depends_empty_param:` | `depends_empty_param: "q[country_id_null]"` | The select works with an empty parent, and sends this param as `true` instead. With several parents, a Hash of parent to param. |
+| `depends_keep_value:` | `depends_keep_value: true` | When the parent changes, the select keeps its value if the new options still have it. Needs `load_all: true`. |
 | `auto_select_single:` | `auto_select_single: true` | With `load_all:`, selects the option when the endpoint offers only one and nothing is selected. |
 | `resource:` | `resource: Account` | Model or ActiveAdmin resource that has the endpoint, when the input is not an association. |
 | `options_name:` | `options_name: :external_id` | Which `searchable_select_options` of the resource to use, `:all` by default. |
@@ -682,10 +820,18 @@ end
 | `search:` | The model's `search(term)` class method or scope when it has one, else `<label column>_cont` | `search: :name_or_email_cont` or `search: ->(scope, term) { scope.search_by_name(term) }` |
 | `allow_empty_search:` | `true` | `allow_empty_search: false`: a blank term returns nothing |
 | `value:` | `:id` | `value: :external_id`, or a lambda taking the record. An input cannot show the selected record of a lambda. |
-| `order:` | Primary key, descending | `order: :name` or `order: ->(scope) { scope.order(:position) }` |
+| `order:` | The order of `scope:`, else primary key, descending | `order: :name` or `order: ->(scope) { scope.order(:position) }` |
 | `per_page:` | `50`, or `ActiveAdminTheme.searchable_select_per_page` when set | `per_page: 25` |
 | `id_search:` | off | `id_search: true` finds `id:123`; `id_search: "#"` finds `#123` |
 | `additional_payload:` | none | `additional_payload: ->(customer) { {email: customer.email} }` |
+
+A payload key `attrs`, a Hash of attribute name to value, becomes attributes of the `<option>` that a pick adds, so page scripts can read them from the selected option. A value that is not a String is written as JSON: `additional_payload: ->(address) { {attrs: {"data-payload" => {kind: address.kind}}} }`.
+
+The endpoint does not write the session, so a reply that comes after a form submit cannot put the old session cookie back and lose the flash. As a side effect, searching does not extend a session timeout such as Devise's `:timeoutable`; a page load or a submit still does. Session changes made in your own callbacks during an options request are lost too. To write the session again:
+
+```ruby
+ActiveAdminTheme.searchable_select_skip_session = false
+```
 
 Lambdas run in the resource controller. An unknown option raises `ArgumentError` that names the known ones. The request's `per_page` overrides the page size up to 500, or up to the declared `per_page:` when that is larger. `ActiveAdminTheme.searchable_select_per_page = 30` sets the page size of endpoints that declare no `per_page:`.
 
@@ -719,9 +865,13 @@ This is the shape of activeadmin-searchable_select and select2, except that acti
 | `active_admin_theme/layout` | on | Collapsible sidebar |
 | `active_admin_theme/server_clock` | on | Header clock |
 | `active_admin_theme/table_crisscross` | on | Row and column highlight on a cell click |
-| `active_admin_theme/confirm_dialog` | on | Focus and validation for `confirm_dialog` |
+| `active_admin_theme/column_chooser` | on | The columns menu, where `column_chooser` turns it on |
+| `active_admin_theme/index_state` | on | Remembered index state, where `remember_index_state` turns it on |
+| `active_admin_theme/confirm_dialog` | on | Focus and validation for `confirm_dialog`, and opening batch action forms |
+| `active_admin_theme/styled_confirm` | on | `data-confirm` asks in a dialog with the `confirm_dialog` look |
 | `active_admin_theme/secret_reveal` | off | `secret_reveal` |
 | `active_admin_theme/lazy_load` | off | `lazy_load` |
+| `active_admin_theme/modal_dialog` | off | `ActiveAdmin.ModalDialog` |
 | `active_admin_theme/panel_toggle` | on | `collapsible: true` on `panel` |
 | `active_admin_theme/theme_toggle` | on | The dark mode switch cycles auto, light and dark |
 | `active_admin_theme/tabs` | on | Opens a tab from the URL hash |
@@ -748,6 +898,14 @@ The site title is plain text. To make it a link, set a path, or a Proc that runs
 ActiveAdminTheme.site_title_link = "/admin"
 ActiveAdminTheme.site_title_link = -> { admin_root_path }
 ```
+
+ActiveAdmin 4 dropped `config.site_title_image`. To show a logo instead of the title text, set a path or URL, or a Proc that runs in the view. The title becomes the image's alt text, the image keeps ActiveAdmin 3's id `site_title_image`, and `site_title_link` links it as it links the text:
+
+```ruby
+ActiveAdminTheme.site_title_image = "/images/logo.png"
+```
+
+The logo fits the header row, up to 28 pixels high. When the top menu does not fit in one row, it wraps into more rows, as in theme 3, and the header actions stay at the right end of the first row. The page content, the sticky table header and the dropdowns follow the taller header.
 
 ## Footer
 
@@ -786,6 +944,7 @@ The sections of active_admin_page_objects then work on theme pages. Their README
 - `flashes` also takes `:warning`. The theme renders every flash type, while ActiveAdmin 4 drops all but `notice`, `alert` and `error`. For another type your app sets, call `ActiveAdminTheme::PageObjects.register_flash_type(:info)` in your spec helper; an unregistered type still raises `ArgumentError`.
 - `attributes_table.secret(key)` and `row.secret(key)` return the cell's `SecretReveal`. `has_secret_mask?(key, mask = nil)`, `has_secret_value?(key, value)` and their `has_no_` forms wait as Capybara does.
 - A panel answers `collapsible?` and `expanded?`, and `expand`, `collapse` and `toggle` drive a `collapsible: true` panel. `body` waits for a visible body, so call `expand` first on a collapsed panel.
+- `batch_actions.apply(label, with: {"Reason" => "Spam", "Notify" => true})` runs a batch action with a `form:`: it opens the dialog, fills it by label as `ConfirmDialog#fill` does, and confirms it. `batch_actions.form_dialog(label)` opens the dialog and returns its `ConfirmDialog`.
 - The header has no user menu, so `user_menu_button` is never found. Pages get `current_user`, `logout_link`, `server_clock`, `main_menu_button` and `sidebar_toggle` instead.
 
 ```ruby
