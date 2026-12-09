@@ -177,6 +177,15 @@ class LayoutTest < Minitest::Test
     assert_operator page.evaluate_script("(w => w.scrollWidth - w.clientWidth)(document.querySelector('.index-as-table'))"), :>, 0
   end
 
+  def test_a_bar_with_a_side_margin_does_not_widen_an_index_that_fits
+    page.current_window.resize_to(1440, 900)
+    visit "/admin/quiet_orders"
+    page.execute_script("document.querySelector('[data-aat-footer]').style.marginInline = '2rem'")
+    width = page.evaluate_script("document.documentElement.clientWidth")
+    assert_equal width, page.evaluate_script("document.documentElement.scrollWidth")
+    assert_in_delta width - 32, page.evaluate_script("document.querySelector('[data-aat-footer]').getBoundingClientRect().right"), 1
+  end
+
   def test_wide_table_outside_an_index_keeps_its_own_scroll
     page.current_window.resize_to(1100, 800)
     visit "/admin/components"

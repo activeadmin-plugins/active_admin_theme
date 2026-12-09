@@ -201,7 +201,8 @@
     position: sticky;
     inset-inline-start: 0;
     z-index: 10;
-    width: var(--aat-viewport-width, 100vw);
+    /* Not width: a bar's own margin, such as an app footer's, would widen the page. */
+    max-width: var(--aat-viewport-width, 100vw);
   }
   #page-header:is([data-aat-index-table] ~ *, [data-aat-index-table] ~ div > *) {
     z-index: 20;
