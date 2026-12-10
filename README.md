@@ -13,7 +13,7 @@ Theme 4 needs ActiveAdmin 4 (`>= 4.0.0.beta23`) and Ruby 3.3 or newer. To upgrad
 
 | ActiveAdmin | Theme | Install | Docs |
 | --- | --- | --- | --- |
-| 4 | 4.0.0.beta5 | `gem "active_admin_theme", github: "activeadmin-plugins/active_admin_theme", tag: "v4.0.0.beta5"` | this README |
+| 4 | 4.0.0.beta6 | `gem "active_admin_theme", github: "activeadmin-plugins/active_admin_theme", tag: "v4.0.0.beta6"` | this README |
 | 3 | 3.3.0, maintained on the [`3.x`](https://github.com/activeadmin-plugins/active_admin_theme/tree/3.x) branch | `gem "active_admin_theme", "~> 3.3"` (RubyGems) | [v3.3.0 README](https://github.com/activeadmin-plugins/active_admin_theme/blob/v3.3.0/README.md) |
 
 ## Screenshots
@@ -41,7 +41,7 @@ Pages of the demo app in `test/dummy`. `bundle exec rake screenshots` regenerate
 Theme 4 is in beta and not on RubyGems yet, so install it from its GitHub tag:
 
 ```ruby
-gem "active_admin_theme", github: "activeadmin-plugins/active_admin_theme", tag: "v4.0.0.beta5"
+gem "active_admin_theme", github: "activeadmin-plugins/active_admin_theme", tag: "v4.0.0.beta6"
 ```
 
 The gem requires `active_admin` first, so its views and partials win over ActiveAdmin's own. Do not reorder that.
