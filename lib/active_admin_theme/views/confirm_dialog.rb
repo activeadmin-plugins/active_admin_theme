@@ -57,8 +57,8 @@ module ActiveAdminTheme
               build_hidden_inputs(options) unless get
               build_params(options[:params]) if options[:params].present?
               h2 options.fetch(:title), id: "#{dialog_id}-title", class: "aat-confirm-title"
-              para options[:message], id: "#{dialog_id}-message", class: "aat-confirm-message" if options[:message]
               body = div(class: "aat-confirm-body") do
+                para options[:message], id: "#{dialog_id}-message", class: "aat-confirm-message" if options[:message]
                 Array(options[:fields]).each { |field| build_field(dialog_id, field, options[:scope]) }
               end
               div class: "aat-confirm-actions" do

@@ -12,6 +12,9 @@
 // A `remote_form:` dialog posts the keys to its form action on each open, shows
 // the fields it returns and then dispatches "aat:batch-form:load" with detail
 // { action, ids, dialog }. Its fields reach the batch action as nested JSON.
+
+import { markEdges } from "@activeadmin-plugins/active_admin_theme/dialog"
+
 const FOCUSABLE = [
   "a[href]", "area[href]", "button:not([disabled])", "input:not([type=hidden]):not([disabled])",
   "select:not([disabled])", "textarea:not([disabled])", "summary", "iframe", "[contenteditable]:not([contenteditable=false])",
@@ -50,6 +53,7 @@ const opened = (dialog, trigger) => {
   setTimeout(() => {
     // Listeners may fill or add fields, so the event goes out before the focus moves.
     dialog.dispatchEvent(new CustomEvent("aat:confirm-dialog:open", { bubbles: true, detail: { dialog, trigger } }))
+    markEdges(dialog.querySelector("form"))
     const first = dialog.querySelector(".aat-confirm-body :is(input, select, textarea):not([type=hidden])") || dialog.querySelector(".aat-confirm-cancel")
     first.focus()
   })
@@ -76,7 +80,7 @@ document.addEventListener("click", (event) => {
     if (menu) window.FlowbiteInstances?.getInstance("Dropdown", menu.id)?.hide()
     window.FlowbiteInstances.getInstance("Modal", dialog.id).show()
     opened(dialog, item)
-    markEdges(dialog.querySelector("form[data-batch-action-form]"))
+    markEdges(dialog.querySelector("form"))
     if (form) loadFields(form, { action: item.dataset.action, ids, dialog })
   }
   const detail = { action: item.dataset.action, ids, dialog, open, remote: !!form, url: form?.dataset.aatRemoteForm }
@@ -157,22 +161,6 @@ const setBusy = (form, busy) => {
 }
 
 // A message above the fields, or in place of them when there are none.
-// Marks the edges of a batch form's body that have more fields past them.
-const markEdges = (form) => {
-  const body = form?.querySelector(":scope > .aat-confirm-body")
-  if (!body) return
-  const below = body.scrollHeight - body.clientHeight - body.scrollTop
-  form.toggleAttribute("data-aat-more-above", body.scrollTop > 1)
-  form.toggleAttribute("data-aat-more-below", below > 1)
-}
-
-document.addEventListener("scroll", (event) => {
-  if (event.target.matches?.("form[data-batch-action-form] > .aat-confirm-body")) markEdges(event.target.parentElement)
-}, true)
-window.addEventListener("resize", () => {
-  document.querySelectorAll(".aat-confirm-modal.flex form[data-batch-action-form]").forEach(markEdges)
-})
-
 const showError = (form, text, retry) => {
   const body = form.querySelector(".aat-confirm-body")
   body.querySelector(".aat-batch-form-error")?.remove()

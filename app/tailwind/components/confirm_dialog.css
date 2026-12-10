@@ -30,9 +30,9 @@ body.dark:has(.aat-confirm-modal.flex) > .bg-gray-900\/50 {
 }
 
 .aat-confirm-panel {
+  --aat-confirm-width: 28rem;
   margin: auto;
   width: 100%;
-  max-width: 28rem;
   color: var(--aat-text);
   background-color: var(--aat-surface);
   border: 1px solid var(--aat-border);
@@ -56,7 +56,6 @@ body.dark:has(.aat-confirm-modal.flex) > .bg-gray-900\/50 {
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
-.aat-confirm-message,
 .aat-confirm-body {
   padding-inline: 0.9375rem;
   font-size: var(--aat-font-size);
@@ -171,14 +170,10 @@ body.dark:has(.aat-confirm-modal.flex) > .bg-gray-900\/50 {
 .aat-batch-form-fields .inline-errors {
   color: var(--aat-text-danger);
 }
-/* batch_action dialog: :wide and :fit. The modal's padding keeps both inside the window. */
-.aat-confirm-panel-wide {
-  max-width: 64rem;
-}
-.aat-confirm-panel-fit {
-  width: fit-content;
-  min-width: min(28rem, 100%);
-  max-width: 100%;
+/* The select's arrow sits 12px from its right edge: keep the text clear of it,
+   so a dialog: :fit dialog also counts the arrow in its width. */
+.aat-confirm-panel select:not([multiple]) {
+  padding-right: 2rem;
 }
 /* In a wide dialog, a record's fields sit side by side. */
 .aat-confirm-panel-wide .aat-batch-form-record > ol {
@@ -187,20 +182,37 @@ body.dark:has(.aat-confirm-modal.flex) > .bg-gray-900\/50 {
   column-gap: 0.75rem;
 }
 
-/* A batch form can hold more fields than the window: the title and the
-   buttons stay in view, the fields scroll, and a shadow marks the edge that
-   has more fields past it (confirm_dialog.js sets the data attributes). */
-.aat-confirm-panel:has(> form[data-batch-action-form]) {
+/* Every dialog stays inside the visible window (dvh and dvw leave out a
+   mobile browser's bars): the body scrolls between the title and the
+   buttons, and a shadow marks an edge with more content past it
+   (dialog.js sets the data attributes). */
+.aat-confirm-panel {
   display: flex;
+  max-width: min(var(--aat-confirm-width), calc(100vw - 1.5rem));
+  max-width: min(var(--aat-confirm-width), calc(100dvw - 1.5rem));
+  max-height: calc(100vh - 1.5rem);
   max-height: calc(100dvh - 1.5rem);
 }
-.aat-confirm-form[data-batch-action-form] {
+.aat-confirm-panel-wide {
+  --aat-confirm-width: 64rem;
+}
+.aat-confirm-panel-fit {
+  --aat-confirm-width: 100dvw;
+  width: fit-content;
+  min-width: min(28rem, 100%);
+}
+.aat-confirm-form {
   display: flex;
   flex-direction: column;
   width: 100%;
+  min-width: 0;
   min-height: 0;
+  --aat-edge-shadow: rgb(0 0 0 / 0.35);
 }
-.aat-confirm-form[data-batch-action-form] > .aat-confirm-body {
+.dark .aat-confirm-form {
+  --aat-edge-shadow: rgb(0 0 0 / 0.8);
+}
+.aat-confirm-form > .aat-confirm-body {
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
@@ -208,17 +220,17 @@ body.dark:has(.aat-confirm-modal.flex) > .bg-gray-900\/50 {
   scrollbar-width: thin;
   scrollbar-color: var(--aat-text-muted) transparent;
 }
-.aat-confirm-form[data-batch-action-form] > .aat-confirm-title,
-.aat-confirm-form[data-batch-action-form] > .aat-confirm-actions {
+.aat-confirm-form > .aat-confirm-title,
+.aat-confirm-form > .aat-confirm-actions {
+  flex: none;
   position: relative;
   z-index: 1;
   transition: box-shadow 0.15s;
 }
-.aat-confirm-form[data-batch-action-form] {
-  --aat-edge-shadow: rgb(0 0 0 / 0.35);
-}
-.dark .aat-confirm-form[data-batch-action-form] {
-  --aat-edge-shadow: rgb(0 0 0 / 0.8);
+/* A long confirmation text scrolls in its title bar rather than push the buttons out. */
+.aat-confirm-form > .aat-confirm-title {
+  max-height: 30dvh;
+  overflow-y: auto;
 }
 .aat-confirm-form[data-aat-more-above] > .aat-confirm-title {
   box-shadow: 0 8px 10px -6px var(--aat-edge-shadow);

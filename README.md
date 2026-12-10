@@ -447,7 +447,7 @@ The dialog is 28rem wide. `dialog:` sets another width, for `form:` and `remote_
 - `dialog: :fit` grows to the widest field, such as a select with long options. Long text wraps at the window's width.
 - `dialog: "my-dialog"` adds the class to the dialog panel, so the app sets the width in its own CSS.
 
-When the fields do not fit the window, they scroll between the title and the buttons. A shadow under the title or over the buttons shows that more fields are past that edge.
+Every theme dialog (batch forms, `confirm_dialog`, the styled confirm and `modal_dialog`) stays inside the visible window, small screens included. When its content does not fit, the content scrolls between the title and the buttons, and a shadow under the title or over the buttons shows that more is past that edge.
 
 ### Batch action forms from the server
 
