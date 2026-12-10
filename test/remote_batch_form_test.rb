@@ -49,6 +49,13 @@ class RemoteBatchFormTest < PageObjectsTestCase
     assert_equal "set_status #{ids.sort.join(",")} #{inputs.to_json} shipped", notice
   end
 
+  def test_opening_a_remote_dialog_closes_the_batch_actions_menu
+    index = RemoteIndex.new.tap(&:load)
+    tick(*orders("new", 1))
+    index.batch_actions.form_dialog(:set_status)
+    assert_selector "#batch-action-menu", visible: :hidden
+  end
+
   def test_a_422_shows_its_message_and_keeps_ok_disabled
     index = RemoteIndex.new.tap(&:load)
     tick(*orders("new", 1), *orders("paid", 1))

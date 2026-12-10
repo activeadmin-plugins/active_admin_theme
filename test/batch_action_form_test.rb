@@ -39,6 +39,16 @@ class BatchActionFormTest < PageObjectsTestCase
   end
 
   # Scopes beside the button shrink the menu's parent to the button.
+  def test_opening_a_dialog_closes_the_batch_actions_menu
+    index
+    select_two
+    find(".batch-actions-dropdown-toggle").click
+    assert_selector "#batch-action-menu", visible: :visible
+    find("[data-action='flag']").click
+    assert_selector "#batch-action-form-flag.flex", visible: :all
+    assert_selector "#batch-action-menu", visible: :hidden
+  end
+
   def test_the_menu_is_as_wide_as_its_items_and_stays_in_the_viewport
     {[1280, "Send Payment Reminder Selected"] => 1, [375, "Send Payment Reminder Selected"] => 1,
      [375, "Send a very long reminder text to the buyers of all the selected orders"] => 2}.each do |(width, label), lines|
