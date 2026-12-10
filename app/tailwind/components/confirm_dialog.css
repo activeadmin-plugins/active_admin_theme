@@ -112,6 +112,73 @@ body.dark:has(.aat-confirm-modal.flex) > .bg-gray-900\/50 {
   outline-offset: 2px;
 }
 
+/* A remote batch form (render_batch_action_form): ActiveAdmin's form markup,
+   laid out like the dialog's own fields, groups under a ruled heading. */
+.aat-batch-form-fields :is(ol, li) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.aat-batch-form-fields fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.aat-batch-form-fields li.input {
+  margin-bottom: 0.625rem;
+}
+.aat-batch-form-fields li.input:has(> .aat-batch-form-record) {
+  margin-bottom: 0;
+}
+.aat-batch-form-fields .fieldset-title {
+  width: 100%;
+  margin: 0.25rem 0 0.5rem;
+  padding-bottom: 0.25rem;
+  font-weight: 700;
+  color: var(--aat-text-muted);
+  border-bottom: 1px solid var(--aat-border);
+}
+.aat-batch-form-fields label.label {
+  display: block;
+  margin-bottom: 0.125rem;
+  color: var(--aat-text);
+}
+.aat-batch-form-fields abbr[title] {
+  margin-inline-start: 0.125rem;
+  color: var(--aat-text-danger);
+  text-decoration: none;
+}
+.aat-batch-form-fields :is(.inline-hints, .inline-errors) {
+  margin: 0.125rem 0 0;
+  font-size: 0.9em;
+  color: var(--aat-text-muted);
+}
+.aat-batch-form-fields .inline-errors {
+  color: var(--aat-text-danger);
+}
+.aat-batch-form-loading {
+  margin: 0 0 0.625rem;
+  color: var(--aat-text-muted);
+}
+.aat-batch-form-error {
+  margin-bottom: 0.625rem;
+  padding: 0.375rem 0.5rem;
+  color: var(--aat-text-danger);
+  border: 1px solid currentColor;
+  border-radius: 0.25rem;
+  overflow-wrap: anywhere;
+}
+.aat-batch-form-retry {
+  padding: 0;
+  font-weight: 700;
+  color: inherit;
+  text-decoration: underline;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
 .aat-confirm-actions {
   display: flex;
   justify-content: flex-start;

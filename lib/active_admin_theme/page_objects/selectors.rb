@@ -58,6 +58,8 @@ ActiveAdminPageObjects.register_selectors(
   confirm_dialog_param: "input[data-aat-confirm-param]",
   confirm_dialog_cancel: ".aat-confirm-cancel",
   confirm_dialog_submit: ".aat-confirm-submit",
+  batch_form_loaded: "form[data-aat-remote-form]:is([data-aat-loaded], :has(.aat-batch-form-error)):not([aria-busy])",
+  batch_form_error: ".aat-batch-form-error",
 
   secret_reveal: "[data-aat-secret-reveal]",
   secret_reveal_toggle: ".aat-secret-reveal-toggle",

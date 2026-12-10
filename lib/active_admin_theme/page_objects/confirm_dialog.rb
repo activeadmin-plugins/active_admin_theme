@@ -91,6 +91,18 @@ module ActiveAdminTheme
         modal.first(:active_admin, :confirm_dialog_message, minimum: 0, wait: false)&.text&.strip
       end
 
+      # The error a remote batch form shows, such as its form action's 422
+      # message, or nil when it shows none. Does not wait.
+      # @return [String, nil]
+      def error
+        modal.first(:active_admin, :batch_form_error, minimum: 0, wait: false)&.text&.strip
+      end
+
+      # True when the dialog shows the error +text+.
+      def has_error?(text, **options)
+        modal.has_selector?(:active_admin, :batch_form_error, text: text, **options)
+      end
+
       # The labels of the dialog fields in document order.
       # @return [Array<String>]
       def field_labels

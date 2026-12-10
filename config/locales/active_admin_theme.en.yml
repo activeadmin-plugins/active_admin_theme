@@ -14,3 +14,7 @@ en:
     sidebars:
       related_records: "Related records"
       external_links: "External links"
+    batch_form:
+      loading: "Loading…"
+      failed: "The form did not load."
+      retry: "Retry"
