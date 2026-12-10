@@ -144,6 +144,20 @@ body.dark:has(.aat-confirm-modal.flex) > .bg-gray-900\/50 {
   margin-bottom: 0.125rem;
   color: var(--aat-text);
 }
+.aat-batch-form-fields legend.label {
+  margin-bottom: 0.125rem;
+  color: var(--aat-text);
+}
+.aat-batch-form-fields li.choice > label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+.aat-batch-form-fields li.choice input {
+  flex: none;
+  margin: 0;
+}
 .aat-batch-form-fields abbr[title] {
   margin-inline-start: 0.125rem;
   color: var(--aat-text-danger);
@@ -208,8 +222,13 @@ body.dark:has(.aat-confirm-modal.flex) > .bg-gray-900\/50 {
   border: 1px solid transparent;
 }
 .aat-confirm-trigger:hover,
-.aat-confirm-submit:hover {
+.aat-confirm-submit:hover:not(:disabled) {
   background-color: var(--aat-button-hover);
+}
+/* A remote batch form keeps OK disabled until its fields load. */
+.aat-confirm-submit:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 .aat-confirm-cancel {
   color: var(--aat-text);

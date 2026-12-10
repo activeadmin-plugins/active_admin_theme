@@ -91,7 +91,7 @@ class RemoteBatchFormTest < PageObjectsTestCase
     assert_equal rows.map { |id| Order.find(id).status.capitalize }.uniq, all("#batch-action-form-rename .fieldset-title").map(&:text)
     assert_equal "batch_action_inputs[references][#{paid_id[0]}][reference]", find_field("Order #{paid_id[0]}")[:name]
     fill_in "Order #{new_ids[0]}", with: ""
-    dialog.confirm(validate: false)
+    assert_raises(ActiveAdminTheme::PageObjects::DialogError) { dialog.confirm(validate: false) }
     assert dialog.has_error?("Reference is blank for: #{Order.find(new_ids[0]).reference}")
     assert_selector "#batch-action-form-rename", visible: :visible
     assert_equal "", find_field("Order #{new_ids[0]}").value
@@ -138,6 +138,36 @@ class RemoteBatchFormTest < PageObjectsTestCase
     dialog.confirm
     inputs = {"notes" => {"ORD-060" => {"text" => "Last"}, "ORD-058" => {"text" => ""}}}
     assert_equal "note #{keys.sort.join(",")} #{inputs.to_json}", notice
+  end
+
+  def test_page_objects_fill_fields_by_input_name
+    index = RemoteIndex.new.tap { |page| page.load(query: {"q[status_eq]" => "paid"}) }
+    ids = tick(*orders("paid", 2))
+    index.batch_actions.apply(:set_status, with: {status: "new", note: "Back"})
+    assert_equal "set_status #{ids.sort.join(",")} #{{"status" => "new", "note" => "Back"}.to_json} new", notice
+  end
+
+  def test_page_objects_fill_groups_and_records_and_confirm_raises_on_a_422
+    index = RemoteIndex.new.tap(&:load)
+    new_id = orders("new", 1)[0]
+    paid_id = orders("paid", 1)[0]
+    tick(new_id, paid_id)
+    dialog = index.batch_actions.form_dialog(:rename)
+    group = dialog.within_group("Paid")
+    assert_equal ["Order #{paid_id}"], group.field_labels
+    group.fill([:references, paid_id, :reference] => "")
+    error = assert_raises(ActiveAdminTheme::PageObjects::DialogError) { dialog.confirm(validate: false) }
+    assert_equal "Reference is blank for: #{Order.find(paid_id).reference}", error.message
+    assert_equal error.message, dialog.error
+
+    # The same error again is a new answer, not the old one.
+    assert_raises(ActiveAdminTheme::PageObjects::DialogError) { dialog.confirm(validate: false) }
+    dialog.within_group("Paid") { |paid| paid.fill([:references, paid_id, :reference] => "P-1") }
+    dialog.fill(prefix: "Q", [:references, new_id, :reference] => "N-1")
+    dialog.confirm
+    references = [new_id, paid_id].sort_by(&:to_i).to_h { |id| [id, {"reference" => (id == new_id) ? "N-1" : "P-1"}] }
+    inputs = {"prefix" => "Q", "tags" => [""], "references" => references}
+    assert_equal "rename #{[new_id, paid_id].sort.join(",")} #{inputs.to_json}", notice
   end
 
   # The dialog of a scrolled index takes clicks on its fields and buttons.
