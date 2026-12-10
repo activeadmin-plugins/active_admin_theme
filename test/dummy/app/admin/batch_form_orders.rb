@@ -25,6 +25,24 @@ ActiveAdmin.register Order, as: "BatchFormOrder" do
     redirect_to collection_path, notice: "flag #{ids.sort.join(",")} #{inputs.to_json}"
   end
 
+  # More fields than a window holds: the dialog body scrolls.
+  batch_action :survey, form: (1..20).to_h { |n| ["Answer #{n}", :text] } do |ids, inputs|
+    redirect_to collection_path, notice: "survey #{ids.sort.join(",")} #{inputs.compact_blank.to_json}"
+  end
+
+  # dialog: :fit grows to its widest field, here a select with long options.
+  batch_action :template, dialog: :fit, form: {
+    "Template" => [["Daylight saving: last Sunday of March 01:00 UTC to last Sunday of October 01:00 UTC, for the European Union", "eu"],
+      ["Daylight saving: second Sunday of March 02:00 local to first Sunday of November 02:00 local", "us"]]
+  } do |ids, inputs|
+    redirect_to collection_path, notice: "template #{ids.sort.join(",")} #{inputs.to_json}"
+  end
+
+  # dialog: with a class name: the app sets the width in its own CSS.
+  batch_action :memo, dialog: "demo-memo-dialog", form: {"Memo" => :textarea} do |ids, inputs|
+    redirect_to collection_path, notice: "memo #{ids.sort.join(",")} #{inputs.to_json}"
+  end
+
   # A confirmation and no fields (test/styled_confirm_test.rb).
   batch_action :archive, confirm: "Archive the selected orders?" do |ids|
     redirect_to collection_path, notice: "archive #{ids.sort.join(",")}"

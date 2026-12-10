@@ -171,23 +171,63 @@ body.dark:has(.aat-confirm-modal.flex) > .bg-gray-900\/50 {
 .aat-batch-form-fields .inline-errors {
   color: var(--aat-text-danger);
 }
-/* A remote form can hold fields for many records: the title and the buttons
-   stay in view and the fields scroll. */
-.aat-confirm-panel:has(> form[data-aat-remote-form]) {
+/* batch_action dialog: :wide and :fit. The modal's padding keeps both inside the window. */
+.aat-confirm-panel-wide {
+  max-width: 64rem;
+}
+.aat-confirm-panel-fit {
+  width: fit-content;
+  min-width: min(28rem, 100%);
+  max-width: 100%;
+}
+/* In a wide dialog, a record's fields sit side by side. */
+.aat-confirm-panel-wide .aat-batch-form-record > ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  column-gap: 0.75rem;
+}
+
+/* A batch form can hold more fields than the window: the title and the
+   buttons stay in view, the fields scroll, and a shadow marks the edge that
+   has more fields past it (confirm_dialog.js sets the data attributes). */
+.aat-confirm-panel:has(> form[data-batch-action-form]) {
   display: flex;
   max-height: calc(100dvh - 1.5rem);
 }
-.aat-confirm-form[data-aat-remote-form] {
+.aat-confirm-form[data-batch-action-form] {
   display: flex;
   flex-direction: column;
   width: 100%;
   min-height: 0;
 }
-.aat-confirm-form[data-aat-remote-form] > .aat-confirm-body {
+.aat-confirm-form[data-batch-action-form] > .aat-confirm-body {
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--aat-text-muted) transparent;
+}
+.aat-confirm-form[data-batch-action-form] > .aat-confirm-title,
+.aat-confirm-form[data-batch-action-form] > .aat-confirm-actions {
+  position: relative;
+  z-index: 1;
+  transition: box-shadow 0.15s;
+}
+.aat-confirm-form[data-batch-action-form] {
+  --aat-edge-shadow: rgb(0 0 0 / 0.35);
+}
+.dark .aat-confirm-form[data-batch-action-form] {
+  --aat-edge-shadow: rgb(0 0 0 / 0.8);
+}
+.aat-confirm-form[data-aat-more-above] > .aat-confirm-title {
+  box-shadow: 0 8px 10px -6px var(--aat-edge-shadow);
+}
+.aat-confirm-form[data-aat-more-below] > .aat-confirm-actions {
+  margin-top: 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--aat-border);
+  box-shadow: 0 -8px 10px -6px var(--aat-edge-shadow);
 }
 .aat-batch-form-loading {
   margin: 0 0 0.625rem;

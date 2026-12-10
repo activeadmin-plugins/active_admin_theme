@@ -76,6 +76,7 @@ document.addEventListener("click", (event) => {
     if (menu) window.FlowbiteInstances?.getInstance("Dropdown", menu.id)?.hide()
     window.FlowbiteInstances.getInstance("Modal", dialog.id).show()
     opened(dialog, item)
+    markEdges(dialog.querySelector("form[data-batch-action-form]"))
     if (form) loadFields(form, { action: item.dataset.action, ids, dialog })
   }
   const detail = { action: item.dataset.action, ids, dialog, open, remote: !!form, url: form?.dataset.aatRemoteForm }
@@ -156,6 +157,22 @@ const setBusy = (form, busy) => {
 }
 
 // A message above the fields, or in place of them when there are none.
+// Marks the edges of a batch form's body that have more fields past them.
+const markEdges = (form) => {
+  const body = form?.querySelector(":scope > .aat-confirm-body")
+  if (!body) return
+  const below = body.scrollHeight - body.clientHeight - body.scrollTop
+  form.toggleAttribute("data-aat-more-above", body.scrollTop > 1)
+  form.toggleAttribute("data-aat-more-below", below > 1)
+}
+
+document.addEventListener("scroll", (event) => {
+  if (event.target.matches?.("form[data-batch-action-form] > .aat-confirm-body")) markEdges(event.target.parentElement)
+}, true)
+window.addEventListener("resize", () => {
+  document.querySelectorAll(".aat-confirm-modal.flex form[data-batch-action-form]").forEach(markEdges)
+})
+
 const showError = (form, text, retry) => {
   const body = form.querySelector(".aat-confirm-body")
   body.querySelector(".aat-batch-form-error")?.remove()
@@ -173,12 +190,14 @@ const showError = (form, text, retry) => {
   }
   body.prepend(box)
   body.scrollTop = 0
+  markEdges(form)
 }
 
 const showFields = (form, html, detail) => {
   const body = form.querySelector(".aat-confirm-body")
   body.innerHTML = html
   form.toggleAttribute("data-aat-loaded", true)
+  markEdges(form)
   detail.dialog.dispatchEvent(new CustomEvent("aat:batch-form:load", { bubbles: true, detail }))
   body.querySelector("input:not([type=hidden]), select, textarea")?.focus()
 }
@@ -193,6 +212,7 @@ const loadFields = async (form, detail) => {
   status.textContent = form.dataset.aatLoadingText
   body.replaceChildren(status)
   form.removeAttribute("data-aat-loaded")
+  markEdges(form)
   setBusy(form, true)
   const retry = () => loadFields(form, detail)
   try {

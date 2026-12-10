@@ -51,6 +51,24 @@ ActiveAdmin.register Order, as: "RemoteBatchOrder" do
     end
   end
 
+  # Three fields per order side by side, in a wide dialog.
+  batch_action :reprice, remote_form: :reprice_form, dialog: :wide, confirm: "Reprice orders" do |ids, inputs|
+    redirect_to collection_path, notice: "reprice #{ids.sort.join(",")} #{inputs.to_json}"
+  end
+
+  collection_action :reprice_form, method: :post do
+    orders = batch_action_records
+    render_batch_action_form do |f|
+      orders.each do |order|
+        f.record_inputs(order, under: :prices) do |r|
+          r.input :reference, label: "Order #{order.id}", input_html: {value: order.reference}
+          r.input :price, as: :number, label: "Price", input_html: {value: "9.99", step: "0.01"}
+          r.input :status, as: :select, label: "Status", collection: Order::STATUSES, selected: order.status, include_blank: false
+        end
+      end
+    end
+  end
+
   # Fails on the server, so the dialog shows its load error.
   batch_action :broken, remote_form: :broken_form do |ids|
     redirect_to collection_path, notice: "broken #{ids.sort.join(",")}"

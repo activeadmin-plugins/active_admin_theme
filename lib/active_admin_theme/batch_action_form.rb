@@ -7,10 +7,14 @@ module ActiveAdminTheme
   #
   # `remote_form: :name` names a POST collection_action that renders the
   # fields when the dialog opens (ActiveAdminTheme::RemoteBatchForm); the
-  # block then gets every field as a nested hash.
+  # block then gets every field as a nested hash. `dialog: :wide`, `:fit` or a
+  # class name sets the width of either dialog.
   module BatchActionForm
     # ActiveAdmin 3 input types and the confirm_dialog field types they map to.
     FIELD_TYPES = {"text" => :string, "number" => :number, "textarea" => :text, "datepicker" => :date, "checkbox" => :boolean}.freeze
+
+    # The `dialog:` sizes and the panel classes that set them.
+    DIALOG_CLASSES = {wide: "aat-confirm-panel-wide", fit: "aat-confirm-panel-fit"}.freeze
 
     def confirm
       dialog? ? nil : super
@@ -58,6 +62,15 @@ module ActiveAdminTheme
       form_inputs || remote_form
     end
 
+    # The panel class of the `dialog:` option: a size from DIALOG_CLASSES, or
+    # the app's own class name.
+    def dialog_class
+      size = @options[:dialog]
+      return size if size.nil? || size.is_a?(String)
+
+      DIALOG_CLASSES.fetch(size) { raise ArgumentError, "batch_action dialog: takes #{DIALOG_CLASSES.keys.map(&:inspect).join(" or ")}, or a class name, not #{size.inspect}" }
+    end
+
     # The confirmation text, which the dialog shows as its title.
     def form_title
       (@confirm == true) ? ActiveAdmin::BatchAction::DEFAULT_CONFIRM_MESSAGE : @confirm
@@ -77,7 +90,8 @@ module ActiveAdminTheme
         action = @batch_action
         options = {
           title: view.render_or_call_method_or_proc_on(view, action.form_title).presence || menu_label(view, action),
-          id: action.form_dialog_id, trigger: false, url: "#", method: :get, form_html: {"data-batch-action-form": ""}
+          id: action.form_dialog_id, trigger: false, url: "#", method: :get, form_html: {"data-batch-action-form": ""},
+          panel_class: action.dialog_class
         }
         if action.remote_form
           options[:form_html].merge!(remote_attributes(view, action))

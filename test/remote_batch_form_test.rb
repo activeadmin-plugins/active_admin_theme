@@ -208,6 +208,20 @@ class RemoteBatchFormTest < PageObjectsTestCase
     assert_equal 0, page.evaluate_script(box)["scrollTop"]
   end
 
+  # dialog: :wide is 64rem, or the window less the modal's padding; a record's
+  # fields sit side by side while they fit.
+  [[1280, 1024, 3], [600, 576, 2]].each do |width, panel, per_row|
+    define_method(:"test_a_wide_dialog_at_#{width}") do
+      page.current_window.resize_to(width, 800)
+      index = RemoteIndex.new.tap(&:load)
+      id = tick(*orders("new", 2)).first
+      index.batch_actions.form_dialog(:reprice)
+      assert_equal panel, page.evaluate_script("document.querySelector('#batch-action-form-reprice .aat-confirm-panel').getBoundingClientRect().width").round
+      tops = %w[reference price status].map { |field| page.evaluate_script("document.getElementById('batch_action_inputs_prices_#{id}_#{field}').getBoundingClientRect().top").round }
+      assert_equal per_row, tops.count(tops.first), tops.inspect
+    end
+  end
+
   # The dialog of a scrolled index takes clicks on its fields and buttons.
   def test_the_dialog_takes_clicks_on_a_scrolled_index
     page.current_window.resize_to(1280, 600)

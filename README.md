@@ -441,6 +441,14 @@ document.addEventListener("aat:batch-form:open", async (event) => {
 
 After it opens, the dialog dispatches `aat:confirm-dialog:open` with `detail` `{dialog, trigger}`, where `trigger.dataset.action` names the batch action.
 
+The dialog is 28rem wide. `dialog:` sets another width, for `form:` and `remote_form:` alike:
+
+- `dialog: :wide` is 64rem, and in a remote form each record's fields sit side by side while they fit.
+- `dialog: :fit` grows to the widest field, such as a select with long options. Long text wraps at the window's width.
+- `dialog: "my-dialog"` adds the class to the dialog panel, so the app sets the width in its own CSS.
+
+When the fields do not fit the window, they scroll between the title and the buttons. A shadow under the title or over the buttons shows that more fields are past that edge.
+
 ### Batch action forms from the server
 
 When the form depends on the selected records, or needs fields for each record, `remote_form:` names a `collection_action` that renders the fields when the dialog opens:
