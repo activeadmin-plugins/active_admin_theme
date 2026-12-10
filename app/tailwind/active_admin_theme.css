@@ -201,14 +201,16 @@
     position: sticky;
     inset-inline-start: 0;
     z-index: 10;
-    width: var(--aat-viewport-width, 100vw);
+    /* Not width: a bar's own margin, such as an app footer's, would widen the page. */
+    max-width: var(--aat-viewport-width, 100vw);
   }
   #page-header:is([data-aat-index-table] ~ *, [data-aat-index-table] ~ div > *) {
     z-index: 20;
   }
   /* An open confirm_dialog's backdrop is a child of body at z-index 40, so
-   * the title bar gives up its stacking context while the dialog is open. */
-  #page-header:is([data-aat-index-table] ~ *, [data-aat-index-table] ~ div > *):has(.aat-confirm-modal:not(.hidden)) {
+   * the title bar gives up its stacking context while the dialog is open.
+   * Flowbite marks an open modal with .flex; a closed one from the server has no .hidden. */
+  #page-header:is([data-aat-index-table] ~ *, [data-aat-index-table] ~ div > *):has(.aat-confirm-modal.flex) {
     position: relative;
     z-index: auto;
   }

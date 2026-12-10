@@ -177,6 +177,15 @@ class LayoutTest < Minitest::Test
     assert_operator page.evaluate_script("(w => w.scrollWidth - w.clientWidth)(document.querySelector('.index-as-table'))"), :>, 0
   end
 
+  def test_a_bar_with_a_side_margin_does_not_widen_an_index_that_fits
+    page.current_window.resize_to(1440, 900)
+    visit "/admin/quiet_orders"
+    page.execute_script("document.querySelector('[data-aat-footer]').style.marginInline = '2rem'")
+    width = page.evaluate_script("document.documentElement.clientWidth")
+    assert_equal width, page.evaluate_script("document.documentElement.scrollWidth")
+    assert_in_delta width - 32, page.evaluate_script("document.querySelector('[data-aat-footer]').getBoundingClientRect().right"), 1
+  end
+
   def test_wide_table_outside_an_index_keeps_its_own_scroll
     page.current_window.resize_to(1100, 800)
     visit "/admin/components"
@@ -205,7 +214,12 @@ class LayoutTest < Minitest::Test
   def test_a_confirm_dialog_from_an_index_title_bar_takes_clicks
     page.current_window.resize_to(1280, 800)
     visit "/admin/menu_orders"
+    position = "getComputedStyle(document.getElementById('page-header')).position"
+    # The closed dialog is rendered by the server, without the .hidden class.
+    assert_equal "sticky", page.evaluate_script(position)
     find("button", text: "Purge exports").click
+    assert_selector "#purge-exports", visible: :visible
+    assert_equal "relative", page.evaluate_script(position)
     hits = page.evaluate_script(<<~JS)
       [...document.querySelectorAll("#purge-exports button")].filter((b) => b.offsetParent).map((b) => {
         const box = b.getBoundingClientRect()
@@ -216,7 +230,7 @@ class LayoutTest < Minitest::Test
     assert_equal %w[Confirm Cancel], hits
     within("#purge-exports") { click_button "Cancel" }
     assert_no_selector "#purge-exports", visible: :visible
-    assert_equal "sticky", page.evaluate_script("getComputedStyle(document.getElementById('page-header')).position")
+    assert_equal "sticky", page.evaluate_script(position)
   end
 
   def test_the_menus_ask_each_item_once_per_request
