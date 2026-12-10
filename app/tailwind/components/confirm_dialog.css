@@ -30,9 +30,9 @@ body.dark:has(.aat-confirm-modal.flex) > .bg-gray-900\/50 {
 }
 
 .aat-confirm-panel {
+  --aat-confirm-width: 28rem;
   margin: auto;
   width: 100%;
-  max-width: 28rem;
   color: var(--aat-text);
   background-color: var(--aat-surface);
   border: 1px solid var(--aat-border);
@@ -56,7 +56,6 @@ body.dark:has(.aat-confirm-modal.flex) > .bg-gray-900\/50 {
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
-.aat-confirm-message,
 .aat-confirm-body {
   padding-inline: 0.9375rem;
   font-size: var(--aat-font-size);
@@ -112,6 +111,158 @@ body.dark:has(.aat-confirm-modal.flex) > .bg-gray-900\/50 {
   outline-offset: 2px;
 }
 
+/* A remote batch form (render_batch_action_form): ActiveAdmin's form markup,
+   laid out like the dialog's own fields, groups under a ruled heading. */
+.aat-batch-form-fields :is(ol, li) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.aat-batch-form-fields fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.aat-batch-form-fields li.input {
+  margin-bottom: 0.625rem;
+}
+.aat-batch-form-fields li.input:has(> .aat-batch-form-record) {
+  margin-bottom: 0;
+}
+.aat-batch-form-fields .fieldset-title {
+  width: 100%;
+  margin: 0.25rem 0 0.5rem;
+  padding-bottom: 0.25rem;
+  font-weight: 700;
+  color: var(--aat-text-muted);
+  border-bottom: 1px solid var(--aat-border);
+}
+.aat-batch-form-fields label.label {
+  display: block;
+  margin-bottom: 0.125rem;
+  color: var(--aat-text);
+}
+.aat-batch-form-fields legend.label {
+  margin-bottom: 0.125rem;
+  color: var(--aat-text);
+}
+.aat-batch-form-fields li.choice > label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+.aat-batch-form-fields li.choice input {
+  flex: none;
+  margin: 0;
+}
+.aat-batch-form-fields abbr[title] {
+  margin-inline-start: 0.125rem;
+  color: var(--aat-text-danger);
+  text-decoration: none;
+}
+.aat-batch-form-fields :is(.inline-hints, .inline-errors) {
+  margin: 0.125rem 0 0;
+  font-size: 0.9em;
+  color: var(--aat-text-muted);
+}
+.aat-batch-form-fields .inline-errors {
+  color: var(--aat-text-danger);
+}
+/* The select's arrow sits 12px from its right edge: keep the text clear of it,
+   so a dialog: :fit dialog also counts the arrow in its width. */
+.aat-confirm-panel select:not([multiple]) {
+  padding-right: 2rem;
+}
+/* In a wide dialog, a record's fields sit side by side. */
+.aat-confirm-panel-wide .aat-batch-form-record > ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  column-gap: 0.75rem;
+}
+
+/* Every dialog stays inside the visible window (dvh and dvw leave out a
+   mobile browser's bars): the body scrolls between the title and the
+   buttons, and a shadow marks an edge with more content past it
+   (dialog.js sets the data attributes). */
+.aat-confirm-panel {
+  display: flex;
+  max-width: min(var(--aat-confirm-width), calc(100vw - 1.5rem));
+  max-width: min(var(--aat-confirm-width), calc(100dvw - 1.5rem));
+  max-height: calc(100vh - 1.5rem);
+  max-height: calc(100dvh - 1.5rem);
+}
+.aat-confirm-panel-wide {
+  --aat-confirm-width: 64rem;
+}
+.aat-confirm-panel-fit {
+  --aat-confirm-width: 100dvw;
+  width: fit-content;
+  min-width: min(28rem, 100%);
+}
+.aat-confirm-form {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  --aat-edge-shadow: rgb(0 0 0 / 0.35);
+}
+.dark .aat-confirm-form {
+  --aat-edge-shadow: rgb(0 0 0 / 0.8);
+}
+.aat-confirm-form > .aat-confirm-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--aat-text-muted) transparent;
+}
+.aat-confirm-form > .aat-confirm-title,
+.aat-confirm-form > .aat-confirm-actions {
+  flex: none;
+  position: relative;
+  z-index: 1;
+  transition: box-shadow 0.15s;
+}
+/* A long confirmation text scrolls in its title bar rather than push the buttons out. */
+.aat-confirm-form > .aat-confirm-title {
+  max-height: 30dvh;
+  overflow-y: auto;
+}
+.aat-confirm-form[data-aat-more-above] > .aat-confirm-title {
+  box-shadow: 0 8px 10px -6px var(--aat-edge-shadow);
+}
+.aat-confirm-form[data-aat-more-below] > .aat-confirm-actions {
+  margin-top: 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--aat-border);
+  box-shadow: 0 -8px 10px -6px var(--aat-edge-shadow);
+}
+.aat-batch-form-loading {
+  margin: 0 0 0.625rem;
+  color: var(--aat-text-muted);
+}
+.aat-batch-form-error {
+  margin-bottom: 0.625rem;
+  padding: 0.375rem 0.5rem;
+  color: var(--aat-text-danger);
+  border: 1px solid currentColor;
+  border-radius: 0.25rem;
+  overflow-wrap: anywhere;
+}
+.aat-batch-form-retry {
+  padding: 0;
+  font-weight: 700;
+  color: inherit;
+  text-decoration: underline;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
 .aat-confirm-actions {
   display: flex;
   justify-content: flex-start;
@@ -141,8 +292,13 @@ body.dark:has(.aat-confirm-modal.flex) > .bg-gray-900\/50 {
   border: 1px solid transparent;
 }
 .aat-confirm-trigger:hover,
-.aat-confirm-submit:hover {
+.aat-confirm-submit:hover:not(:disabled) {
   background-color: var(--aat-button-hover);
+}
+/* A remote batch form keeps OK disabled until its fields load. */
+.aat-confirm-submit:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 .aat-confirm-cancel {
   color: var(--aat-text);

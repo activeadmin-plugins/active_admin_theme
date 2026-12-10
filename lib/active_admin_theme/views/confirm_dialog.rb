@@ -19,7 +19,7 @@ module ActiveAdminTheme
     # `multiple: true` or `include_blank: false` on a select, and
     # `checked_value:` / `unchecked_value:` on a boolean (nil sends nothing
     # when unchecked); `scope: :reject` nests every field name as
-    # reject[name]. `form_html:` adds attributes to the form. The README lists the other options. Do not place it inside another form. Load
+    # reject[name]. `form_html:` adds attributes to the form, and `panel_class:` a class to the dialog panel. The README lists the other options. Do not place it inside another form. Load
     # `active_admin_theme/confirm_dialog` (ActiveAdminTheme.javascripts) for focus
     # handling and field validation; texts come from
     # `active_admin_theme.confirm_dialog.*` with English defaults.
@@ -51,14 +51,14 @@ module ActiveAdminTheme
         div id: dialog_id, class: "aat-confirm-modal", tabindex: "-1", role: "dialog", "aria-modal": "true",
             "aria-hidden": "true", "aria-labelledby": "#{dialog_id}-title",
             "aria-describedby": (options[:message] ? "#{dialog_id}-message" : nil) do
-          div class: "aat-confirm-panel" do
+          div class: ["aat-confirm-panel", options[:panel_class]].compact.join(" ") do
             form(**(options[:form_html] || {}).to_h.symbolize_keys, action: options.fetch(:url), method: (get ? "get" : "post"),
                                                                      class: "aat-confirm-form", "accept-charset": "UTF-8") do
               build_hidden_inputs(options) unless get
               build_params(options[:params]) if options[:params].present?
               h2 options.fetch(:title), id: "#{dialog_id}-title", class: "aat-confirm-title"
-              para options[:message], id: "#{dialog_id}-message", class: "aat-confirm-message" if options[:message]
               body = div(class: "aat-confirm-body") do
+                para options[:message], id: "#{dialog_id}-message", class: "aat-confirm-message" if options[:message]
                 Array(options[:fields]).each { |field| build_field(dialog_id, field, options[:scope]) }
               end
               div class: "aat-confirm-actions" do

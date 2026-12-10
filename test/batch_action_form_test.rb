@@ -39,6 +39,85 @@ class BatchActionFormTest < PageObjectsTestCase
   end
 
   # Scopes beside the button shrink the menu's parent to the button.
+  def test_opening_a_dialog_closes_the_batch_actions_menu
+    index
+    select_two
+    find(".batch-actions-dropdown-toggle").click
+    assert_selector "#batch-action-menu", visible: :visible
+    find("[data-action='flag']").click
+    assert_selector "#batch-action-form-flag.flex", visible: :all
+    assert_selector "#batch-action-menu", visible: :hidden
+  end
+
+  # More fields than the window holds: the body scrolls, the buttons stay in
+  # view, and the form marks the edges that have fields past them.
+  def test_a_long_dialog_scrolls_its_body_and_marks_its_edges
+    page.current_window.resize_to(1280, 700)
+    index
+    select_two
+    index.batch_actions.form_dialog(:survey)
+    form = find("#batch-action-form-survey form")
+    state = -> {
+      page.evaluate_script(<<~JS)
+        (() => {
+          const panel = document.querySelector("#batch-action-form-survey .aat-confirm-panel").getBoundingClientRect()
+          const body = document.querySelector("#batch-action-form-survey .aat-confirm-body")
+          const hit = [...document.querySelectorAll("#batch-action-form-survey :is(.aat-confirm-submit, .aat-confirm-cancel)")].map((el) => {
+            const box = el.getBoundingClientRect()
+            return el === document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)
+          })
+          return {fits: panel.top >= 0 && panel.bottom <= innerHeight, scrolls: body.scrollHeight > body.clientHeight, hit}
+        })()
+      JS
+    }
+    assert_equal({"fits" => true, "scrolls" => true, "hit" => [true, true]}, state.call)
+    assert form.matches_css?("[data-aat-more-below]:not([data-aat-more-above])")
+
+    page.execute_script("const b = document.querySelector('#batch-action-form-survey .aat-confirm-body'); b.scrollTop = b.scrollHeight")
+    assert_selector "#batch-action-form-survey form[data-aat-more-above]:not([data-aat-more-below])"
+    page.execute_script("document.querySelector('#batch-action-form-survey .aat-confirm-body').scrollTop = 100")
+    assert_selector "#batch-action-form-survey form[data-aat-more-above][data-aat-more-below]"
+  end
+
+  def test_a_short_dialog_marks_no_edges
+    index
+    select_two
+    index.batch_actions.form_dialog(:flag)
+    assert_selector "#batch-action-form-flag form:not([data-aat-more-above]):not([data-aat-more-below])"
+  end
+
+  def panel_width(action)
+    page.evaluate_script("document.querySelector('#batch-action-form-#{action} .aat-confirm-panel').getBoundingClientRect().width").round
+  end
+
+  # The default stays 28rem; dialog: :fit grows to its widest field, up to the
+  # window; a class name lands on the panel for the app's own CSS.
+  [[1280, {"flag" => 448, "template_min" => 577, "max" => 1256}], [600, {"flag" => 448, "template_min" => 576, "max" => 576}]].each do |width, expected|
+    define_method(:"test_dialog_widths_at_#{width}") do
+      page.current_window.resize_to(width, 800)
+      index
+      select_two
+      index.batch_actions.form_dialog(:flag)
+      assert_equal expected["flag"], panel_width(:flag)
+      find("#batch-action-form-flag .aat-confirm-cancel").click
+
+      index.batch_actions.form_dialog(:template)
+      assert_selector "#batch-action-form-template .aat-confirm-panel.aat-confirm-panel-fit"
+      assert_operator panel_width(:template), :>=, expected["template_min"]
+      assert_operator panel_width(:template), :<=, expected["max"]
+      find("#batch-action-form-template .aat-confirm-cancel").click
+
+      index.batch_actions.form_dialog(:memo)
+      assert_selector "#batch-action-form-memo .aat-confirm-panel.demo-memo-dialog"
+    end
+  end
+
+  def test_an_unknown_dialog_size_raises
+    action = ActiveAdmin::BatchAction.new(:x, "X", dialog: :huge, form: {"A" => :text}) {}
+    error = assert_raises(ArgumentError) { action.dialog_class }
+    assert_match ":wide or :fit", error.message
+  end
+
   def test_the_menu_is_as_wide_as_its_items_and_stays_in_the_viewport
     {[1280, "Send Payment Reminder Selected"] => 1, [375, "Send Payment Reminder Selected"] => 1,
      [375, "Send a very long reminder text to the buyers of all the selected orders"] => 2}.each do |(width, label), lines|

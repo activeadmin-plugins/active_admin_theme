@@ -69,6 +69,7 @@ module ActiveAdminTheme
 
     initializer "active_admin_theme.batch_action_form" do
       require "active_admin_theme/batch_action_form"
+      require "active_admin_theme/remote_batch_form"
     end
 
     # Before any resource registers its menu item.

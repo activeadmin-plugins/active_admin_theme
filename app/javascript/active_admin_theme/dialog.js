@@ -16,6 +16,25 @@ export const element = (tag, attributes = {}, children = []) => {
   return node
 }
 
+// Marks the edges of a dialog body that have more content past them, for the
+// shadows under the title and over the buttons.
+export const markEdges = (form) => {
+  const body = form?.querySelector(":scope > .aat-confirm-body")
+  if (!body) return
+  form.toggleAttribute("data-aat-more-above", body.scrollTop > 1)
+  form.toggleAttribute("data-aat-more-below", body.scrollHeight - body.clientHeight - body.scrollTop > 1)
+}
+
+if (!window.aatDialogEdges) {
+  window.aatDialogEdges = true
+  document.addEventListener("scroll", (event) => {
+    if (event.target.matches?.(".aat-confirm-form > .aat-confirm-body")) markEdges(event.target.parentElement)
+  }, true)
+  window.addEventListener("resize", () => {
+    document.querySelectorAll(".aat-confirm-modal.flex .aat-confirm-form").forEach(markEdges)
+  })
+}
+
 // Confirm closes the dialog and calls onConfirm with result(form), read before
 // it closes. The form carries the marker attribute and is returned.
 export const openDialog = ({ id, title, marker, body = [], beforeOpen, afterOpen, result, onConfirm }) => {
@@ -55,6 +74,7 @@ export const openDialog = ({ id, title, marker, body = [], beforeOpen, afterOpen
   beforeOpen?.(form)
   modal.show()
   afterOpen?.(form)
+  markEdges(form)
   const first = form.querySelector(".aat-confirm-body :is(input, select, textarea)") || form.querySelector(".aat-confirm-submit")
   first.focus()
   return form

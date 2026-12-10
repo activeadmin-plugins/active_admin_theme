@@ -24,7 +24,12 @@ module ActiveAdminTheme
         raise ArgumentError, "batch action #{label.inspect} has no form" if dialog_id.to_s.empty?
 
         item.click
-        ConfirmDialog.find_in(root_element.session, dialog: dialog_id).open
+        dialog = ConfirmDialog.find_in(root_element.session, dialog: dialog_id).open
+        # A remote_form: dialog loads its fields, or an error, from the server.
+        if root_element.session.has_css?("##{dialog_id} form[data-aat-remote-form]", visible: :all, wait: false)
+          root_element.session.find("##{dialog_id} #{ActiveAdminPageObjects.selector(:batch_form_loaded)}", visible: :all)
+        end
+        dialog
       end
     end
   end

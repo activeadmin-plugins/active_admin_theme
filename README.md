@@ -13,7 +13,7 @@ Theme 4 needs ActiveAdmin 4 (`>= 4.0.0.beta23`) and Ruby 3.3 or newer. To upgrad
 
 | ActiveAdmin | Theme | Install | Docs |
 | --- | --- | --- | --- |
-| 4 | 4.0.0.beta5 | `gem "active_admin_theme", github: "activeadmin-plugins/active_admin_theme", tag: "v4.0.0.beta5"` | this README |
+| 4 | 4.0.0.beta6 | `gem "active_admin_theme", github: "activeadmin-plugins/active_admin_theme", tag: "v4.0.0.beta6"` | this README |
 | 3 | 3.3.0, maintained on the [`3.x`](https://github.com/activeadmin-plugins/active_admin_theme/tree/3.x) branch | `gem "active_admin_theme", "~> 3.3"` (RubyGems) | [v3.3.0 README](https://github.com/activeadmin-plugins/active_admin_theme/blob/v3.3.0/README.md) |
 
 ## Screenshots
@@ -41,7 +41,7 @@ Pages of the demo app in `test/dummy`. `bundle exec rake screenshots` regenerate
 Theme 4 is in beta and not on RubyGems yet, so install it from its GitHub tag:
 
 ```ruby
-gem "active_admin_theme", github: "activeadmin-plugins/active_admin_theme", tag: "v4.0.0.beta5"
+gem "active_admin_theme", github: "activeadmin-plugins/active_admin_theme", tag: "v4.0.0.beta6"
 ```
 
 The gem requires `active_admin` first, so its views and partials win over ActiveAdmin's own. Do not reorder that.
@@ -440,6 +440,71 @@ document.addEventListener("aat:batch-form:open", async (event) => {
 ```
 
 After it opens, the dialog dispatches `aat:confirm-dialog:open` with `detail` `{dialog, trigger}`, where `trigger.dataset.action` names the batch action.
+
+The dialog is 28rem wide. `dialog:` sets another width, for `form:` and `remote_form:` alike:
+
+- `dialog: :wide` is 64rem, and in a remote form each record's fields sit side by side while they fit.
+- `dialog: :fit` grows to the widest field, such as a select with long options. Long text wraps at the window's width.
+- `dialog: "my-dialog"` adds the class to the dialog panel, so the app sets the width in its own CSS.
+
+Every theme dialog (batch forms, `confirm_dialog`, the styled confirm and `modal_dialog`) stays inside the visible window, small screens included. When its content does not fit, the content scrolls between the title and the buttons, and a shadow under the title or over the buttons shows that more is past that edge.
+
+### Batch action forms from the server
+
+When the form depends on the selected records, or needs fields for each record, `remote_form:` names a `collection_action` that renders the fields when the dialog opens:
+
+```ruby
+batch_action :set_rates, remote_form: :set_rates_form, confirm: "Set rates" do |ids, inputs|
+  # inputs: {"valid_from" => "2027-01-01", "rates" => {"41" => {"rate" => "0.012"}}}
+  authorize! :update, Price
+  batch_action_collection.where(id: ids).find_each do |price|
+    row = inputs.dig(:rates, batch_action_key(price)) or next
+    price.update!(rate: row[:rate], valid_from: inputs[:valid_from])
+  end
+  redirect_to collection_path, notice: "Rates updated."
+end
+
+collection_action :set_rates_form, method: :post do
+  prices = batch_action_records
+  if (inputs = batch_action_inputs) # only on the validation request
+    bad = prices.reject { |price| inputs.dig(:rates, batch_action_key(price), :rate).to_s.match?(/\A\d+(\.\d+)?\z/) }
+    next batch_action_form_error("Rate is not a number for: #{bad.map(&:name).join(", ")}") if bad.any?
+    next batch_action_form_valid
+  end
+
+  render_batch_action_form(validate: true) do |f|
+    f.input :valid_from, as: :string, input_html: {type: "date"}
+    prices.group_by(&:country).each do |country, group|
+      f.inputs country.name do
+        group.each do |price|
+          f.record_inputs(price, under: :rates) { |r| r.input :rate, label: price.name, input_html: {value: price.rate} }
+        end
+      end
+    end
+  end
+end
+```
+
+Each time the dialog opens, it posts the selected row keys and the index query (filters, scope, order) to the form action and shows what it returns. OK stays disabled until the fields load. The form action answers with one of these helpers:
+
+- `render_batch_action_form { |f| }` renders the fields with ActiveAdmin's form DSL. Field names sit under `batch_action_inputs[...]`, and `f.record_inputs(record, under: :rates)` names a record's fields `batch_action_inputs[rates][KEY][...]`. With `validate: true`, OK posts the inputs to the same action before the batch runs.
+- `batch_action_form_error(message)` answers `422`. The dialog shows the message; on load, OK stays disabled, and on validation the fields keep their values.
+- `batch_action_form_valid` answers `204`, and the batch action runs.
+
+`batch_action_records` returns the selected records from `batch_action_collection`, so filters, scopes and the authorization scope apply, in the order of the rows on the page. `batch_action_ids` has the posted keys and `batch_action_inputs` the nested inputs of the validation request. The block gets every field as a nested hash with indifferent access: `a[b]` nests and `a[]` collects an array, as in Rails params, and the last value of a name wins.
+
+ActiveAdmin checks the form action as it checks any custom `collection_action`, as `:read`. The batch action's `if:` does not apply to it, so check permissions in the form action and in the batch action block.
+
+A row's checkbox sends `batch_action_key(record)`: the primary key, and a composite one joined with the model's `param_delimiter` (`"262_01"`). A composite key whose parts contain the delimiter raises an error, and so does a key with `[` or `]` in `record_inputs`. To key rows by another column, override both methods in the resource's controller:
+
+```ruby
+controller do
+  def batch_action_key(order) = order.reference
+  def batch_action_find(scope, keys) = scope.where(reference: keys)
+end
+```
+
+The dialog dispatches `aat:batch-form:load` with `detail` `{action, ids, dialog}` after the fields are in place; the theme's searchable selects start on their own. The `aat:batch-form:open` detail also has `remote: true` and the form action's `url`. Texts come from `active_admin_theme.batch_form.*`.
 
 ### Styled confirm
 
@@ -944,7 +1009,7 @@ The sections of active_admin_page_objects then work on theme pages. Their README
 - `flashes` also takes `:warning`. The theme renders every flash type, while ActiveAdmin 4 drops all but `notice`, `alert` and `error`. For another type your app sets, call `ActiveAdminTheme::PageObjects.register_flash_type(:info)` in your spec helper; an unregistered type still raises `ArgumentError`.
 - `attributes_table.secret(key)` and `row.secret(key)` return the cell's `SecretReveal`. `has_secret_mask?(key, mask = nil)`, `has_secret_value?(key, value)` and their `has_no_` forms wait as Capybara does.
 - A panel answers `collapsible?` and `expanded?`, and `expand`, `collapse` and `toggle` drive a `collapsible: true` panel. `body` waits for a visible body, so call `expand` first on a collapsed panel.
-- `batch_actions.apply(label, with: {"Reason" => "Spam", "Notify" => true})` runs a batch action with a `form:`: it opens the dialog, fills it by label as `ConfirmDialog#fill` does, and confirms it. `batch_actions.form_dialog(label)` opens the dialog and returns its `ConfirmDialog`.
+- `batch_actions.apply(label, with: {"Reason" => "Spam", "Notify" => true})` runs a batch action with a `form:`: it opens the dialog, fills it by label as `ConfirmDialog#fill` does, and confirms it. `batch_actions.form_dialog(label)` opens the dialog and returns its `ConfirmDialog`; for a `remote_form:` action it waits until the fields or an error load. `ConfirmDialog#error` returns the error the dialog shows, and `has_error?(text)` waits for it. In a remote form, `fill` also takes input names: `fill(note: "Late", [:rates, price.id, :rate] => "0.5")` sets `batch_action_inputs[note]` and `batch_action_inputs[rates][ID][rate]`. `within_group("Germany")` returns the group under that legend, with its own `fill`, `field` and `field_labels`, or yields it to a block. `confirm` waits until the dialog closes and raises `ActiveAdminTheme::PageObjects::DialogError` with the message when the form action answers `422`.
 - The header has no user menu, so `user_menu_button` is never found. Pages get `current_user`, `logout_link`, `server_clock`, `main_menu_button` and `sidebar_toggle` instead.
 
 ```ruby
