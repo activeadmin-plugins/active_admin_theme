@@ -170,6 +170,37 @@ class RemoteBatchFormTest < PageObjectsTestCase
     assert_equal "rename #{[new_id, paid_id].sort.join(",")} #{inputs.to_json}", notice
   end
 
+  # Fields for many records scroll inside the dialog; the title and the buttons stay in view.
+  def test_a_long_form_scrolls_its_body_and_keeps_the_buttons_in_view
+    page.current_window.resize_to(1280, 700)
+    index = RemoteIndex.new.tap { |page| page.load(query: {per_page: 50}) }
+    all(".batch-actions-resource-selection", minimum: 50).each(&:check)
+    dialog = index.batch_actions.form_dialog(:rename)
+    box = <<~JS
+      (() => {
+        const panel = document.querySelector("#batch-action-form-rename .aat-confirm-panel").getBoundingClientRect()
+        const body = document.querySelector("#batch-action-form-rename .aat-confirm-body")
+        const hit = [...document.querySelectorAll("#batch-action-form-rename :is(.aat-confirm-submit, .aat-confirm-cancel)")].map((el) => {
+          const box = el.getBoundingClientRect()
+          return el === document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)
+        })
+        return {top: panel.top, bottom: panel.bottom, height: innerHeight, scrolls: body.scrollHeight > body.clientHeight, scrollTop: body.scrollTop, hit}
+      })()
+    JS
+    state = page.evaluate_script(box)
+    assert_equal 50, all("#batch-action-form-rename input[name$='[reference]']").size
+    assert_operator state["top"], :>=, 0
+    assert_operator state["bottom"], :<=, state["height"]
+    assert state["scrolls"], state.inspect
+    assert_equal [true, true], state["hit"]
+
+    last = all("#batch-action-form-rename input[name$='[reference]']").last
+    last.set("")
+    page.execute_script("arguments[0].scrollIntoView()", last)
+    assert_raises(ActiveAdminTheme::PageObjects::DialogError) { dialog.confirm(validate: false) }
+    assert_equal 0, page.evaluate_script(box)["scrollTop"]
+  end
+
   # The dialog of a scrolled index takes clicks on its fields and buttons.
   def test_the_dialog_takes_clicks_on_a_scrolled_index
     page.current_window.resize_to(1280, 600)

@@ -171,6 +171,24 @@ body.dark:has(.aat-confirm-modal.flex) > .bg-gray-900\/50 {
 .aat-batch-form-fields .inline-errors {
   color: var(--aat-text-danger);
 }
+/* A remote form can hold fields for many records: the title and the buttons
+   stay in view and the fields scroll. */
+.aat-confirm-panel:has(> form[data-aat-remote-form]) {
+  display: flex;
+  max-height: calc(100dvh - 1.5rem);
+}
+.aat-confirm-form[data-aat-remote-form] {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 0;
+}
+.aat-confirm-form[data-aat-remote-form] > .aat-confirm-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
 .aat-batch-form-loading {
   margin: 0 0 0.625rem;
   color: var(--aat-text-muted);

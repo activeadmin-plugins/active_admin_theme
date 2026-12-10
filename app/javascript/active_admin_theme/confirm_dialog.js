@@ -170,6 +170,7 @@ const showError = (form, text, retry) => {
     box.append(" ", button)
   }
   body.prepend(box)
+  body.scrollTop = 0
 }
 
 const showFields = (form, html, detail) => {
