@@ -113,6 +113,8 @@ class BatchActionFormTest < PageObjectsTestCase
   end
 
   def test_an_unknown_dialog_size_raises
+    # BatchAction comes from ActiveAdmin's load, which a browser test that ran first would have done.
+    ActiveAdmin.application.load! unless ActiveAdmin.application.loaded?
     action = ActiveAdmin::BatchAction.new(:x, "X", dialog: :huge, form: {"A" => :text}) {}
     error = assert_raises(ArgumentError) { action.dialog_class }
     assert_match ":wide or :fit", error.message
