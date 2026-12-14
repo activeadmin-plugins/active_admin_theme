@@ -736,7 +736,7 @@ Date filters, `as: :date_picker` and `as: :datetime_picker` inputs, and dialog d
 f.input :due_on, as: :date_picker, input_html: {data: {aat_native_date: true}}
 ```
 
-The input sits inside a `span.aat-date-input` wrapper. A script that adds a hint after the input, or looks for the label next to it, should start from the field container instead, such as `input.closest("li")`. A datetime field takes `2026-09-12 10:30`; seconds are optional.
+The input sits inside a `span.aat-date-input` wrapper. A script that adds a hint after the input, or looks for the label next to it, should start from the field container instead, such as `input.closest("li")`. A datetime field takes `2026-09-12 10:30`, and seconds such as `10:30:15` only where the input's `step` allows them: `as: :datetime_picker` sets `step="1"`, while an input without `step` takes whole minutes only.
 
 ### Selects
 
