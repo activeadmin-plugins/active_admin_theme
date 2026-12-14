@@ -34,7 +34,7 @@ class BatchActionFormTest < PageObjectsTestCase
     assert_equal ["Reason", "Notes", "Items", "Due on", "Notify buyer", "Kind"], dialog.field_labels
     assert_equal ["Fraud", "Other"], dialog.field("Kind").all("option").map(&:text)
     assert_equal "fraud", dialog.field("Kind").value
-    assert_equal "date", dialog.field("Due on")[:type]
+    assert_equal "date", dialog.field("Due on")["data-aat-date"]
     assert_equal "number", dialog.field("Items")[:type]
   end
 
@@ -241,7 +241,7 @@ class BatchActionFormTest < PageObjectsTestCase
     page.execute_script("window.scrollTo({left: 0, top: 150, behavior: 'instant'})")
     index.batch_actions.form_dialog(:flag)
     hits = page.evaluate_script(<<~JS)
-      [...document.querySelectorAll("#batch-action-form-flag :is(input:not([type=hidden]), textarea, select, button)")].map((el) => {
+      [...document.querySelectorAll("#batch-action-form-flag :is(input:not([type=hidden], .aat-date-input-native), textarea, select, button)")].map((el) => {
         const box = el.getBoundingClientRect()
         const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)
         return el === hit || el.contains(hit) || (el.labels && [...el.labels].some((l) => l.contains(hit))) ? "ok" : `${el.name || el.textContent}: ${hit && hit.className}`

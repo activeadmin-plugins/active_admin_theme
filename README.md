@@ -728,6 +728,14 @@ table_for orders, class: "with-sticky-rows" do
 end
 ```
 
+### Date inputs
+
+Date filters, `as: :date_picker` and `as: :datetime_picker` inputs, and dialog date fields show `2026-09-12` and `2026-09-12 10:30` whatever the browser locale. The `active_admin_theme/date_input` script turns each native date and datetime-local input into a text field with the same name, id and label, and a calendar button opens the browser's own picker. The params stay as the native input sent them: `2026-09-12`, and `2026-09-12T10:30` for a datetime. A value that is no real date, or is outside `min` and `max`, marks the field invalid and stops the submit. To keep one input native, add `data-aat-native-date`:
+
+```ruby
+f.input :due_on, as: :date_picker, input_html: {data: {aat_native_date: true}}
+```
+
 ### Selects
 
 Selects are [Tom Select](https://tom-select.js.org) widgets, drawn by the `active_admin_theme/searchable_select` script. The script is in the default list. The gem vendors a pinned tom-select and pins it into `ActiveAdmin.importmap`; npm hosts add `tom-select` to their own dependencies.
@@ -942,6 +950,7 @@ This is the shape of activeadmin-searchable_select and select2, except that acti
 | `active_admin_theme/tabs` | on | Opens a tab from the URL hash |
 | `active_admin_theme/dropdown_menu` | on | `aria-expanded`, Escape and arrow keys for `dropdown_menu` |
 | `active_admin_theme/searchable_select` | on | Tom Select on every select, and the searchable select |
+| `active_admin_theme/date_input` | on | ISO date and datetime fields with the browser's picker |
 
 ## Nested menus
 
