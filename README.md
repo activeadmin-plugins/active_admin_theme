@@ -736,6 +736,8 @@ Date filters, `as: :date_picker` and `as: :datetime_picker` inputs, and dialog d
 f.input :due_on, as: :date_picker, input_html: {data: {aat_native_date: true}}
 ```
 
+The input sits inside a `span.aat-date-input` wrapper. A script that adds a hint after the input, or looks for the label next to it, should start from the field container instead, such as `input.closest("li")`. A datetime field takes `2026-09-12 10:30`; seconds are optional.
+
 ### Selects
 
 Selects are [Tom Select](https://tom-select.js.org) widgets, drawn by the `active_admin_theme/searchable_select` script. The script is in the default list. The gem vendors a pinned tom-select and pins it into `ActiveAdmin.importmap`; npm hosts add `tom-select` to their own dependencies.

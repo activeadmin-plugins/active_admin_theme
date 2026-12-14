@@ -64,6 +64,10 @@ ActiveAdmin 4 dropped menus deeper than one submenu level, but the theme keeps t
 - `ActiveAdmin.ModalDialog` is gone with jQuery UI. The opt-in `active_admin_theme/modal_dialog` script brings it back with the same signature. Code that found the dialog through jQuery UI's markup should use the form the function returns, or the `aat:modal-dialog:open` event.
 - `table_crisscross.js` is rewritten without jQuery as `active_admin_theme/table_crisscross`, and loads by default. The `td.selected` marker is now `td[data-selected]`. A cell click now also ticks the row's batch checkbox; `ActiveAdminTheme.row_click_selects = false` restores the v3 behavior.
 - `server_clock.js` is rewritten as `active_admin_theme/server_clock`. It reads `data-servertime-epoch` and `data-servertime-zone` from `[data-server-clock]`; the old `data-servertime` wall-clock format is not supported.
+- Date and datetime inputs become ISO text fields (`active_admin_theme/date_input`; README, "Date inputs"). Each input now sits inside a `span.aat-date-input` wrapper with a calendar button and a hidden native input:
+  - Code that walks siblings from the input breaks. An `after()` or `next()` hint lands inside the wrapper, and a script that runs again adds it twice; `prev("label")` no longer finds the label. Find related elements through the field container: `input.closest("li")` in a form, `.closest(".filters-form-field")` in the filters, `.closest(".aat-confirm-field")` in a dialog.
+  - A datetime field takes `YYYY-MM-DD HH:MM`; seconds are optional. The param keeps the native `T` format.
+  - Add `data-aat-native-date` to an input that must stay native.
 
 ## DSL
 
