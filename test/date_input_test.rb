@@ -40,14 +40,70 @@ class DateInputTest < PageObjectsTestCase
     visit PAGE
     page.execute_script(<<~JS)
       window.changes = []
+      window.inputs = 0
       const input = document.getElementById("event_starts_at")
       input.addEventListener("change", () => window.changes.push(input.value))
+      input.addEventListener("input", () => window.inputs++)
       const native = input.parentElement.querySelector(".aat-date-input-native")
       native.value = "2026-10-05T08:15"
       native.dispatchEvent(new Event("change", { bubbles: true }))
     JS
     assert_equal "2026-10-05 08:15", find_field("Starts at").value
     assert_equal ["2026-10-05 08:15"], page.evaluate_script("window.changes")
+    assert_equal 0, page.evaluate_script("window.inputs")
+  end
+
+  def test_alt_down_opens_the_picker_and_the_helper_has_no_form
+    visit PAGE
+    page.execute_script(<<~JS)
+      window.picked = 0
+      document.querySelector("#event_starts_on ~ .aat-date-input-native").showPicker = () => window.picked++
+    JS
+    find_field("Starts on").send_keys([:alt, :down])
+    assert_equal 1, page.evaluate_script("window.picked")
+    assert page.evaluate_script("document.querySelector('#event_starts_on ~ .aat-date-input-native').form === null")
+    assert_nil find_field("Starts on")[:inputmode]
+  end
+
+  def test_repeated_datetime_keys_keep_their_order
+    visit PAGE
+    entries = page.evaluate_script(<<~JS)
+      (() => {
+        const form = Object.assign(document.createElement("form"), { id: "rows" })
+        form.innerHTML = `
+          <input name="events[][name]" value="a"><input type="datetime-local" name="events[][starts_at]" value="2026-01-01T09:00">
+          <input name="events[][name]" value="b"><input type="datetime-local" name="events[][starts_at]" value="2026-01-02T10:00">`
+        document.body.append(form)
+        return form
+      })()
+    JS
+    assert_selector "#rows input[data-aat-date=datetime-local]", count: 2
+    pairs = page.evaluate_script("Array.from(new FormData(arguments[0]).entries())", entries)
+    assert_equal [["events[][name]", "a"], ["events[][starts_at]", "2026-01-01T09:00"], ["events[][name]", "b"], ["events[][starts_at]", "2026-01-02T10:00"]], pairs
+  end
+
+  def test_a_datetime_outside_the_form_with_a_form_attribute_is_sent_with_a_t
+    visit PAGE
+    page.execute_script(<<~JS)
+      const input = Object.assign(document.createElement("input"), { type: "datetime-local", name: "event[outside_at]", id: "outside_at", value: "2026-03-04T05:06" })
+      input.setAttribute("form", "date-inputs")
+      document.body.append(input)
+    JS
+    assert_selector "#outside_at[data-aat-date=datetime-local]"
+    click_button "Send"
+    assert_equal "2026-03-04T05:06", sent["outside_at"]
+  end
+
+  def test_seconds_in_the_default_value_stay_valid
+    visit PAGE
+    page.execute_script(<<~JS)
+      const input = Object.assign(document.createElement("input"), { type: "datetime-local", name: "event[exact_at]", id: "exact_at" })
+      input.setAttribute("value", "2026-09-12T10:30:45")
+      document.querySelector("#date-inputs fieldset.inputs").append(input)
+    JS
+    assert_equal "2026-09-12 10:30:45", find("#exact_at").value
+    click_button "Send"
+    assert_equal "2026-09-12T10:30:45", sent["exact_at"]
   end
 
   def test_typed_text_reaches_the_picker
@@ -82,6 +138,41 @@ class DateInputTest < PageObjectsTestCase
     assert_no_selector "#event_ends_on[aria-invalid]"
     click_button "Send"
     assert_equal "2026-02-28", sent["ends_on"]
+  end
+
+  def test_whitespace_is_no_date
+    visit PAGE
+    fill_in "Ends on", with: "   "
+    click_button "Send"
+    assert_selector "#event_ends_on[aria-invalid=true]"
+    assert_selector "#date-inputs-sent pre", exact_text: "nothing sent"
+  end
+
+  def test_clearing_an_out_of_range_date_lets_the_form_submit
+    visit PAGE
+    fill_in "Ends on", with: "2025-12-31"
+    click_button "Send"
+    assert_selector "#event_ends_on[aria-invalid=true]"
+    fill_in "Ends on", with: ""
+    assert_equal "", find(native_of("event_ends_on"), visible: :all).value
+    click_button "Send"
+    assert_equal "", sent["ends_on"]
+  end
+
+  def test_a_disabled_or_readonly_field_does_not_block_the_submit
+    visit PAGE
+    page.execute_script(<<~JS)
+      const fieldset = document.querySelector("#date-inputs fieldset.inputs")
+      ;[["old_on", "disabled"], ["kept_on", "readOnly"]].forEach(([id, flag]) => {
+        const input = Object.assign(document.createElement("input"), { type: "date", name: `event[${id}]`, id, min: "2026-01-01", [flag]: true })
+        input.setAttribute("value", "2025-01-01")
+        fieldset.append(input)
+      })
+    JS
+    assert_selector "#kept_on[data-aat-date=date]"
+    click_button "Send"
+    assert_equal "2025-01-01", sent["kept_on"]
+    refute sent.key?("old_on")
   end
 
   def test_a_date_outside_min_and_max_blocks_the_submit

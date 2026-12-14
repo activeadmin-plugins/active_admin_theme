@@ -19,7 +19,10 @@ const display = (value) => value.replace("T", " ")
 // native input drops a value it cannot parse, such as 2026-02-30.
 const nativeValue = (field, text) => {
   const value = text.trim()
-  if (value === "") return ""
+  if (value === "") {
+    field.native.value = ""
+    return text === "" ? "" : null
+  }
   if (!PATTERNS[field.kind].test(value)) return null
   field.native.value = value.replace(" ", "T")
   return field.native.value === "" ? null : field.native.value
@@ -27,7 +30,8 @@ const nativeValue = (field, text) => {
 
 const check = (field, { show } = { show: false }) => {
   const { input, native } = field
-  const value = nativeValue(field, input.value)
+  // The browser skips the checks of a disabled or readonly field, at submit too.
+  const value = input.disabled || input.readOnly ? "" : nativeValue(field, input.value)
   let message = ""
   if (value === null) {
     message = `Enter the ${field.kind === "date" ? "date" : "date and time"} as ${FORMATS[field.kind]}`
@@ -47,10 +51,10 @@ const check = (field, { show } = { show: false }) => {
   return !message
 }
 
-const fromNative = (field) => {
+const fromNative = (field, type) => {
   field.input.value = display(field.native.value)
   check(field)
-  ;["input", "change"].forEach((type) => field.input.dispatchEvent(new Event(type, { bubbles: true })))
+  field.input.dispatchEvent(new Event(type, { bubbles: true }))
 }
 
 const openPicker = (field) => {
@@ -73,8 +77,11 @@ const upgrade = (input) => {
   native.tabIndex = -1
   native.setAttribute("aria-hidden", "true")
   native.dataset.aatNativeDate = ""
+  // No form owner: the form neither checks nor sends the helper input.
+  native.setAttribute("form", "")
   ;["min", "max", "step"].forEach((name) => { if (input.hasAttribute(name)) native.setAttribute(name, input.getAttribute(name)) })
-  native.value = input.defaultValue
+  // The value attribute, not only the value: it is the step base when there is no min.
+  native.setAttribute("value", input.defaultValue)
   const defaultValue = display(native.value)
   const value = display(input.value)
 
@@ -89,7 +96,6 @@ const upgrade = (input) => {
   input.dataset.aatDate = kind
   input.placeholder = FORMATS[kind]
   input.autocomplete = "off"
-  input.inputMode = "numeric"
   input.maxLength = kind === "date" ? 10 : 23
   input.title ||= FORMATS[kind]
 
@@ -107,8 +113,14 @@ const upgrade = (input) => {
     wrapper.append(button)
   }
 
-  native.addEventListener("input", () => fromNative(field))
-  native.addEventListener("change", () => fromNative(field))
+  native.addEventListener("input", () => fromNative(field, "input"))
+  native.addEventListener("change", () => fromNative(field, "change"))
+  // Alt+Down opens the picker, as on a native date input; the button stays out of the tab order.
+  input.addEventListener("keydown", (event) => {
+    if (!canPick || !event.altKey || event.key !== "ArrowDown") return
+    event.preventDefault()
+    openPicker(field)
+  })
   input.addEventListener("input", () => check(field))
   input.addEventListener("change", () => check(field, { show: true }))
   check(field, { show: input.value !== "" })
@@ -119,7 +131,8 @@ export const upgradeAll = (root = document) => {
   root.querySelectorAll?.(SELECTOR).forEach(upgrade)
 }
 
-const fieldsOf = (form) => Array.from(form.querySelectorAll("input[data-aat-date]")).map((input) => fields.get(input)).filter(Boolean)
+// form.elements, so a field outside the form with a form attribute counts too.
+const fieldsOf = (form) => Array.from(form.elements || []).map((input) => fields.get(input)).filter(Boolean)
 
 if (!window.aatDateInput) {
   window.aatDateInput = true
@@ -133,21 +146,22 @@ if (!window.aatDateInput) {
     invalid[0].input.reportValidity()
   }, true)
 
-  // A datetime goes out with the "T" the native input sends.
+  // A datetime goes out with the "T" the native input sends. The entries keep
+  // their order: Rack groups repeated keys such as events[][starts_at] by it.
   document.addEventListener("formdata", (event) => {
-    fieldsOf(event.target).forEach((field) => {
-      const { input } = field
-      if (field.kind !== "datetime-local" || !input.name || input.disabled) return
-      const value = nativeValue(field, input.value)
-      if (value === null) return
-      const entries = event.formData.getAll(input.name)
-      const index = entries.indexOf(input.value)
-      if (index === -1) return
-      if (entries.length === 1) return event.formData.set(input.name, value)
-      entries[index] = value
-      event.formData.delete(input.name)
-      entries.forEach((entry) => event.formData.append(input.name, entry))
+    const { formData } = event
+    const changes = fieldsOf(event.target)
+      .filter(({ kind, input }) => kind === "datetime-local" && input.name && !input.disabled)
+      .map((field) => ({ name: field.input.name, text: field.input.value, value: nativeValue(field, field.input.value) }))
+      .filter(({ text, value }) => value !== null && value !== text)
+    if (!changes.length) return
+    const entries = Array.from(formData.entries(), ([name, value]) => ({ name, value }))
+    changes.forEach(({ name, text, value }) => {
+      const entry = entries.find((candidate) => !candidate.changed && candidate.name === name && candidate.value === text)
+      if (entry) Object.assign(entry, { value, changed: true })
     })
+    new Set(entries.map(({ name }) => name)).forEach((name) => formData.delete(name))
+    entries.forEach(({ name, value }) => formData.append(name, value))
   })
 
   // Reset puts back the text value; the native input follows it.
