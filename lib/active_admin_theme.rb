@@ -32,6 +32,7 @@ module ActiveAdminTheme
     active_admin_theme/styled_confirm
     active_admin_theme/panel_toggle
     active_admin_theme/theme_toggle
+    active_admin_theme/date_input
   ].freeze
 
   class << self

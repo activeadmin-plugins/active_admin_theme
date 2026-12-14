@@ -58,7 +58,7 @@ class ModalDialogTest < Minitest::Test
     within(".aat-confirm-modal:has([data-aat-modal-dialog])") do
       assert_equal "Complete Order?", find(".aat-confirm-title").text
       assert_equal ["Billing Cycles Count", "Period", "Description", "Refill Balance", "Bulk Order", "Expires On", "Note"], all("label").map(&:text)
-      assert_equal "date", find_field("Expires On")[:type]
+      assert_equal "date", find_field("Expires On")["data-aat-date"]
       assert_equal "Billing Cycles Count", page.evaluate_script("document.activeElement.labels[0].textContent")
       fill_in "Billing Cycles Count", with: "3"
       select "Year", from: "Period"
@@ -108,7 +108,7 @@ class ModalDialogTest < Minitest::Test
     page.execute_script("window.scrollTo({left: 100, top: 150, behavior: 'instant'})")
     open_dialog("Complete Order?", INPUTS)
     hits = page.evaluate_script(<<~JS)
-      [...document.querySelectorAll("[data-aat-modal-dialog] :is(input, textarea, select, button)")].map((el) => {
+      [...document.querySelectorAll("[data-aat-modal-dialog] :is(input:not(.aat-date-input-native), textarea, select, button)")].map((el) => {
         const box = el.getBoundingClientRect()
         const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)
         return el === hit || el.contains(hit) || [...(el.labels || [])].some((l) => l.contains(hit)) ? "ok" : `${el.name || el.textContent}: ${hit && hit.className}`

@@ -83,5 +83,10 @@ ActiveAdminPageObjects.register_selectors(
   dropdown_menu: ".aat-dropdown",
   dropdown_menu_toggle: ".aat-dropdown-toggle",
   dropdown_menu_menu: ".aat-dropdown-menu",
-  dropdown_menu_item: ".aat-dropdown-menu a"
+  dropdown_menu_item: ".aat-dropdown-menu a",
+
+  # active_admin_theme/date_input turns date inputs into text fields marked
+  # with the native type, so a Time fills a datetime field with its time.
+  date_input: "input[type=date], input[data-aat-date=date]",
+  datetime_input: "input[type=datetime-local], input[data-aat-date=datetime-local]"
 )

@@ -20,6 +20,7 @@
 @import "./components/flash.css";
 @import "./components/notice.css";
 @import "./components/link_list.css";
+@import "./components/date_input.css";
 
 /*
  * ActiveAdmin releases with the layout hooks (activeadmin/activeadmin#9149 to
@@ -617,12 +618,12 @@ table.data-table td[data-selected-cell] {
   border-color: var(--aat-input-border);
 }
 /* A page can wrap panels and tabs in a form (ActiveAdmin's `form` DSL): their buttons keep the component look. */
-.formtastic :where(:is([type="submit"], [type="button"], button):not(.aat-tab, .aat-panel-toggle, .aat-secret-reveal-toggle)) {
+.formtastic :where(:is([type="submit"], [type="button"], button):not(.aat-tab, .aat-panel-toggle, .aat-secret-reveal-toggle, .aat-date-input-button)) {
   @apply rounded font-medium;
   background-color: var(--aat-button);
   color: var(--aat-button-text);
 }
-.formtastic :where(:is([type="submit"], [type="button"], button):not(.aat-tab, .aat-panel-toggle, .aat-secret-reveal-toggle)):hover {
+.formtastic :where(:is([type="submit"], [type="button"], button):not(.aat-tab, .aat-panel-toggle, .aat-secret-reveal-toggle, .aat-date-input-button)):hover {
   background-color: var(--aat-button-hover);
 }
 .filters-form-submit {
@@ -653,7 +654,7 @@ table.data-table td[data-selected-cell] {
   background-color: var(--aat-surface-hover);
   color: var(--aat-text);
 }
-.formtastic :where(:is([type="submit"], [type="button"], button):not(.aat-tab, .aat-panel-toggle, .aat-secret-reveal-toggle)),
+.formtastic :where(:is([type="submit"], [type="button"], button):not(.aat-tab, .aat-panel-toggle, .aat-secret-reveal-toggle, .aat-date-input-button)),
 .filters-form-submit,
 .filters-form-clear {
   padding: 0.375rem 0.875rem;

@@ -152,7 +152,7 @@ class ConfirmDialogTest < Minitest::Test
   def test_number_date_and_multiple_select_fields_submit_under_the_scope
     open_dialog("typed-confirm")
     assert_selector "#typed-confirm-refund_amount[type=number][name='refund[amount]'][min='0'][step='0.01']"
-    assert_selector "#typed-confirm-refund_due_on[type=date][name='refund[due_on]'][required]"
+    assert_selector "#typed-confirm-refund_due_on[data-aat-date=date][name='refund[due_on]'][required]"
     assert_selector "#typed-confirm-refund_tags[multiple][name='refund[tags][]']"
     assert_selector "#typed-confirm-refund_note.aat-confirm-input.note-input[maxlength='20']"
     assert_selector "#typed-confirm-refund_meta_source[name='refund[meta][source]']"
