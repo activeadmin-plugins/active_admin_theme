@@ -56,9 +56,11 @@ class RemoteBatchFormTest < PageObjectsTestCase
     assert_selector ".aat-confirm-modal .ts-wrapper.focus :focus"
     assert_no_selector ".aat-confirm-modal .ts-wrapper.dropdown-active"
     find(":focus").send_keys("s")
-    assert_equal "new", find(".aat-confirm-modal select", visible: :all).value
-    find(":focus").send_keys(:down)
     assert_selector ".aat-confirm-modal .ts-wrapper.dropdown-active"
+    assert_equal %w[shipped], all(".aat-confirm-modal .ts-dropdown .option").map(&:text)
+    assert_equal "new", find(".aat-confirm-modal select", visible: :all).value
+    find(":focus").send_keys(:enter)
+    assert_equal "shipped", find(".aat-confirm-modal select", visible: :all).value
   end
 
   def test_opening_a_remote_dialog_closes_the_batch_actions_menu

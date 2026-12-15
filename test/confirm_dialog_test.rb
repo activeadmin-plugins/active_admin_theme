@@ -209,9 +209,10 @@ class ConfirmDialogTest < Minitest::Test
     select = find("#searchable-confirm select", visible: :all)
     before = select.value
     find(":focus").send_keys("s")
-    assert_equal before, select.value
-    find(":focus").send_keys(:down)
     assert_selector "#searchable-confirm .ts-wrapper.dropdown-active"
+    assert_equal "s", find("#searchable-confirm .dropdown-input").value
+    assert_equal %w[Sales Support], all("#searchable-confirm .ts-dropdown .option").map(&:text)
+    assert_equal before, select.value
     # Leaving and coming back with the keyboard opens it as usual.
     find(":focus").send_keys(:tab) # Closes the dropdown, back on the control.
     assert_no_selector "#searchable-confirm .ts-wrapper.dropdown-active"
