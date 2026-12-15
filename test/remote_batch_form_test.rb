@@ -49,6 +49,18 @@ class RemoteBatchFormTest < PageObjectsTestCase
     assert_equal "set_status #{ids.sort.join(",")} #{inputs.to_json} shipped", notice
   end
 
+  def test_a_loaded_searchable_select_gets_the_focus_on_its_control_closed
+    index = RemoteIndex.new.tap(&:load)
+    tick(*orders("new", 1))
+    index.batch_actions.form_dialog(:assign)
+    assert_selector ".aat-confirm-modal .ts-wrapper.focus :focus"
+    assert_no_selector ".aat-confirm-modal .ts-wrapper.dropdown-active"
+    find(":focus").send_keys("s")
+    assert_equal "new", find(".aat-confirm-modal select", visible: :all).value
+    find(":focus").send_keys(:down)
+    assert_selector ".aat-confirm-modal .ts-wrapper.dropdown-active"
+  end
+
   def test_opening_a_remote_dialog_closes_the_batch_actions_menu
     index = RemoteIndex.new.tap(&:load)
     tick(*orders("new", 1))

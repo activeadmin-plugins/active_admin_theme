@@ -44,6 +44,15 @@ ActiveAdmin.register_page "Confirm dialog" do
                                       ]
     end
 
+    panel "Confirm with a searchable select" do
+      confirm_dialog "Assign customer", id: "searchable-confirm", title: "Assign customer", url: "/admin/confirm_dialog/echo",
+                                        fields: [
+                                          {name: :team, label: "Team", as: :select, collection: [["Finance", "finance"], ["Sales", "sales"], ["Support", "support"]],
+                                           input_html: {"data-tom-select": "{}"}},
+                                          {name: :note, label: "Note", as: :string}
+                                        ]
+    end
+
     panel "Confirm with typed fields" do
       confirm_dialog "Refund order", id: "typed-confirm", title: "Refund order", url: "/admin/confirm_dialog/echo",
                                      scope: :refund,

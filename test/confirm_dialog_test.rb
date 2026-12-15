@@ -202,6 +202,25 @@ class ConfirmDialogTest < Minitest::Test
     assert_equal "42", find("#typed-confirm-refund_amount").value
   end
 
+  def test_a_searchable_select_first_gets_the_focus_on_its_control_closed
+    open_dialog("searchable-confirm")
+    assert_selector "#searchable-confirm .ts-wrapper.focus :focus"
+    assert_no_selector "#searchable-confirm .ts-wrapper.dropdown-active"
+    select = find("#searchable-confirm select", visible: :all)
+    before = select.value
+    find(":focus").send_keys("s")
+    assert_equal before, select.value
+    find(":focus").send_keys(:down)
+    assert_selector "#searchable-confirm .ts-wrapper.dropdown-active"
+    # Leaving and coming back with the keyboard opens it as usual.
+    find(":focus").send_keys(:tab) # Closes the dropdown, back on the control.
+    assert_no_selector "#searchable-confirm .ts-wrapper.dropdown-active"
+    find(":focus").send_keys(:tab)
+    assert_selector "#searchable-confirm input[name=note]:focus"
+    find(":focus").send_keys([:shift, :tab])
+    assert_selector "#searchable-confirm .ts-wrapper.dropdown-active"
+  end
+
   def test_closing_resets_the_form
     open_dialog("fields-confirm")
     fill_in "Reason", with: "Typed"
