@@ -437,7 +437,7 @@ const typeToSearch = (select) => {
   const input = select.control_input
   if (!input || !select.dropdown.contains(input)) return
   select.control.addEventListener("keydown", (event) => {
-    if (select.isOpen || event.key.length !== 1 || event.ctrlKey || event.metaKey || event.altKey) return
+    if (select.isOpen || select.isLocked || select.isDisabled || event.key.length !== 1 || event.ctrlKey || event.metaKey || event.altKey) return
     event.preventDefault()
     select.open()
     if (event.key === " ") return

@@ -222,6 +222,16 @@ class ConfirmDialogTest < Minitest::Test
     assert_selector "#searchable-confirm .ts-wrapper.dropdown-active"
   end
 
+  def test_typing_on_a_locked_searchable_select_leaves_no_search_behind
+    open_dialog("searchable-confirm")
+    assert_selector "#searchable-confirm .ts-wrapper.focus :focus"
+    page.execute_script("document.querySelector('#searchable-confirm select').tomselect.lock()")
+    find(":focus").send_keys("s")
+    page.execute_script("document.querySelector('#searchable-confirm select').tomselect.unlock()")
+    assert_no_selector "#searchable-confirm .ts-wrapper.dropdown-active"
+    assert_equal "", find("#searchable-confirm .dropdown-input", visible: :all).value
+  end
+
   def test_closing_resets_the_form
     open_dialog("fields-confirm")
     fill_in "Reason", with: "Typed"
