@@ -77,6 +77,8 @@ ActiveAdmin 4 dropped menus deeper than one submenu level, but the theme keeps t
   })
   ```
 
+  Code that builds a hidden form field from `$.rails.csrfToken()` or `$.rails.csrfParam()` breaks the same way. `@rails/ujs` sets `$.rails` only when it finds jQuery at start, so the call throws a `TypeError` and the form never submits. Read the token and the param name from the `csrf-token` and `csrf-param` meta tags instead.
+
 ## DSL
 
 | Theme 3 / ActiveAdmin 3 | Theme 4 |
