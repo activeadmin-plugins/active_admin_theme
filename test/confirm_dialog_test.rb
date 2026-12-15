@@ -211,6 +211,8 @@ class ConfirmDialogTest < Minitest::Test
     find(":focus").send_keys("s")
     assert_selector "#searchable-confirm .ts-wrapper.dropdown-active"
     assert_equal "s", find("#searchable-confirm .dropdown-input").value
+    # The search runs after Tom Select's refresh throttle.
+    assert_selector "#searchable-confirm .ts-dropdown .option", count: 2
     assert_equal %w[Sales Support], all("#searchable-confirm .ts-dropdown .option").map(&:text)
     assert_equal before, select.value
     # Leaving and coming back with the keyboard opens it as usual.

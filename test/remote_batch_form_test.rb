@@ -57,7 +57,8 @@ class RemoteBatchFormTest < PageObjectsTestCase
     assert_no_selector ".aat-confirm-modal .ts-wrapper.dropdown-active"
     find(":focus").send_keys("s")
     assert_selector ".aat-confirm-modal .ts-wrapper.dropdown-active"
-    assert_equal %w[shipped], all(".aat-confirm-modal .ts-dropdown .option").map(&:text)
+    # The search runs after Tom Select's refresh throttle.
+    assert_selector ".aat-confirm-modal .ts-dropdown .option", count: 1, text: "shipped"
     assert_equal "new", find(".aat-confirm-modal select", visible: :all).value
     find(":focus").send_keys(:enter)
     assert_equal "shipped", find(".aat-confirm-modal select", visible: :all).value
