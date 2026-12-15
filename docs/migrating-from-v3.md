@@ -14,7 +14,7 @@ Upgrade ActiveAdmin first, and follow ActiveAdmin's own [upgrade guide](https://
 4. Move your color settings from Sass variables to CSS custom properties (below).
 5. Replace anything that relied on the utility navigation (below).
 6. Remove calls to ActiveAdmin 3 DSL that ActiveAdmin 4 dropped (below).
-7. Check your own scripts: ActiveAdmin 4 has no jQuery.
+7. Check your own scripts: ActiveAdmin 4 has no jQuery, and jQuery AJAX may need the CSRF token (below).
 
 ## Colors: `$skin*` variables are now `--aat-*` properties
 
@@ -68,6 +68,14 @@ ActiveAdmin 4 dropped menus deeper than one submenu level, but the theme keeps t
   - Code that walks siblings from the input breaks. An `after()` or `next()` hint lands inside the wrapper, and a script that runs again adds it twice; `prev("label")` no longer finds the label. Find related elements through the field container: `input.closest("li")` in a form, `.closest(".filters-form-field")` in the filters, `.closest(".aat-confirm-field")` in a dialog.
   - A datetime field takes `YYYY-MM-DD HH:MM`, and seconds only where the input's `step` allows them, as the native input does. Without a `step` attribute the browser's step is 60 seconds, so `14:23:07` is invalid and blocks the submit; formtastic's `as: :datetime_picker` sets `step="1"`, which takes any seconds. The param keeps the native `T` format.
   - Add `data-aat-native-date` to an input that must stay native.
+- jQuery AJAX can lose the CSRF token. ActiveAdmin 3 apps often loaded `jquery-ujs`, which adds `X-CSRF-Token` to every jQuery request. ActiveAdmin 4 uses `@rails/ujs`, which adds that header only if `window.jQuery` exists when it starts; a bundle that sets `window.jQuery` later, such as a deferred script, sends no token. In production `POST`, `PUT` and `DELETE` requests then fail with `422`, while tests usually turn forgery protection off and pass. If your app calls `$.ajax` or `$.post` and no longer loads `jquery-ujs`, add a prefilter after jQuery loads:
+
+  ```js
+  $.ajaxPrefilter((options, _original, xhr) => {
+    const token = document.querySelector("meta[name=csrf-token]")?.content
+    if (!options.crossDomain && token) xhr.setRequestHeader("X-CSRF-Token", token)
+  })
+  ```
 
 ## DSL
 
