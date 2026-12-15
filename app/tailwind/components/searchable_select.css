@@ -144,14 +144,18 @@
   color: var(--aat-text);
   background-color: var(--aat-surface-hover);
 }
-.ts-wrapper.disabled .item .remove {
-  pointer-events: none;
+/* A disabled or locked select can't drop its value, so it shows no remove button, as in v3. */
+.ts-wrapper:is(.disabled, .locked) .item .remove {
+  display: none;
 }
 /* A single select's remove button sits at the right edge, left of the caret,
  * where select2 had it; the control keeps room for it so a long label ends
  * in an ellipsis before it. */
 .ts-wrapper.single.plugin-remove_button.has-items .ts-control {
   padding-right: 3.25rem;
+}
+.ts-wrapper.single.plugin-remove_button.has-items:is(.disabled, .locked) .ts-control {
+  padding-right: 2rem;
 }
 .ts-wrapper.single .ts-control > .item .remove {
   position: absolute;
@@ -183,7 +187,7 @@
 .ts-wrapper .clear-button:hover {
   color: var(--aat-text);
 }
-.ts-wrapper.disabled .clear-button {
+.ts-wrapper:is(.disabled, .locked) .clear-button {
   display: none;
 }
 @media (hover: none) {

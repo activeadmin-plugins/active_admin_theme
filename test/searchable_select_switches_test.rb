@@ -174,4 +174,25 @@ class SearchableSelectSwitchesTest < Minitest::Test
   ensure
     I18n.backend.store_translations(:en, active_admin_theme: {searchable_select: {form_placeholder: ""}})
   end
+
+  def test_a_disabled_or_locked_select_with_a_value_shows_no_remove_button
+    visit "/admin/dependent_lab"
+    one = find("#lab-disabled-one + .ts-wrapper.disabled.plugin-remove_button")
+    assert one.has_css?(".item", exact_text: "other")
+    assert one.has_no_css?(".remove")
+    assert one.has_css?(".remove", visible: :hidden)
+    assert_equal "32px", page.evaluate_script("getComputedStyle(arguments[0].querySelector('.ts-control')).paddingRight", one)
+    many = find("#lab-disabled-many + .ts-wrapper.disabled")
+    assert many.has_css?(".item", count: 2)
+    assert many.has_no_css?(".remove")
+
+    page.execute_script(<<~JS)
+      const select = document.getElementById("lab-create-one")
+      select.tomselect.addItem("gift")
+      select.tomselect.lock()
+    JS
+    locked = find("#lab-create-one + .ts-wrapper.locked")
+    assert locked.has_css?(".item", exact_text: "gift")
+    assert locked.has_no_css?(".remove")
+  end
 end

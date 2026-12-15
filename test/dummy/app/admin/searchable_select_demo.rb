@@ -150,6 +150,8 @@ ActiveAdmin.register_page "Dependent lab" do
       end
       text_node helpers.select_tag("tags", helpers.options_for_select(%w[gift bulk]), multiple: true, id: "lab-create", data: {tom_select: {create: true}})
       text_node helpers.select_tag("tag", helpers.options_for_select(%w[gift bulk]), include_blank: true, id: "lab-create-one", data: {tom_select: {create: true}})
+      text_node helpers.select_tag("held_kind", helpers.options_for_select(%w[fraud other], "other"), include_blank: true, disabled: true, id: "lab-disabled-one", data: {tom_select: {search: false}})
+      text_node helpers.select_tag("held_tags", helpers.options_for_select(%w[gift bulk], %w[gift bulk]), multiple: true, disabled: true, id: "lab-disabled-many", data: {tom_select: {search: false}})
       text_node helpers.select_tag("plain", helpers.options_for_select(%w[gift bulk]), multiple: true, id: "lab-multiple", data: {tom_select: true})
     end
 
