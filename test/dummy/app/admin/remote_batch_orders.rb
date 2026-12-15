@@ -23,6 +23,18 @@ ActiveAdmin.register Order, as: "RemoteBatchOrder" do
     end
   end
 
+  # A searchable select first: the dialog focuses its control.
+  batch_action :assign, remote_form: :assign_form, confirm: "Assign orders" do |ids, inputs|
+    redirect_to collection_path, notice: "assign #{ids.sort.join(",")} #{inputs.to_json}"
+  end
+
+  collection_action :assign_form, method: :post do
+    render_batch_action_form do |f|
+      f.input :status, as: :select, collection: Order::STATUSES, include_blank: false, input_html: {data: {tom_select: {}}}
+      f.input :note, required: false
+    end
+  end
+
   # A reference per order, grouped by status, checked on the server before the batch runs.
   batch_action :rename, remote_form: :rename_form, confirm: "Rename orders" do |ids, inputs|
     redirect_to collection_path, notice: "rename #{ids.sort.join(",")} #{inputs.to_json}"

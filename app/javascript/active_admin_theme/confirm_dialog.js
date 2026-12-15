@@ -46,6 +46,15 @@ const watchClose = (dialog) => {
   observer.observe(dialog, { attributes: true, attributeFilter: ["aria-hidden"] })
 }
 
+// A searchable select hides its native select; its control takes the focus.
+const focusFirst = (body) => {
+  const field = body.querySelector(":is(input, select, textarea):not([type=hidden])")
+  if (!field) return false
+  if (field.tomselect) field.tomselect.quietFocus ? field.tomselect.quietFocus() : field.tomselect.focus()
+  else field.focus()
+  return true
+}
+
 const opened = (dialog, trigger) => {
   openers.set(dialog, trigger)
   watchClose(dialog)
@@ -54,8 +63,8 @@ const opened = (dialog, trigger) => {
     // Listeners may fill or add fields, so the event goes out before the focus moves.
     dialog.dispatchEvent(new CustomEvent("aat:confirm-dialog:open", { bubbles: true, detail: { dialog, trigger } }))
     markEdges(dialog.querySelector("form"))
-    const first = dialog.querySelector(".aat-confirm-body :is(input, select, textarea):not([type=hidden])") || dialog.querySelector(".aat-confirm-cancel")
-    first.focus()
+    // After the microtask that upgrades the selects a listener added.
+    queueMicrotask(() => focusFirst(dialog.querySelector(".aat-confirm-body")) || dialog.querySelector(".aat-confirm-cancel").focus())
   })
 }
 
@@ -187,7 +196,8 @@ const showFields = (form, html, detail) => {
   form.toggleAttribute("data-aat-loaded", true)
   markEdges(form)
   detail.dialog.dispatchEvent(new CustomEvent("aat:batch-form:load", { bubbles: true, detail }))
-  body.querySelector("input:not([type=hidden]), select, textarea")?.focus()
+  // After the microtask that upgrades the new selects.
+  queueMicrotask(() => focusFirst(body))
 }
 
 // Each open loads the fields again; a reply to an earlier open is dropped.

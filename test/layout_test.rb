@@ -235,6 +235,8 @@ class LayoutTest < Minitest::Test
 
   def test_the_menus_ask_each_item_once_per_request
     calls = Hash.new(0)
+    # Loading ActiveAdmin resets its menus; load it before adding to one.
+    ActiveAdmin.application.load! unless ActiveAdmin.application.loaded?
     menu = ActiveAdmin.application.namespace(:admin).fetch_menu(:default)
     shown = true
     menu.add(id: "counted", label: "Counted", priority: 99) do |top|

@@ -13,7 +13,7 @@ Theme 4 needs ActiveAdmin 4 (`>= 4.0.0.beta23`) and Ruby 3.3 or newer. To upgrad
 
 | ActiveAdmin | Theme | Install | Docs |
 | --- | --- | --- | --- |
-| 4 | 4.0.0.beta7 | `gem "active_admin_theme", github: "activeadmin-plugins/active_admin_theme", tag: "v4.0.0.beta7"` | this README |
+| 4 | 4.0.0.beta8 | `gem "active_admin_theme", github: "activeadmin-plugins/active_admin_theme", tag: "v4.0.0.beta8"` | this README |
 | 3 | 3.3.0, maintained on the [`3.x`](https://github.com/activeadmin-plugins/active_admin_theme/tree/3.x) branch | `gem "active_admin_theme", "~> 3.3"` (RubyGems) | [v3.3.0 README](https://github.com/activeadmin-plugins/active_admin_theme/blob/v3.3.0/README.md) |
 
 ## Screenshots
@@ -41,7 +41,7 @@ Pages of the demo app in `test/dummy`. `bundle exec rake screenshots` regenerate
 Theme 4 is in beta and not on RubyGems yet, so install it from its GitHub tag:
 
 ```ruby
-gem "active_admin_theme", github: "activeadmin-plugins/active_admin_theme", tag: "v4.0.0.beta7"
+gem "active_admin_theme", github: "activeadmin-plugins/active_admin_theme", tag: "v4.0.0.beta8"
 ```
 
 The gem requires `active_admin` first, so its views and partials win over ActiveAdmin's own. Do not reorder that.
@@ -735,6 +735,8 @@ Date filters, `as: :date_picker` and `as: :datetime_picker` inputs, and dialog d
 ```ruby
 f.input :due_on, as: :date_picker, input_html: {data: {aat_native_date: true}}
 ```
+
+The input sits inside a `span.aat-date-input` wrapper. A script that adds a hint after the input, or looks for the label next to it, should start from the field container instead, such as `input.closest("li")`. A datetime field takes `2026-09-12 10:30`, and seconds such as `10:30:15` only where the input's `step` allows them: `as: :datetime_picker` sets `step="1"`, while an input without `step` takes whole minutes only.
 
 ### Selects
 

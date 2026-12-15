@@ -94,6 +94,27 @@ class DateInputTest < PageObjectsTestCase
     assert_equal "2026-03-04T05:06", sent["outside_at"]
   end
 
+  def test_seconds_follow_the_step
+    visit PAGE
+    page.execute_script(<<~JS)
+      const input = Object.assign(document.createElement("input"), { type: "datetime-local", name: "event[minute_at]", id: "minute_at" })
+      document.querySelector("#date-inputs fieldset.inputs").append(input)
+    JS
+    assert_selector "#minute_at[data-aat-date=datetime-local]:not([step])"
+    assert_equal "1", find("#event_starts_at")[:step]
+    fill_in "Starts at", with: "2026-12-15 14:23:07"
+    find("#minute_at").set("2026-12-15 14:23:07")
+    click_button "Send"
+    assert_selector "#minute_at[aria-invalid=true]"
+    assert_no_selector "#event_starts_at[aria-invalid]"
+    assert_selector "#date-inputs-sent pre", exact_text: "nothing sent"
+
+    find("#minute_at").set("2026-12-15 14:23:00")
+    click_button "Send"
+    assert_equal "2026-12-15T14:23:07", sent["starts_at"]
+    assert_equal "2026-12-15T14:23", sent["minute_at"]
+  end
+
   def test_seconds_in_the_default_value_stay_valid
     visit PAGE
     page.execute_script(<<~JS)

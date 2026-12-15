@@ -418,6 +418,35 @@ const closeAfterPick = (select) => {
   select.wrapper.addEventListener("keydown", () => { picked = false }, true)
 }
 
+// A dialog focuses its first field without opening it (confirm_dialog.js).
+// Opens wait until the user presses the control, types in it, or leaves it.
+const addQuietFocus = (select) => {
+  let quiet = false
+  const open = select.open.bind(select)
+  select.open = () => { if (!quiet) open() }
+  select.quietFocus = () => { quiet = true; select.focus() }
+  const wake = () => { quiet = false }
+  select.on("blur", wake)
+  select.control.addEventListener("mousedown", wake, true)
+  select.wrapper.addEventListener("keydown", wake, true)
+}
+
+// With the search box in the dropdown, a key typed on the closed control opens
+// the dropdown and searches for it, as Select2 did in theme 3.
+const typeToSearch = (select) => {
+  const input = select.control_input
+  if (!input || !select.dropdown.contains(input)) return
+  select.control.addEventListener("keydown", (event) => {
+    if (select.isOpen || select.isLocked || select.isDisabled || event.key.length !== 1 || event.ctrlKey || event.metaKey || event.altKey) return
+    event.preventDefault()
+    select.open()
+    if (event.key === " ") return
+    input.value = event.key
+    input.focus()
+    input.dispatchEvent(new Event("input", { bubbles: true }))
+  })
+}
+
 // Tom Select 2.6.2 keeps its refresh timer (refreshThrottle after a keystroke)
 // when the dropdown closes or the focus leaves; the late refresh reopens the
 // dropdown and takes the focus back. close(false) keeps the typed text.
@@ -465,6 +494,8 @@ const build = (el, parents) => {
   if (lazy) patchLazy(el, select)
   if (held) loadWhenEnabled(el, parents, select)
   dropStaleRefresh(select)
+  addQuietFocus(select)
+  typeToSearch(select)
   // Tom Select writes the <option>, then sends input and change. Copying on
   // input lets a change listener read the attributes.
   select.copyAttrs = () => select.items.forEach((value) => copyAttrs(el, select, value))
