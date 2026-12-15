@@ -95,6 +95,14 @@ body.dark:has(.aat-confirm-modal.flex) > .bg-gray-900\/50 {
   border: 1px solid var(--aat-input-border);
   border-radius: 0.25rem;
 }
+/* Tom Select copies the select's class to its wrapper; the control inside
+   draws the one box and its focus ring. */
+.ts-wrapper.aat-confirm-input {
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
 /* Lets the browser draw the date picker icon for a dark panel. */
 .dark .aat-confirm-input {
   color-scheme: dark;

@@ -222,6 +222,19 @@ class ConfirmDialogTest < Minitest::Test
     assert_selector "#searchable-confirm .ts-wrapper.dropdown-active"
   end
 
+  # Tom Select copies aat-confirm-input to its wrapper; only the control draws a box.
+  def test_a_searchable_select_has_one_box_like_the_other_fields
+    open_dialog("searchable-confirm")
+    style = ->(selector, prop) { page.evaluate_script("getComputedStyle(document.querySelector(#{selector.to_json})).#{prop}") }
+    assert_equal "0px", style.("#searchable-confirm .ts-wrapper", "borderTopWidth")
+    assert_equal "0px", style.("#searchable-confirm .ts-wrapper", "paddingTop")
+    assert_equal "1px", style.("#searchable-confirm .ts-control", "borderTopWidth")
+    assert_equal "1px", style.("#searchable-confirm input[name=note]", "borderTopWidth")
+    control = page.evaluate_script("document.querySelector('#searchable-confirm .ts-control').getBoundingClientRect().width")
+    note = page.evaluate_script("document.querySelector('#searchable-confirm input[name=note]').getBoundingClientRect().width")
+    assert_in_delta note, control, 1
+  end
+
   def test_typing_on_a_locked_searchable_select_leaves_no_search_behind
     open_dialog("searchable-confirm")
     assert_selector "#searchable-confirm .ts-wrapper.focus :focus"
