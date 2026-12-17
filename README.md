@@ -220,10 +220,11 @@ All colors are CSS custom properties with a light value on `:root` and a dark va
 | `--aat-table-header`, `--aat-filter-label` | Index table header; filter and form field labels |
 | `--aat-flash-notice`, `--aat-flash-alert`, `--aat-flash-warning`, `--aat-flash-error`, each with a `-border` variant | Flash band fill and bottom border, the same in both modes. Warning defaults to the alert colours, as in v3. Any other type is gray (`--aat-flash-other`); give it a colour with `.aat-flash[data-flash="info"] { --aat-flash-color: ...; --aat-flash-border: ...; }`. |
 
-Two more properties set sizes:
+Three more properties set sizes:
 
 - `--aat-font-size` (default `0.75rem`, 12px) is the base text size of the page, tables, forms, filters, and buttons. Smaller texts, such as filter labels and status tags, scale from it.
 - `--aat-label-cap` is the widest the label column of a show page's `attributes_table` gets. The column takes the width of its labels up to the cap; a longer label wraps.
+- `--aat-form-max-width` (default `60rem`) is the widest a page's own form gets, such as new and edit; on a wider page it sits in the middle. Forms in panels, tabs, the filters and dialogs keep their width. `none` lets the form fill the page. To widen one form only, set it on that form: `form html: {style: "--aat-form-max-width: 90rem"}`.
 
 ## DSL
 

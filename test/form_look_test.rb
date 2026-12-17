@@ -42,6 +42,35 @@ class FormLookTest < Minitest::Test
     assert_equal "rgba(0, 0, 0, 0)", style("#form-panels .aat-panel-toggle", "backgroundColor")
   end
 
+  def test_a_page_form_stops_at_the_max_width_and_centers
+    page.current_window.resize_to(1920, 1080)
+    visit "/admin/orders/new"
+    left, right = rect("#new_order")
+    assert_in_delta 960, right - left, 1
+    assert_in_delta 1920 - right, left, 1
+    # A form in a panel keeps the panel's width.
+    visit "/admin/dependent_lab"
+    assert_operator rect("#lab-listed").then { |l, r| r - l }, :>, 1800
+  end
+
+  def test_the_form_max_width_is_a_property_an_app_can_change
+    page.current_window.resize_to(1920, 1080)
+    visit "/admin/orders/new"
+    page.execute_script("document.querySelector('#new_order').style.setProperty('--aat-form-max-width', '90rem')")
+    left, right = rect("#new_order")
+    assert_in_delta 1440, right - left, 1
+    page.execute_script("document.documentElement.style.setProperty('--aat-form-max-width', 'none'); document.querySelector('#new_order').removeAttribute('style')")
+    left, right = rect("#new_order")
+    assert_operator right - left, :>, 1800
+  end
+
+  def test_a_narrow_page_form_takes_the_whole_width
+    page.current_window.resize_to(390, 844)
+    visit "/admin/orders/new"
+    left, right = rect("#new_order")
+    assert_operator right - left, :>, 350
+  end
+
   def test_every_form_section_with_fields_is_a_box
     visit "/admin/form_sections"
     %w[#titled #nested #untitled #with-for .has-many-fields #in-tab #in-panel].each do |section|
