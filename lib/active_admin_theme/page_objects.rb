@@ -5,7 +5,7 @@
 # on active_admin_page_objects.
 require "active_admin_page_objects"
 
-ActiveAdminPageObjects.check_version!(">= 2.0.0.beta1", "< 3.0.0.a", plugin: "active_admin_theme")
+ActiveAdminPageObjects.check_version!(">= 2.0.0.beta5", "< 3.0.0.a", plugin: "active_admin_theme")
 
 module ActiveAdminTheme
   module PageObjects
@@ -29,6 +29,7 @@ require "active_admin_theme/page_objects/main_menu"
 require "active_admin_theme/page_objects/tabs"
 require "active_admin_theme/page_objects/sidebar"
 require "active_admin_theme/page_objects/searchable_select"
+require "active_admin_theme/page_objects/date_input"
 require "active_admin_theme/page_objects/confirm_dialog"
 require "active_admin_theme/page_objects/batch_actions"
 require "active_admin_theme/page_objects/dropdown_menu"

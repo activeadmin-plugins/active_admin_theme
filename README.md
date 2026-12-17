@@ -13,7 +13,7 @@ Theme 4 needs ActiveAdmin 4 (`>= 4.0.0.beta23`) and Ruby 3.3 or newer. To upgrad
 
 | ActiveAdmin | Theme | Install | Docs |
 | --- | --- | --- | --- |
-| 4 | 4.0.0.beta8 | `gem "active_admin_theme", github: "activeadmin-plugins/active_admin_theme", tag: "v4.0.0.beta8"` | this README |
+| 4 | 4.0.0.beta9 | `gem "active_admin_theme", github: "activeadmin-plugins/active_admin_theme", tag: "v4.0.0.beta9"` | this README |
 | 3 | 3.3.0, maintained on the [`3.x`](https://github.com/activeadmin-plugins/active_admin_theme/tree/3.x) branch | `gem "active_admin_theme", "~> 3.3"` (RubyGems) | [v3.3.0 README](https://github.com/activeadmin-plugins/active_admin_theme/blob/v3.3.0/README.md) |
 
 ## Screenshots
@@ -41,7 +41,7 @@ Pages of the demo app in `test/dummy`. `bundle exec rake screenshots` regenerate
 Theme 4 is in beta and not on RubyGems yet, so install it from its GitHub tag:
 
 ```ruby
-gem "active_admin_theme", github: "activeadmin-plugins/active_admin_theme", tag: "v4.0.0.beta8"
+gem "active_admin_theme", github: "activeadmin-plugins/active_admin_theme", tag: "v4.0.0.beta9"
 ```
 
 The gem requires `active_admin` first, so its views and partials win over ActiveAdmin's own. Do not reorder that.
@@ -997,7 +997,7 @@ ActiveAdminTheme.footer_extra = -> { link_to "Changelog", changelog_path }
 
 ## Page objects
 
-The gem ships page objects for system specs, built on [active_admin_page_objects](https://github.com/activeadmin-plugins/active_admin_page_objects) 2.x. The theme never loads them, and does not depend on that gem: add it to your test group and require the entry point from your spec helper.
+The gem ships page objects for system specs, built on [active_admin_page_objects](https://github.com/activeadmin-plugins/active_admin_page_objects) 2.0.0.beta5 or newer. The theme never loads them, and does not depend on that gem: add it to your test group and require the entry point from your spec helper.
 
 ```ruby
 # Gemfile
@@ -1015,7 +1015,7 @@ The sections of active_admin_page_objects then work on theme pages. Their README
 
 - `main_menu` is the top menu on desktop and the drawer on a narrow screen, at any depth. `labels`, `has_item?` and `go` take a label path, and `current_labels` returns one. `click` hovers each parent of the top menu; in the drawer it opens the drawer and each collapsed parent first.
 - `ActiveAdminPageObjects::Tabs` drives the theme's `tabs`. Every page has it as `tabs`. `select`, `content`, `has_tab?` and `has_selected?` take a String, the whole title ignoring case, or a Regexp. `select_matching` is `select` for a Regexp.
-- `comments.add` works when the comments sit in a tab, even a nested one: after the page reloads, it selects each tab around them. This needs active_admin_page_objects 2.0.0.beta2 or newer.
+- `comments.add` works when the comments sit in a tab, even a nested one: after the page reloads, it selects each tab around them.
 - `form.field(name)` and `filters.filter(name)` return the searchable select classes for an input rendered `as: :searchable_select`. The theme registers them for that wrapper class with `register_field_class` and `register_filter_class`, so a page object that declares the base gem's `SelectField` or `SelectFilter` for such an input raises `DeclaredClassMismatch`.
 - `flashes` also takes `:warning`. The theme renders every flash type, while ActiveAdmin 4 drops all but `notice`, `alert` and `error`. For another type your app sets, call `ActiveAdminTheme::PageObjects.register_flash_type(:info)` in your spec helper; an unregistered type still raises `ArgumentError`.
 - `attributes_table.secret(key)` and `row.secret(key)` return the cell's `SecretReveal`. `has_secret_mask?(key, mask = nil)`, `has_secret_value?(key, value)` and their `has_no_` forms wait as Capybara does.
@@ -1067,7 +1067,7 @@ filters.filter(:reference).fill_in(with: "ORD", predicate: :start)
 
 `SearchableSelectField` and `SearchableSelectFilter` add the widget's own API. `form.field` and `filters.filter` return them for an `as: :searchable_select` input; declare them on a plain select to use that API there: `field :tag, "Tag", ActiveAdminTheme::PageObjects::SearchableSelectField`. They need a JavaScript driver.
 
-Picking in a select that loads its options types the label into the search box first. Pass `search:` to type another text, such as three spaces for the whole list, or `search: false` to type nothing. A plain select types nothing unless `search:` is given.
+Picking in a select that loads its options types the label into the search box first. A select with `min_chars: 0` lists its first page when it opens, and a label on that page is picked without typing, because the server search may not match a whole label. Pass `search:` to type another text, such as three spaces for the whole list, or `search: false` to type nothing. A plain select types nothing unless `search:` is given.
 
 ```ruby
 customer = form.field(:customer)
@@ -1076,7 +1076,8 @@ customer.fill("Acme", search: "acm")
 customer.selected # => "Acme"
 customer.chosen # => ["Acme"], every item of a multiple select
 customer.remove("Acme") # clear removes every item
-customer.placeholder
+customer.placeholder # also a select without a search box
+customer.multiple? # also on a filter
 form.field(:tag).create_option("bulky") # a select with tom_select: {create: true}
 expect(form).to have_disabled_field(:city) # a dependent select without its parent
 
@@ -1146,6 +1147,13 @@ total = Tooltip.find_in(show.attributes_table.row(:total))
 total.tooltip # => "Total orders"
 
 PreWrap.find_in(show.panel("Payload")).lines
+
+due = DateInput.find_in(form.field(:due_on)) # or DateInput.of(the text field)
+due.value # => "2026-12-17", as shown; "2026-12-17 14:30" for a datetime
+due.min # => "2026-12-01", from the hidden native input; also max and step
+due.fill(Date.new(2026, 12, 31))
+due.invalid? # marked by active_admin_theme/date_input
+due.validation_message # the browser's message, or nil
 
 row = Columns.find_in(show)
 row.weights # => [1, 3]

@@ -24,6 +24,26 @@ class DateInputTest < PageObjectsTestCase
     assert_selector "#event_starts_on ~ .aat-date-input-button[tabindex='-1'][aria-label='Choose a date']"
   end
 
+  def test_page_object_reads_the_value_and_the_limits
+    visit PAGE
+    ends_on = Theme::DateInput.find_in(find("#event_ends_on_input"))
+    assert_equal "date", ends_on.type
+    assert_equal ["2026-01-01", "2026-12-31"], [ends_on.min, ends_on.max]
+    assert_equal "1", ends_on.step
+    ends_on.fill(Date.new(2027, 1, 5))
+    assert_equal "2027-01-05", ends_on.value
+    find("#date-inputs input[type=submit]").click
+    assert ends_on.invalid?
+    refute_nil ends_on.validation_message
+
+    starts_at = Theme::DateInput.of(find("#event_starts_at"))
+    assert starts_at.datetime?
+    assert_equal "2026-09-12 10:30", starts_at.value
+    assert_equal "1", starts_at.step
+    assert_nil starts_at.min
+    assert_nil Theme::DateInput.find_in(find("#event_starts_on_input")).validation_message
+  end
+
   def test_page_object_selectors_find_the_upgraded_and_native_fields
     visit PAGE
     assert_equal %w[event_starts_on event_ends_on event_native_on], all(:active_admin, :date_input).map { |el| el[:id] }
