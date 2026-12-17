@@ -535,8 +535,9 @@ table.data-table td[data-selected-cell] {
 }
 
 /* A page's own form, such as new and edit, stops at --aat-form-max-width and
- * sits in the middle of a wider page. Forms in panels, tabs and dialogs keep their width. */
-.main-content-container > form.formtastic {
+ * sits in the middle of a wider page. Forms in panels, tabs and dialogs keep their width.
+ * :where keeps it at zero specificity, so any app rule on the form wins. */
+:where(.main-content-container > form.formtastic) {
   max-width: var(--aat-form-max-width);
   margin-inline: auto;
 }

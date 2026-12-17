@@ -224,7 +224,27 @@ Three more properties set sizes:
 
 - `--aat-font-size` (default `0.75rem`, 12px) is the base text size of the page, tables, forms, filters, and buttons. Smaller texts, such as filter labels and status tags, scale from it.
 - `--aat-label-cap` is the widest the label column of a show page's `attributes_table` gets. The column takes the width of its labels up to the cap; a longer label wraps.
-- `--aat-form-max-width` (default `60rem`) is the widest a page's own form gets, such as new and edit; on a wider page it sits in the middle. Forms in panels, tabs, the filters and dialogs keep their width. `none` lets the form fill the page. To widen one form only, set it on that form: `form html: {style: "--aat-form-max-width: 90rem"}`.
+- `--aat-form-max-width` (default `60rem`) is the widest a page's own form gets, such as new and edit; on a wider page it sits in the middle. Forms in panels, tabs, the filters and dialogs keep their width.
+
+To change the width of every form, set the property in your stylesheet; `none` lets forms fill the page:
+
+```css
+:root { --aat-form-max-width: 75rem; }
+```
+
+To change one form, give it a class and set the property on that class:
+
+```ruby
+form html: {class: "wide-form"} do |f|
+  # ...
+end
+```
+
+```css
+.wide-form { --aat-form-max-width: none; }
+```
+
+An inline style works too: `form html: {style: "--aat-form-max-width: 90rem"}`. The theme's rule has no specificity, so any rule of yours on the form, such as `max-width` or `margin`, wins over it.
 
 ## DSL
 

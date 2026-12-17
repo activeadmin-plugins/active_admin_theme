@@ -64,6 +64,23 @@ class FormLookTest < Minitest::Test
     assert_operator right - left, :>, 1800
   end
 
+  def test_an_app_class_on_the_form_overrides_the_max_width
+    page.current_window.resize_to(1920, 1080)
+    visit "/admin/orders/new"
+    page.execute_script(<<~JS)
+      const style = document.createElement("style")
+      style.textContent = ".wide-form { --aat-form-max-width: none; } form.formtastic.narrow-form { max-width: 30rem; }"
+      document.head.append(style)
+      document.querySelector("#new_order").classList.add("wide-form")
+    JS
+    left, right = rect("#new_order")
+    assert_operator right - left, :>, 1800
+    page.execute_script("document.querySelector('#new_order').classList.replace('wide-form', 'narrow-form')")
+    left, right = rect("#new_order")
+    assert_in_delta 480, right - left, 1
+    assert_in_delta 1920 - right, left, 1
+  end
+
   def test_a_narrow_page_form_takes_the_whole_width
     page.current_window.resize_to(390, 844)
     visit "/admin/orders/new"
