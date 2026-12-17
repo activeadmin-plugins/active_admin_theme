@@ -35,6 +35,7 @@
   --active-admin-theme: 4;
   --aat-font-size: 0.75rem;
   --aat-label-cap: 7rem;
+  --aat-form-max-width: 60rem;
   --aat-page-bg: #f7f9fb;
   --aat-surface: #ffffff;
   --aat-surface-2: #f0f2f5;
@@ -531,6 +532,16 @@ table.data-table td[data-selected-cell] {
 }
 [data-aat-login] h2 {
   font-size: 1.125rem;
+}
+
+/* A page's own form, such as new and edit, stops at --aat-form-max-width and
+ * sits in the middle of a wider page. Forms in panels, tabs and dialogs keep their width.
+ * In a layer and in :where, so an app's utility classes and plain rules on the form win. */
+@layer components {
+  :where(.main-content-container > form.formtastic) {
+    max-width: var(--aat-form-max-width);
+    margin-inline: auto;
+  }
 }
 
 /* Forms: tighter rows, theme buttons. */

@@ -13,7 +13,7 @@ Theme 4 needs ActiveAdmin 4 (`>= 4.0.0.beta23`) and Ruby 3.3 or newer. To upgrad
 
 | ActiveAdmin | Theme | Install | Docs |
 | --- | --- | --- | --- |
-| 4 | 4.0.0.beta9 | `gem "active_admin_theme", github: "activeadmin-plugins/active_admin_theme", tag: "v4.0.0.beta9"` | this README |
+| 4 | 4.0.0.beta10 | `gem "active_admin_theme", github: "activeadmin-plugins/active_admin_theme", tag: "v4.0.0.beta10"` | this README |
 | 3 | 3.3.0, maintained on the [`3.x`](https://github.com/activeadmin-plugins/active_admin_theme/tree/3.x) branch | `gem "active_admin_theme", "~> 3.3"` (RubyGems) | [v3.3.0 README](https://github.com/activeadmin-plugins/active_admin_theme/blob/v3.3.0/README.md) |
 
 ## Screenshots
@@ -41,7 +41,7 @@ Pages of the demo app in `test/dummy`. `bundle exec rake screenshots` regenerate
 Theme 4 is in beta and not on RubyGems yet, so install it from its GitHub tag:
 
 ```ruby
-gem "active_admin_theme", github: "activeadmin-plugins/active_admin_theme", tag: "v4.0.0.beta9"
+gem "active_admin_theme", github: "activeadmin-plugins/active_admin_theme", tag: "v4.0.0.beta10"
 ```
 
 The gem requires `active_admin` first, so its views and partials win over ActiveAdmin's own. Do not reorder that.
@@ -220,10 +220,31 @@ All colors are CSS custom properties with a light value on `:root` and a dark va
 | `--aat-table-header`, `--aat-filter-label` | Index table header; filter and form field labels |
 | `--aat-flash-notice`, `--aat-flash-alert`, `--aat-flash-warning`, `--aat-flash-error`, each with a `-border` variant | Flash band fill and bottom border, the same in both modes. Warning defaults to the alert colours, as in v3. Any other type is gray (`--aat-flash-other`); give it a colour with `.aat-flash[data-flash="info"] { --aat-flash-color: ...; --aat-flash-border: ...; }`. |
 
-Two more properties set sizes:
+Three more properties set sizes:
 
 - `--aat-font-size` (default `0.75rem`, 12px) is the base text size of the page, tables, forms, filters, and buttons. Smaller texts, such as filter labels and status tags, scale from it.
 - `--aat-label-cap` is the widest the label column of a show page's `attributes_table` gets. The column takes the width of its labels up to the cap; a longer label wraps.
+- `--aat-form-max-width` (default `60rem`) is the widest a page's own form gets, such as new and edit; on a wider page it sits in the middle. Forms in panels, tabs, the filters and dialogs keep their width.
+
+To change the width of every form, set the property in your stylesheet; `none` lets forms fill the page:
+
+```css
+:root { --aat-form-max-width: 75rem; }
+```
+
+To change one form, give it a class and set the property on that class:
+
+```ruby
+form html: {class: "wide-form"} do |f|
+  # ...
+end
+```
+
+```css
+.wide-form { --aat-form-max-width: none; }
+```
+
+An inline style works too: `form html: {style: "--aat-form-max-width: 90rem"}`. The theme's rule is in Tailwind's `components` layer and has no specificity, so your own rules and utility classes on the form, such as `max-w-none mx-0`, win over it.
 
 ## DSL
 
