@@ -33,7 +33,7 @@ module ActiveAdminTheme
       # @return [String] the label of the option picked
       def pick_option(scope, label, search: nil, exact: true)
         dropdown = open_dropdown(scope)
-        text = search.nil? && (!exact || remote_select?(scope)) ? label : search
+        text = search.nil? ? default_search(scope, dropdown, label, exact) : search
         type_search(scope, text) if text
         # A reply still on its way would redraw the options under the click.
         scope.assert_no_selector(sel(:searchable_select_loading))
@@ -43,6 +43,28 @@ module ActiveAdminTheme
         scope.assert_selector(sel(:searchable_select_item)) { |item| item_label(item) == label }
         close_dropdown(scope)
         label
+      end
+
+      # The text typed when the spec gives none. A select with `min_chars: 0`
+      # lists its first page on open, and its server search may not match a
+      # whole label, so a label on that page is picked without typing.
+      def default_search(scope, dropdown, label, exact)
+        return label unless exact
+        return nil unless remote_select?(scope)
+
+        listed_on_open?(scope) && listed?(scope, dropdown, label) ? nil : label
+      end
+
+      def listed_on_open?(scope)
+        scope.has_css?("select[data-searchable-select-min-chars='0']", visible: :all, wait: false)
+      end
+
+      # Waits for the first page, then looks for +label+ on it.
+      def listed?(scope, dropdown, label)
+        return false unless dropdown.has_css?(sel(:searchable_select_option))
+
+        scope.assert_no_selector(sel(:searchable_select_loading))
+        dropdown.has_css?(sel(:searchable_select_option), exact_text: label, wait: false)
       end
 
       # A dependent select is rebuilt, and disabled for a while, when its
@@ -328,10 +350,18 @@ module ActiveAdminTheme
         chosen.each { |label| remove(label) }
       end
 
-      # The placeholder text of the widget.
+      # The placeholder text of the widget. A select without a search box
+      # shows it from the control's data-placeholder attribute.
       # @return [String, nil]
       def placeholder
-        widget(root_element).find(sel(:searchable_select_placeholder), visible: :all)[:placeholder]
+        node = widget(root_element)
+        input = node.first(sel(:searchable_select_placeholder), visible: :all, minimum: 0, wait: false)
+        input ? input[:placeholder] : node.find(sel(:searchable_select_control))["data-placeholder"]
+      end
+
+      # True when the select takes several values. Does not wait.
+      def multiple?
+        native_select(root_element).multiple?
       end
 
       private

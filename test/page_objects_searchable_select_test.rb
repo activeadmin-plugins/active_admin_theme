@@ -145,6 +145,37 @@ class PageObjectsSearchableSelectTest < PageObjectsTestCase
     assert_equal ["Country 05 City 1", "Country 05 City 2", "Country 05 City 3"], form.field(:city).dropdown_options
   end
 
+  class Lab < ActiveAdminPageObjects::Page
+    set_url "/admin/dependent_lab"
+
+    section :listed, ActiveAdminPageObjects::Form, "#lab-listed"
+    section :several, ActiveAdminPageObjects::Form, "#lab-several"
+  end
+
+  def test_placeholder_of_a_select_without_a_search_box
+    lab = Lab.new.tap(&:load)
+    kind = Theme::SearchableSelectField.new(lab, find("#lab-plain-kind"))
+    assert_no_selector "#lab-plain-kind .ts-control > input", visible: :all
+    assert_equal "Any kind", kind.placeholder
+  end
+
+  def test_multiple_tells_a_multiple_select
+    lab = Lab.new.tap(&:load)
+    assert lab.several.field(:country).multiple?
+    refute lab.listed.field(:customer).multiple?
+    cities = Pages::CityIndex.new.tap(&:load)
+    assert cities.filters.filter(:country).multiple?
+  end
+
+  # The server search takes the name; the label adds the id.
+  def test_a_min_chars_zero_select_picks_a_listed_label_without_typing
+    lab = Lab.new.tap(&:load)
+    customer = Customer.order(:name).first
+    label = "#{customer.name} (##{customer.id})"
+    lab.listed.field(:customer).fill(label)
+    assert_equal label, lab.listed.field(:customer).selected
+  end
+
   def test_filter_picks_an_option_and_filters_the_index
     index = Pages::OrderIndex.new
     index.load

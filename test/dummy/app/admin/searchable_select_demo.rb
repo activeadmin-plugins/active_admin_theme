@@ -92,7 +92,26 @@ ActiveAdmin.register_page "Dependent lab" do
     render json: customers.map { |customer| {value: customer.id, text: customer.name} }
   end
 
+  # Labels that the search does not match whole: the name and the id.
+  page_action :coded_customers, method: :get do
+    customers = Customer.where("name LIKE ?", "%#{params[:term]}%").order(:name).limit(5)
+    render json: customers.map { |customer| {value: customer.id, text: "#{customer.name} (##{customer.id})"} }
+  end
+
   content do
+    # test/page_objects_searchable_select_test.rb
+    panel "Listed on open" do
+      active_admin_form_for Order.new, as: :listed, url: "#", html: {id: "lab-listed"} do |f|
+        f.inputs do
+          f.input :customer, as: :searchable_select, url: "/admin/dependent_lab/coded_customers", min_chars: 0
+        end
+      end
+      div id: "lab-plain-kind" do
+        text_node helpers.select_tag("plain_kind", helpers.options_for_select(%w[fraud other]), include_blank: true,
+                                     data: {placeholder: "Any kind", tom_select: {search: false}})
+      end
+    end
+
     panel "Several parents" do
       active_admin_form_for Shipment.new, url: "#", html: {id: "lab-several"} do |f|
         f.inputs do

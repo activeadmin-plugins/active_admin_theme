@@ -1067,7 +1067,7 @@ filters.filter(:reference).fill_in(with: "ORD", predicate: :start)
 
 `SearchableSelectField` and `SearchableSelectFilter` add the widget's own API. `form.field` and `filters.filter` return them for an `as: :searchable_select` input; declare them on a plain select to use that API there: `field :tag, "Tag", ActiveAdminTheme::PageObjects::SearchableSelectField`. They need a JavaScript driver.
 
-Picking in a select that loads its options types the label into the search box first. Pass `search:` to type another text, such as three spaces for the whole list, or `search: false` to type nothing. A plain select types nothing unless `search:` is given.
+Picking in a select that loads its options types the label into the search box first. A select with `min_chars: 0` lists its first page when it opens, and a label on that page is picked without typing, because the server search may not match a whole label. Pass `search:` to type another text, such as three spaces for the whole list, or `search: false` to type nothing. A plain select types nothing unless `search:` is given.
 
 ```ruby
 customer = form.field(:customer)
@@ -1076,7 +1076,8 @@ customer.fill("Acme", search: "acm")
 customer.selected # => "Acme"
 customer.chosen # => ["Acme"], every item of a multiple select
 customer.remove("Acme") # clear removes every item
-customer.placeholder
+customer.placeholder # also a select without a search box
+customer.multiple? # also on a filter
 form.field(:tag).create_option("bulky") # a select with tom_select: {create: true}
 expect(form).to have_disabled_field(:city) # a dependent select without its parent
 
