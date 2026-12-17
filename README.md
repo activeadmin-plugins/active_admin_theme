@@ -244,7 +244,7 @@ end
 .wide-form { --aat-form-max-width: none; }
 ```
 
-An inline style works too: `form html: {style: "--aat-form-max-width: 90rem"}`. The theme's rule has no specificity, so any rule of yours on the form, such as `max-width` or `margin`, wins over it.
+An inline style works too: `form html: {style: "--aat-form-max-width: 90rem"}`. The theme's rule is in Tailwind's `components` layer and has no specificity, so your own rules and utility classes on the form, such as `max-w-none mx-0`, win over it.
 
 ## DSL
 

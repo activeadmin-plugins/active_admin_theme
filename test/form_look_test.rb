@@ -81,6 +81,19 @@ class FormLookTest < Minitest::Test
     assert_in_delta 1920 - right, left, 1
   end
 
+  def test_utility_classes_on_the_form_override_the_max_width
+    page.current_window.resize_to(1920, 1080)
+    visit "/admin/orders/new"
+    page.execute_script(<<~JS)
+      const style = document.createElement("style")
+      style.textContent = "@layer utilities { .uncapped { max-width: none; margin-inline: 0; } }"
+      document.head.append(style)
+      document.querySelector("#new_order").classList.add("uncapped")
+    JS
+    left, right = rect("#new_order")
+    assert_operator right - left, :>, 1800
+  end
+
   def test_a_narrow_page_form_takes_the_whole_width
     page.current_window.resize_to(390, 844)
     visit "/admin/orders/new"
