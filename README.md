@@ -1148,6 +1148,13 @@ total.tooltip # => "Total orders"
 
 PreWrap.find_in(show.panel("Payload")).lines
 
+due = DateInput.find_in(form.field(:due_on)) # or DateInput.of(the text field)
+due.value # => "2026-12-17", as shown; "2026-12-17 14:30" for a datetime
+due.min # => "2026-12-01", from the hidden native input; also max and step
+due.fill(Date.new(2026, 12, 31))
+due.invalid? # marked by active_admin_theme/date_input
+due.validation_message # the browser's message, or nil
+
 row = Columns.find_in(show)
 row.weights # => [1, 3]
 row.columns.first # a section to look inside

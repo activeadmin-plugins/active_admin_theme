@@ -88,5 +88,8 @@ ActiveAdminPageObjects.register_selectors(
   # active_admin_theme/date_input turns date inputs into text fields marked
   # with the native type, so a Time fills a datetime field with its time.
   date_input: "input[type=date], input[data-aat-date=date]",
-  datetime_input: "input[type=datetime-local], input[data-aat-date=datetime-local]"
+  datetime_input: "input[type=datetime-local], input[data-aat-date=datetime-local]",
+  date_input_wrapper: ".aat-date-input",
+  date_input_field: ".aat-date-input > input[data-aat-date]",
+  date_input_native: ".aat-date-input-native"
 )
