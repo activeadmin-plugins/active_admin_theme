@@ -149,6 +149,7 @@ class PageObjectsSearchableSelectTest < PageObjectsTestCase
     set_url "/admin/dependent_lab"
 
     section :listed, ActiveAdminPageObjects::Form, "#lab-listed"
+    section :inherited, ActiveAdminPageObjects::Form, "#lab-inherited"
     section :several, ActiveAdminPageObjects::Form, "#lab-several"
   end
 
@@ -174,6 +175,17 @@ class PageObjectsSearchableSelectTest < PageObjectsTestCase
     label = "#{customer.name} (##{customer.id})"
     lab.listed.field(:customer).fill(label)
     assert_equal label, lab.listed.field(:customer).selected
+  end
+
+  def test_a_select_that_inherits_min_chars_zero_picks_a_listed_label_too
+    ActiveAdminTheme.searchable_select_min_chars = 0
+    lab = Lab.new.tap(&:load)
+    customer = Customer.order(:name).first
+    label = "#{customer.name} (##{customer.id})"
+    lab.inherited.field(:customer).fill(label)
+    assert_equal label, lab.inherited.field(:customer).selected
+  ensure
+    ActiveAdminTheme.searchable_select_min_chars = nil
   end
 
   def test_filter_picks_an_option_and_filters_the_index

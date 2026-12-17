@@ -997,7 +997,7 @@ ActiveAdminTheme.footer_extra = -> { link_to "Changelog", changelog_path }
 
 ## Page objects
 
-The gem ships page objects for system specs, built on [active_admin_page_objects](https://github.com/activeadmin-plugins/active_admin_page_objects) 2.x. The theme never loads them, and does not depend on that gem: add it to your test group and require the entry point from your spec helper.
+The gem ships page objects for system specs, built on [active_admin_page_objects](https://github.com/activeadmin-plugins/active_admin_page_objects) 2.0.0.beta5 or newer. The theme never loads them, and does not depend on that gem: add it to your test group and require the entry point from your spec helper.
 
 ```ruby
 # Gemfile
@@ -1015,7 +1015,7 @@ The sections of active_admin_page_objects then work on theme pages. Their README
 
 - `main_menu` is the top menu on desktop and the drawer on a narrow screen, at any depth. `labels`, `has_item?` and `go` take a label path, and `current_labels` returns one. `click` hovers each parent of the top menu; in the drawer it opens the drawer and each collapsed parent first.
 - `ActiveAdminPageObjects::Tabs` drives the theme's `tabs`. Every page has it as `tabs`. `select`, `content`, `has_tab?` and `has_selected?` take a String, the whole title ignoring case, or a Regexp. `select_matching` is `select` for a Regexp.
-- `comments.add` works when the comments sit in a tab, even a nested one: after the page reloads, it selects each tab around them. This needs active_admin_page_objects 2.0.0.beta2 or newer.
+- `comments.add` works when the comments sit in a tab, even a nested one: after the page reloads, it selects each tab around them.
 - `form.field(name)` and `filters.filter(name)` return the searchable select classes for an input rendered `as: :searchable_select`. The theme registers them for that wrapper class with `register_field_class` and `register_filter_class`, so a page object that declares the base gem's `SelectField` or `SelectFilter` for such an input raises `DeclaredClassMismatch`.
 - `flashes` also takes `:warning`. The theme renders every flash type, while ActiveAdmin 4 drops all but `notice`, `alert` and `error`. For another type your app sets, call `ActiveAdminTheme::PageObjects.register_flash_type(:info)` in your spec helper; an unregistered type still raises `ArgumentError`.
 - `attributes_table.secret(key)` and `row.secret(key)` return the cell's `SecretReveal`. `has_secret_mask?(key, mask = nil)`, `has_secret_value?(key, value)` and their `has_no_` forms wait as Capybara does.

@@ -55,8 +55,13 @@ module ActiveAdminTheme
         listed_on_open?(scope) && listed?(scope, dropdown, label) ? nil : label
       end
 
+      # True when the widget loads with an empty search: `min_chars: 0` on the
+      # select, or ActiveAdminTheme.searchable_select_min_chars = 0.
+      LISTS_ON_OPEN = "(s => !!(s.tomselect && s.tomselect.settings.shouldLoad && s.tomselect.settings.shouldLoad('')))(arguments[0])".freeze
+
       def listed_on_open?(scope)
-        scope.has_css?("select[data-searchable-select-min-chars='0']", visible: :all, wait: false)
+        select = native_select(scope)
+        select.session.evaluate_script(LISTS_ON_OPEN, select)
       end
 
       # Waits for the first page, then looks for +label+ on it.

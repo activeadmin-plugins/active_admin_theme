@@ -106,6 +106,12 @@ ActiveAdmin.register_page "Dependent lab" do
           f.input :customer, as: :searchable_select, url: "/admin/dependent_lab/coded_customers", min_chars: 0
         end
       end
+      # No min_chars: of its own, so it follows ActiveAdminTheme.searchable_select_min_chars.
+      active_admin_form_for Order.new, as: :inherited, url: "#", html: {id: "lab-inherited"} do |f|
+        f.inputs do
+          f.input :customer, as: :searchable_select, url: "/admin/dependent_lab/coded_customers"
+        end
+      end
       div id: "lab-plain-kind" do
         text_node helpers.select_tag("plain_kind", helpers.options_for_select(%w[fraud other]), include_blank: true,
                                      data: {placeholder: "Any kind", tom_select: {search: false}})

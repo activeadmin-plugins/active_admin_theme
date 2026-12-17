@@ -5,7 +5,7 @@
 # on active_admin_page_objects.
 require "active_admin_page_objects"
 
-ActiveAdminPageObjects.check_version!(">= 2.0.0.beta1", "< 3.0.0.a", plugin: "active_admin_theme")
+ActiveAdminPageObjects.check_version!(">= 2.0.0.beta5", "< 3.0.0.a", plugin: "active_admin_theme")
 
 module ActiveAdminTheme
   module PageObjects
