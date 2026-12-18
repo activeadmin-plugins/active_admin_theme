@@ -31,6 +31,8 @@ body.dark:has(.aat-confirm-modal.flex) > .bg-gray-900\/50 {
 
 .aat-confirm-panel {
   --aat-confirm-width: 28rem;
+  /* The dialog's own width is the limit: a field fills a wide dialog. */
+  --aat-field-max-width: none;
   margin: auto;
   width: 100%;
   color: var(--aat-text);

@@ -43,6 +43,12 @@ ActiveAdmin.register_page "Form sections" do
         f.input :carrier, as: :string, hint: "Text with an error", input_html: {id: "hint_error"}
         f.input :product_sku, input_html: {id: "hint_none"}
       end
+      # Fields with their own class, which a test gives a max-width.
+      f.inputs "Own width", id: "own-width" do
+        f.input :reference, input_html: {id: "own_text", class: "own-width"}
+        f.input :priority, as: :select, collection: Shipment::PRIORITIES, input_html: {id: "own_select", class: "own-width"}
+        f.input :tag, as: :date_picker, input_html: {id: "own_date", class: "own-width"}
+      end
       f.inputs(id: "empty") {}
       f.actions do
         f.action :submit

@@ -87,6 +87,60 @@ class FormLookTest < Minitest::Test
     assert_operator right - left, :>, 1800
   end
 
+  OWN_WIDTH_FIELDS = ["#own_text", "#own_select ~ .ts-wrapper", "#own_date"].freeze
+
+  def width(selector)
+    left, right = rect(selector)
+    right - left
+  end
+
+  def add_css(css)
+    page.execute_script("document.head.append(Object.assign(document.createElement('style'), {textContent: #{css.to_json}}))")
+  end
+
+  def test_every_field_on_a_wide_page_stops_at_the_max_width_at_the_left
+    page.current_window.resize_to(1920, 1080)
+    visit "/admin/form_sections"
+    assert_selector "#own_date ~ .aat-date-input-button"
+    left = rect("#hint_text").first
+    (["#hint_text", "#hint_select", "#hint_searchable ~ .ts-wrapper", "#hint_textarea"] + OWN_WIDTH_FIELDS).each do |field|
+      assert_in_delta 960, width(field), 1, field
+      assert_in_delta left, rect(field).first, 1, field
+    end
+    assert_operator width("#hint_checkbox"), :<, 20
+  end
+
+  def test_a_class_changes_the_width_of_one_field
+    page.current_window.resize_to(1920, 1080)
+    visit "/admin/form_sections"
+    assert_selector "#own_date ~ .aat-date-input-button"
+    {"none" => 1856, "20rem" => 320}.each do |max, expected|
+      add_css("@layer utilities { .own-width { max-width: #{max}; } }")
+      OWN_WIDTH_FIELDS.each { |field| assert_in_delta expected, width(field), 1, "#{field} #{max}" }
+      # The calendar button stays inside the field's end.
+      assert_in_delta 4, rect("#own_date")[1] - rect("#own_date ~ .aat-date-input-button")[1], 1
+      assert_in_delta 960, width("#hint_text"), 1
+    end
+  end
+
+  def test_the_field_max_width_follows_the_form_property_until_it_is_set
+    page.current_window.resize_to(1920, 1080)
+    visit "/admin/form_sections"
+    add_css("#form-sections { --aat-form-max-width: 75rem; }")
+    assert_in_delta 1200, width("#hint_text"), 1
+    add_css(":root { --aat-field-max-width: 30rem; }")
+    assert_in_delta 480, width("#hint_text"), 1
+  end
+
+  def test_a_field_fills_a_wide_dialog
+    page.current_window.resize_to(1920, 1080)
+    visit "/admin/confirm_dialog"
+    add_css("#typed-confirm .aat-confirm-panel { --aat-confirm-width: 90rem; }")
+    click_button "Refund order"
+    assert_selector "#typed-confirm-refund_note", visible: true
+    assert_operator width("#typed-confirm-refund_note"), :>, 1300
+  end
+
   def test_the_form_max_width_is_a_property_an_app_can_change
     page.current_window.resize_to(1920, 1080)
     visit "/admin/orders/new"

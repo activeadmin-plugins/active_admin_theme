@@ -220,13 +220,14 @@ All colors are CSS custom properties with a light value on `:root` and a dark va
 | `--aat-table-header`, `--aat-filter-label` | Index table header; filter and form field labels |
 | `--aat-flash-notice`, `--aat-flash-alert`, `--aat-flash-warning`, `--aat-flash-error`, each with a `-border` variant | Flash band fill and bottom border, the same in both modes. Warning defaults to the alert colours, as in v3. Any other type is gray (`--aat-flash-other`); give it a colour with `.aat-flash[data-flash="info"] { --aat-flash-color: ...; --aat-flash-border: ...; }`. |
 
-Three more properties set sizes:
+Four more properties set sizes:
 
 - `--aat-font-size` (default `0.75rem`, 12px) is the base text size of the page, tables, forms, filters, and buttons. Smaller texts, such as filter labels and status tags, scale from it.
 - `--aat-label-cap` is the widest the label column of a show page's `attributes_table` gets. The column takes the width of its labels up to the cap; a longer label wraps.
 - `--aat-form-max-width` (default `60rem`) is the widest the form of a resource's new or edit page gets, also with your own `_form` partial; on a wider page it sits in the middle. Forms on custom pages and actions, and in panels, tabs, the filters and dialogs, keep their width.
+- `--aat-field-max-width` is the widest a text, number or date field, a select, or a textarea gets, on any page. It is not set: a field then stops at `--aat-form-max-width`. Fields in dialogs fill the dialog.
 
-To change the width of every new and edit form, set the property in your stylesheet; `none` lets forms fill the page:
+To change the width of every new and edit form and of every field, set the form property in your stylesheet; `none` lets them fill the page:
 
 ```css
 :root { --aat-form-max-width: 75rem; }
@@ -245,6 +246,19 @@ end
 ```
 
 An inline style works too: `form html: {style: "--aat-form-max-width: 90rem"}`. The theme's rule is in Tailwind's `components` layer and has no specificity, so your own rules and utility classes on the form, such as `max-w-none mx-0`, win over it.
+
+To change fields only, set `--aat-field-max-width`, on `:root` or on any element around the fields:
+
+```css
+:root { --aat-field-max-width: 40rem; }
+```
+
+To change one field, give it a utility class:
+
+```ruby
+f.input :notes, input_html: {class: "max-w-none"}
+f.input :status, as: :select, collection: STATUSES, input_html: {class: "max-w-xl"}
+```
 
 ## DSL
 
