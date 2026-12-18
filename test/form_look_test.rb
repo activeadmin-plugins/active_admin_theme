@@ -26,6 +26,12 @@ class FormLookTest < Minitest::Test
     page.evaluate_script("(r => [r.left, r.right, r.top, r.bottom])(document.querySelector(#{selector.to_json}).getBoundingClientRect())")
   end
 
+  def assert_centered_cap(selector)
+    left, right = rect(selector)
+    assert_in_delta 960, right - left, 1
+    assert_in_delta 1920 - right, left, 1
+  end
+
   def test_tabs_and_panel_toggles_in_a_form_keep_their_look
     visit "/admin/form_panels"
     assert_selector "#form-panels .aat-tab"
@@ -51,6 +57,34 @@ class FormLookTest < Minitest::Test
     # A form in a panel keeps the panel's width.
     visit "/admin/dependent_lab"
     assert_operator rect("#lab-listed").then { |l, r| r - l }, :>, 1800
+  end
+
+  def test_a_form_from_an_app_partial_stops_at_the_max_width
+    page.current_window.resize_to(1920, 1080)
+    ["new", "#{Customer.first.id}/edit"].each do |path|
+      visit "/admin/partial_customers/#{path}"
+      assert_centered_cap "#partial-form"
+    end
+  end
+
+  def test_a_failed_save_keeps_the_max_width
+    page.current_window.resize_to(1920, 1080)
+    visit "/admin/partial_customers/new"
+    click_button "Create Customer"
+    assert_selector "#partial-form .inline-errors"
+    assert_centered_cap "#partial-form"
+    visit "/admin/customers/#{Customer.first.id}/edit"
+    fill_in "Name", with: ""
+    click_button "Update Customer"
+    assert_selector "#edit_customer .inline-errors"
+    assert_centered_cap "#edit_customer"
+  end
+
+  def test_a_form_on_a_custom_page_fills_the_page
+    page.current_window.resize_to(1920, 1080)
+    visit "/admin/form_sections"
+    left, right = rect("#form-sections")
+    assert_operator right - left, :>, 1800
   end
 
   def test_the_form_max_width_is_a_property_an_app_can_change

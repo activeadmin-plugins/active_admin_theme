@@ -52,6 +52,11 @@ module ActiveAdminTheme
         content_for(:layout).to_s.include?("index-as-table")
       end
 
+      # True on a resource's new and edit pages, also when a failed save renders them again.
+      def active_admin_theme_form_page?
+        %w[new create edit update].include?(controller.action_name) && active_admin_config.is_a?(ActiveAdmin::Resource)
+      end
+
       # An `index` option of the current index page, else +default+; false off an index page.
       def active_admin_theme_index_option(name, default)
         return false unless controller.action_name == "index" && active_admin_config.is_a?(ActiveAdmin::Resource)
