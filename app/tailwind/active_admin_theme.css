@@ -21,6 +21,7 @@
 @import "./components/notice.css";
 @import "./components/link_list.css";
 @import "./components/date_input.css";
+@import "./components/comments.css";
 
 /*
  * ActiveAdmin releases with the layout hooks (activeadmin/activeadmin#9149 to
@@ -547,7 +548,7 @@ table.data-table td[data-selected-cell] {
 /* Any field stops at --aat-field-max-width, wherever its form is, and stays at the start of its row.
  * The fallback is here, not on :root, so a form that sets its own --aat-form-max-width moves its fields too. */
 @layer components {
-  :where(input:not([type="checkbox"], [type="radio"], [type="submit"], [type="button"], [type="reset"], [type="image"], [type="file"]), select, textarea, .ts-wrapper) {
+  :where(input:not([type="checkbox"], [type="radio"], [type="submit"], [type="button"], [type="reset"], [type="image"], [type="file"]), select, textarea, .ts-wrapper, trix-editor, trix-toolbar) {
     max-width: var(--aat-field-max-width, var(--aat-form-max-width));
   }
 }

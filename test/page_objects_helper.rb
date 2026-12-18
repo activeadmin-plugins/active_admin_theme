@@ -109,6 +109,11 @@ module Pages
     set_url "/admin/columns"
   end
 
+  class CommentedOrderShow < PO::Page
+    set_url "/admin/commented_orders/{id}"
+    section :comments, PO::Comments
+  end
+
   class TabbedComments < PO::Page
     set_url "/admin/tabbed_comments"
     section :comments, PO::Comments

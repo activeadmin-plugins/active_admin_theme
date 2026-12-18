@@ -14,6 +14,7 @@ compat:
   active_admin/kaminari/_prev_page.html.erb: b6b6579abcf868c1037c35e6c9eb5f8afcac4dabc01123e36ad5ccc05e1b706c
   active_admin/resource/_show_default.html.arb: '0348dc93e217df0a48a1d81ff48b96baad790f0dca937980200c588c2b55f5a1'
   active_admin/resource/show.html.arb: 662d997ced6fb74bff47e5efc7aa42d329af7af39fe346f179b871f8a732b47e
+  active_admin/shared/_resource_comments.html.erb: ff1f4fea5aa4b488007586b3b55be3c0001475731ea78bf3e9a9e2ded1cd1c0c
   active_admin/shared/_sidebar_section.html.arb: a2d0d4fd46b75bd603aba8f66d9724d0eb6322d7688faefc20f0ecab02367a6a
   layouts/active_admin.html.erb: 97c8e7f31edfa37ec80705fec9676f2621e93762c3cdc4999a687b1639d973c0
   layouts/active_admin_logged_out.html.erb: bd5c6f0ffcbd49249f57e53206ada4b1dbb1d533e7061d32863a087c7926285f
@@ -36,5 +37,6 @@ hooks:
   active_admin/kaminari/_prev_page.html.erb: b6b6579abcf868c1037c35e6c9eb5f8afcac4dabc01123e36ad5ccc05e1b706c
   active_admin/resource/_show_default.html.arb: '0348dc93e217df0a48a1d81ff48b96baad790f0dca937980200c588c2b55f5a1'
   active_admin/resource/show.html.arb: 662d997ced6fb74bff47e5efc7aa42d329af7af39fe346f179b871f8a732b47e
+  active_admin/shared/_resource_comments.html.erb: ff1f4fea5aa4b488007586b3b55be3c0001475731ea78bf3e9a9e2ded1cd1c0c
   active_admin/shared/_sidebar_section.html.arb: a2d0d4fd46b75bd603aba8f66d9724d0eb6322d7688faefc20f0ecab02367a6a
   layouts/active_admin_logged_out.html.erb: bd5c6f0ffcbd49249f57e53206ada4b1dbb1d533e7061d32863a087c7926285f
