@@ -72,13 +72,13 @@
 }
 /* The count and the pages. With one page the count is alone in the row, and the title above
  * already has it. Not by the paginator's class: an app can have its own paginator. */
-[data-test-comment-container] + div:not([data-test-comment-container]) {
+[data-test-comment-container] + .py-2 {
   padding: 0.625rem 0.9375rem;
   border-top: 1px solid var(--aat-border);
   font-size: 0.95em;
   color: var(--aat-text-muted);
 }
-[data-test-comment-container] + div:not([data-test-comment-container], :has(> :nth-child(2))) {
+[data-test-comment-container] + .py-2:not(:has(> :nth-child(2))) {
   display: none;
 }
 /* "No comments yet." */
