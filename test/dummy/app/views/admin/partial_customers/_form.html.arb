@@ -1,0 +1,8 @@
+active_admin_form_for resource, url: resource.persisted? ? resource_path(resource) : collection_path, as: :partial_customer, html: {id: "partial-form"} do |f|
+  f.inputs do
+    f.input :name
+    f.input :email
+    f.input :status, as: :select, collection: Customer::STATUSES
+  end
+  f.actions
+end

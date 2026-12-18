@@ -177,7 +177,7 @@ A host partial with the same path overrides the theme's. Copy the partial from t
 - `_header_actions`: the right end of the header. In order: the dark mode switch, the server clock, `_header_links`, the current user, and the logout icon.
 - `_header_links`: empty. Override it to add your own links between the clock and the current user.
 - `_page_heading`, `_breadcrumbs`, `_page_title`: the breadcrumbs and the page title, on one row of the dark title band. A host copy must keep light text there: use `--aat-titlebar-text` and `--aat-titlebar-muted`.
-- `_page_content`: the grid that holds the sidebar and the page, and the tab that collapses the sidebar. Keep `data-aat-index-table` on `[data-aat-page]` too.
+- `_page_content`: the grid that holds the sidebar and the page, and the tab that collapses the sidebar. Keep `data-aat-index-table` on `[data-aat-page]` too, and `data-aat-form-page` on the element around `yield`: it caps the width of new and edit forms.
 - `_sidebar`.
 - `_flash_messages`: the flash bands under the title band.
 - `_page_banner`: empty. Override it to show a band under the flashes on every logged-in page, such as the environment name. The login pages leave it out.
@@ -224,9 +224,9 @@ Three more properties set sizes:
 
 - `--aat-font-size` (default `0.75rem`, 12px) is the base text size of the page, tables, forms, filters, and buttons. Smaller texts, such as filter labels and status tags, scale from it.
 - `--aat-label-cap` is the widest the label column of a show page's `attributes_table` gets. The column takes the width of its labels up to the cap; a longer label wraps.
-- `--aat-form-max-width` (default `60rem`) is the widest a page's own form gets, such as new and edit; on a wider page it sits in the middle. Forms in panels, tabs, the filters and dialogs keep their width.
+- `--aat-form-max-width` (default `60rem`) is the widest the form of a resource's new or edit page gets, also with your own `_form` partial; on a wider page it sits in the middle. Forms on custom pages and actions, and in panels, tabs, the filters and dialogs, keep their width.
 
-To change the width of every form, set the property in your stylesheet; `none` lets forms fill the page:
+To change the width of every new and edit form, set the property in your stylesheet; `none` lets forms fill the page:
 
 ```css
 :root { --aat-form-max-width: 75rem; }
