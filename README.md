@@ -226,7 +226,7 @@ Five more properties set sizes:
 - `--aat-font-size` (default `0.75rem`, 12px) is the base text size of the page, tables, forms, filters, and buttons. Smaller texts, such as filter labels and status tags, scale from it.
 - `--aat-label-cap` is the widest the label column of a show page's `attributes_table` gets. The column takes the width of its labels up to the cap; a longer label wraps.
 - `--aat-form-max-width` (default `60rem`) is the widest the form of a resource's new or edit page gets, also with your own `_form` partial; on a wider page it sits in the middle. Forms on custom pages and actions, and in panels, tabs, the filters and dialogs, keep their width.
-- `--aat-field-max-width` is the widest a text, number or date field, a select, or a textarea gets, on any page. It is not set: a field then stops at `--aat-form-max-width`. Fields in dialogs fill the dialog.
+- `--aat-field-max-width` is the widest a text, number or date field, a select, a textarea, or a Trix editor with its toolbar gets, on any page. It is not set: a field then stops at `--aat-form-max-width`. Fields in dialogs fill the dialog.
 - `--aat-comments-max-width` is the widest the comments panel of a show page gets. It is not set: the panel fills the page, as other panels do.
 
 To change the width of every new and edit form and of every field, set the form property in your stylesheet; `none` lets them fill the page:

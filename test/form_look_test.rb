@@ -110,6 +110,16 @@ class FormLookTest < Minitest::Test
     assert_operator width("#hint_checkbox"), :<, 20
   end
 
+  # The demo has no Trix: bare elements, shown as blocks as trix.css does.
+  def test_a_trix_editor_and_its_toolbar_stop_at_the_field_max_width
+    page.current_window.resize_to(1920, 1080)
+    visit "/admin/form_sections"
+    page.execute_script("document.querySelector('#hint_textarea').insertAdjacentHTML('beforebegin', '<trix-toolbar style=\"display: block\">Tools</trix-toolbar><trix-editor style=\"display: block\">Text</trix-editor>')")
+    %w[trix-toolbar trix-editor].each { |tag| assert_in_delta 960, width(tag), 1, tag }
+    add_css(":root { --aat-field-max-width: 30rem; }")
+    %w[trix-toolbar trix-editor].each { |tag| assert_in_delta 480, width(tag), 1, tag }
+  end
+
   def test_a_class_changes_the_width_of_one_field
     page.current_window.resize_to(1920, 1080)
     visit "/admin/form_sections"
