@@ -25,13 +25,14 @@
 }
 [data-test-comment-container] {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 0.25rem 0.75rem;
   max-width: none;
   margin: 0 0.9375rem 0.625rem;
   padding: 0.5rem 0.75rem;
   border: 0;
-  border-radius: 0.125rem 0.625rem 0.625rem;
+  border-radius: 0.625rem;
+  border-start-start-radius: 0.125rem;
   background-color: var(--aat-surface-2);
 }
 /* The author and the time. Muted text is darker here, to stay readable on the bubble. */
@@ -40,6 +41,7 @@
   align-items: baseline;
   gap: 0.5rem;
   margin: 0;
+  overflow-wrap: anywhere;
 }
 [data-test-comment-container] > div:first-child > span:last-child {
   font-size: 0.95em;
@@ -53,9 +55,6 @@
   line-height: 1.5;
   word-break: normal;
   overflow-wrap: anywhere;
-}
-[data-test-comment-container] > div:nth-child(2) > p {
-  margin: 0;
 }
 [data-test-comment-container] > div:nth-child(2) > p + p {
   margin-top: 0.5rem;
@@ -71,14 +70,15 @@
   color: var(--aat-text-danger);
   text-decoration-line: underline;
 }
-/* The count and the pages. With one page, the title above already has the count. */
+/* The count and the pages. With one page the count is alone in the row, and the title above
+ * already has it. Not by the paginator's class: an app can have its own paginator. */
 [data-test-comment-container] + div:not([data-test-comment-container]) {
   padding: 0.625rem 0.9375rem;
   border-top: 1px solid var(--aat-border);
   font-size: 0.95em;
   color: var(--aat-text-muted);
 }
-[data-test-comment-container] + div:not([data-test-comment-container], :has(.aat-pagination)) {
+[data-test-comment-container] + div:not([data-test-comment-container], :has(> :nth-child(2))) {
   display: none;
 }
 /* "No comments yet." */

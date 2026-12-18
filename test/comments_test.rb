@@ -12,11 +12,11 @@ class CommentsTest < PageObjectsTestCase
   end
 
   def rect(selector)
-    page.evaluate_script("(r => ({left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height}))(document.querySelector(#{selector.to_json}).getBoundingClientRect())")
+    page.evaluate_script("document.querySelector(#{selector.to_json}).getBoundingClientRect().toJSON()")
   end
 
-  def color(selector, property = "color")
-    page.evaluate_script("getComputedStyle(document.querySelector(#{selector.to_json})).#{property}")
+  def color(selector)
+    page.evaluate_script("getComputedStyle(document.querySelector(#{selector.to_json})).color")
   end
 
   def test_the_panel_is_as_wide_as_the_other_panels_until_capped
@@ -42,6 +42,15 @@ class CommentsTest < PageObjectsTestCase
     assert_equal 0, page.evaluate_script("Math.max(...[...document.querySelectorAll('#{COMMENT}')].map((e) => e.scrollWidth - e.clientWidth))")
   end
 
+  def test_a_long_author_name_wraps_on_a_phone
+    open_comments(2)
+    page.current_window.resize_to(320, 900)
+    page.execute_script("document.querySelector('#{COMMENT} a').textContent = 'a-very-long-mailbox-name.support@subdomain.example.com'")
+    panel = rect(ROOT)
+    assert_operator rect(COMMENT)["right"], :<=, panel["right"]
+    assert_operator rect("#{COMMENT} a[data-method=delete]")["right"], :<=, panel["right"]
+  end
+
   def test_the_text_box_grows_with_the_text
     open_comments(2)
     before = rect("#{ROOT} textarea")["height"]
@@ -54,7 +63,9 @@ class CommentsTest < PageObjectsTestCase
     assert_no_text(/Displaying/i)
     open_comments(3)
     assert_text(/Displaying comments 1.25 of 28/i)
-    assert_selector "#{ROOT} .aat-pagination"
+    # An app's own paginator has other classes.
+    page.execute_script("document.querySelector('#{ROOT} nav').outerHTML = '<ul class=\"pages\"><li>2</li></ul>'")
+    assert_selector "#{ROOT} .pages", text: "2"
   end
 
   def test_the_delete_link_is_muted_until_hovered
