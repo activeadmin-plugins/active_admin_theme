@@ -1,7 +1,8 @@
 /* active_admin_theme/date_input: an ISO text field with a calendar button. */
 .aat-date-input {
   position: relative;
-  display: block;
+  display: flex;
+  align-items: center;
   min-width: 0;
 }
 .aat-date-input > input[data-aat-date] {
@@ -28,10 +29,11 @@
 .dark .aat-date-input-native {
   color-scheme: dark;
 }
+/* In the flow, over the end of the field, so it follows a field with a max width. */
 .aat-date-input > .aat-date-input-button {
-  position: absolute;
-  top: 50%;
-  right: 0.25rem;
+  position: relative;
+  flex: none;
+  margin-inline: -1.5rem 0.25rem;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -43,7 +45,6 @@
   border: 0;
   border-radius: 0.25rem;
   cursor: pointer;
-  transform: translateY(-50%);
 }
 .aat-date-input > .aat-date-input-button:hover {
   color: var(--aat-text);
