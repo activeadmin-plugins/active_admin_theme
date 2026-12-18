@@ -43,6 +43,13 @@ ActiveRecord::Schema.define do
   create_table :network_codes, primary_key: %i[mcc mnc] do |t|
     t.string :mcc, :mnc, :name
   end
+  create_table :active_admin_comments do |t|
+    t.string :namespace
+    t.text :body
+    t.references :resource, polymorphic: true
+    t.references :author, polymorphic: true
+    t.timestamps
+  end
   create_table :orders do |t|
     t.string :reference, :status
     t.references :customer, :country, :city
@@ -104,4 +111,27 @@ customers = Customer.order(:id).to_a
     country: country,
     city: country.cities.first
   )
+end
+
+# Comments for the CommentedOrder pages: order 1 has none, order 2 has two, and
+# order 3 has more than one page of them, the second one long.
+long_comment = <<~TEXT
+  The customer called about the delivery address.
+
+  1. Send the parcel to the warehouse in Rotterdam, not to the billing address on the invoice, and call the night shift before the driver leaves.
+  2. Put the reference on the label:
+  #{"ORD-003-" * 16}
+
+  The refund for the first attempt is approved.
+TEXT
+{2 => 2, 3 => 28}.each do |order_id, count|
+  count.times do |i|
+    ActiveAdmin::Comment.create!(
+      namespace: "admin",
+      resource: Order.find(order_id),
+      author: customers[i % 3],
+      body: i == 1 && count > 2 ? long_comment : ["Called the customer, no answer.", "Address confirmed by email."][i % 2],
+      created_at: Time.utc(2026, 9, 12, 10, 30) + (i * 7).hours
+    )
+  end
 end

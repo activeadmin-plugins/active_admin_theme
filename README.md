@@ -181,6 +181,7 @@ A host partial with the same path overrides the theme's. Copy the partial from t
 - `_sidebar`.
 - `_flash_messages`: the flash bands under the title band.
 - `_page_banner`: empty. Override it to show a band under the flashes on every logged-in page, such as the environment name. The login pages leave it out.
+- `shared/_resource_comments`: ActiveAdmin's comments partial with the form below the comments. The page objects find the comments by ActiveAdmin's markup, so keep it.
 - `kaminari/*`: the page links under an index table, with "First", "Next ›" and "Last »".
 
 The index footer is one line under the table: per page, page links, the count, and the download links. Its English wording ("Displaying Orders 1 - 30 of 60 in total") comes from the theme's `config/locales/active_admin_theme.en.yml`; your own locale file overrides it, and other languages keep ActiveAdmin's text.
@@ -220,12 +221,13 @@ All colors are CSS custom properties with a light value on `:root` and a dark va
 | `--aat-table-header`, `--aat-filter-label` | Index table header; filter and form field labels |
 | `--aat-flash-notice`, `--aat-flash-alert`, `--aat-flash-warning`, `--aat-flash-error`, each with a `-border` variant | Flash band fill and bottom border, the same in both modes. Warning defaults to the alert colours, as in v3. Any other type is gray (`--aat-flash-other`); give it a colour with `.aat-flash[data-flash="info"] { --aat-flash-color: ...; --aat-flash-border: ...; }`. |
 
-Four more properties set sizes:
+Five more properties set sizes:
 
 - `--aat-font-size` (default `0.75rem`, 12px) is the base text size of the page, tables, forms, filters, and buttons. Smaller texts, such as filter labels and status tags, scale from it.
 - `--aat-label-cap` is the widest the label column of a show page's `attributes_table` gets. The column takes the width of its labels up to the cap; a longer label wraps.
 - `--aat-form-max-width` (default `60rem`) is the widest the form of a resource's new or edit page gets, also with your own `_form` partial; on a wider page it sits in the middle. Forms on custom pages and actions, and in panels, tabs, the filters and dialogs, keep their width.
 - `--aat-field-max-width` is the widest a text, number or date field, a select, or a textarea gets, on any page. It is not set: a field then stops at `--aat-form-max-width`. Fields in dialogs fill the dialog.
+- `--aat-comments-max-width` is the widest the comments panel of a show page gets. It is not set: the panel fills the page, as other panels do.
 
 To change the width of every new and edit form and of every field, set the form property in your stylesheet; `none` lets them fill the page:
 

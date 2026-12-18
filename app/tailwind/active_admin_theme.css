@@ -21,6 +21,7 @@
 @import "./components/notice.css";
 @import "./components/link_list.css";
 @import "./components/date_input.css";
+@import "./components/comments.css";
 
 /*
  * ActiveAdmin releases with the layout hooks (activeadmin/activeadmin#9149 to
